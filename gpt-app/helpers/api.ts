@@ -103,7 +103,7 @@ export const api = {
     return res.data;
   },
   renameConversation: async (id: string, title: string) => {
-    const res = await axiosInstance.patch(
+    const res = await axiosInstance.patch<{ success: boolean; chat?: Conversation }>(
       "/conversations/rename-conversation",
       {
         id,

@@ -30,6 +30,7 @@ import MyProjectsButton from "./MyProjectsButton";
 import { sortChatsByActivity } from "@/lib/projects/projectChatOrder";
 import ProjectNewChatButton from "./ProjectNewChatButton";
 import ProjectChatList from "./ProjectChatList";
+import SidebarChatIndicator from "./SidebarChatIndicator";
 import SidebarTitle from "./SidebarTitle";
 import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
 
@@ -451,6 +452,7 @@ export default function SectionGptChats({
                       chats={chatList}
                       activeChatId={activeProjectId ? null : activeChatId}
                       onOpenChat={setActiveChatId}
+                      onRenameChat={renameChat}
                     />
                   )}
                 </li>
@@ -501,6 +503,7 @@ export default function SectionGptChats({
         >
           <ul className={styles.chatsList}>
             {visibleChats.map((chat) => {
+              const isActive = chat.id === activeChatId && !activeProjectId;
               const chatProject = chat.project;
               const isPinned = Boolean(chat.pinnedAt);
               const project = chatProject
@@ -511,11 +514,12 @@ export default function SectionGptChats({
                 <li
                   key={chat.id}
                   className={`${styles.chatsListItem} ${
-                    chat.id === activeChatId && !activeProjectId
+                    isActive
                       ? styles.chatsListItemActive
                       : ""
                   }`}
                   tabIndex={0}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setActiveChatId(chat.id)}
                 >
                   <div className={styles.chatMain}>
@@ -526,6 +530,12 @@ export default function SectionGptChats({
                         suppressContentEditableWarning
                         className={styles.chatTitle}
                         onClick={(event) => event.stopPropagation()}
+                        onKeyDown={(event) => {
+                          if (event.key !== "Enter" && event.key !== "Escape") return;
+                          event.preventDefault();
+                          if (event.key === "Escape") event.currentTarget.textContent = chat.title;
+                          event.currentTarget.blur();
+                        }}
                         onBlur={(event) => {
                           const newTitle = event.currentTarget.textContent?.trim();
                           if (newTitle && newTitle !== chat.title) renameChat(chat.id, newTitle);
@@ -604,9 +614,7 @@ export default function SectionGptChats({
                         }}
                       />
                     </div>
-                    {chat.id === activeChatId && !activeProjectId && (
-                      <span className={styles.activeIndicator} />
-                    )}
+                    <SidebarChatIndicator chatId={chat.id} isActive={isActive} />
                   </div>
                 </li>
               );

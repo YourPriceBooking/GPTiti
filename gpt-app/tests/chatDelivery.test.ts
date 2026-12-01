@@ -7,11 +7,24 @@ import {
   fingerprintLocalFiles,
   isSamePendingRequest,
   matchesPendingTurnEvent,
+  respondingChatIds,
   runTransportRetries,
   selectPendingTurnRetryAction,
   type AckSocket,
 } from "../lib/chat/chatDelivery.js";
 import type { PendingChatTurn } from "../types/types.js";
+
+test("response indicators follow the conversation across queue, stream and reconnect, then clear", () => {
+  const a = { conversationId: "project-chat", status: "processing" } as const;
+  const b = { conversationId: "other-chat", status: "syncing" } as const;
+  for (const status of ["awaiting_ack", "queued", "processing", "syncing"] as const) {
+    assert.deepEqual(respondingChatIds({ a: { ...a, status }, b }), new Set([a.conversationId, b.conversationId]));
+  }
+  for (const status of ["completed", "failed", "delivery_unknown"] as const) {
+    assert.deepEqual(respondingChatIds({ a: { ...a, status }, b }), new Set([b.conversationId]));
+  }
+  assert.equal(respondingChatIds({}).size, 0);
+});
 
 test("emitWithAck resolves the native Socket.IO acknowledgement", async () => {
   const socket: AckSocket = {

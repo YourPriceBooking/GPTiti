@@ -1,5 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { api } from "@/helpers/api";
+import { AuthSessionChangedError, getAuthGeneration, isCurrentAuthGeneration } from "@/lib/authSession";
 import type { Conversation, ConversationMessage } from "@/types/api.types";
 
 const errMessage = (e: unknown, fallback: string) => {
@@ -93,17 +94,32 @@ export const updateConversationPin = createAsyncThunk<
   },
 );
 
+// The same conversation can be edited from several places before a PATCH finishes.
+const renameWrites = new Map<string, Promise<string>>();
+
 export const renameConversation = createAsyncThunk<
   { id: string; title: string },
   { id: string; title: string },
   { rejectValue: string }
 >("chat/renameConversation", async ({ id, title }, thunkApi) => {
+  const generation = getAuthGeneration();
+  const key = `${generation}:${id}`;
+  const previous = renameWrites.get(key);
+  const write = async () => {
+    if (!isCurrentAuthGeneration(generation)) throw new AuthSessionChangedError();
+    thunkApi.signal.throwIfAborted();
+    const result = await api.renameConversation(id, title);
+    return result.chat?.title ?? title;
+  };
+  const request = previous ? previous.then(write, write) : write();
+  renameWrites.set(key, request);
   try {
-    await api.renameConversation(id, title);
-    return { id, title };
+    return { id, title: await request };
   } catch (e) {
     return thunkApi.rejectWithValue(
       errMessage(e, "Failed to rename conversation"),
     );
+  } finally {
+    if (renameWrites.get(key) === request) renameWrites.delete(key);
   }
 });

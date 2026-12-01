@@ -1,4 +1,5 @@
 import { isTerminalTurn, reconcileTurnSnapshot } from "../../lib/chat/chatCancellation";
+import { isActiveChatTurn } from "../../lib/chat/chatDelivery";
 import { newestRequestAt } from "../../lib/projects/projectChatOrder";
 import { readComputation } from "../../lib/computation/status";
 import { historyAppTokens } from "../../lib/chat/historyBilling";
@@ -21,6 +22,7 @@ import {
 import {
   fetchConversations,
   fetchConversationMessages,
+  renameConversation,
   removeConversation,
   updateConversationPin,
 } from "./operations";
@@ -41,13 +43,6 @@ interface ChatState {
   error: string | null;
   pinMutations: Record<string, string>;
 }
-
-const ACTIVE_TURN_STATUSES = new Set<PendingChatTurn["status"]>([
-  "awaiting_ack",
-  "queued",
-  "processing",
-  "syncing",
-]);
 
 const toChatProject = (
   project?: ConversationProject | null,
@@ -80,9 +75,7 @@ export const isDraftId = (id: string | null | undefined): boolean =>
   typeof id === "string" && id.startsWith("draft-");
 
 const refreshIsTyping = (state: ChatState) => {
-  state.isTyping = Object.values(state.pendingTurns).some((turn) =>
-    ACTIVE_TURN_STATUSES.has(turn.status),
-  );
+  state.isTyping = Object.values(state.pendingTurns).some(isActiveChatTurn);
 };
 
 const findChat = (state: ChatState, conversationId: string) =>
@@ -515,7 +508,7 @@ const chatSlice = createSlice({
 
     markPendingTurnsSyncing(state) {
       for (const turn of Object.values(state.pendingTurns)) {
-        if (ACTIVE_TURN_STATUSES.has(turn.status)) turn.status = "syncing";
+        if (isActiveChatTurn(turn)) turn.status = "syncing";
       }
       refreshIsTyping(state);
     },
@@ -655,7 +648,7 @@ const chatSlice = createSlice({
             clientMessageId: turn.clientMessageId,
             turnId: turn.turnId ?? undefined,
             attempt: turn.attempt,
-            streaming: ACTIVE_TURN_STATUSES.has(turn.status),
+            streaming: isActiveChatTurn(turn),
             error: turn.errorMessage,
             errorCode: turn.errorCode,
             retryable: turn.retryable,
@@ -678,6 +671,10 @@ const chatSlice = createSlice({
       )
       .addCase(removeConversation.fulfilled, (state, { payload }) => {
         removeChatById(state, payload);
+      })
+      .addCase(renameConversation.fulfilled, (state, { payload }) => {
+        const chat = findChat(state, payload.id);
+        if (chat) chat.title = payload.title;
       })
       .addCase(removeConversation.rejected, (state, { payload }) => {
         state.error = payload ?? "Failed to delete conversation";

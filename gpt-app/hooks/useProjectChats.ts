@@ -38,7 +38,7 @@ export function useProjectChats() {
         const loaded = chatList.find((c) => c.id === conv._id);
         return {
           id: conv._id,
-          title: conv.title ?? loaded?.title ?? null,
+          title: loaded?.title ?? conv.title ?? null,
           preview: conv.summary,
           modelId: conv.modelId ?? loaded?.modelId,
           lastMessageAt: conv.lastMessageAt ?? loaded?.lastMessageAt,
