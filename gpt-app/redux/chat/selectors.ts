@@ -1,4 +1,5 @@
 import { createSelector } from "@reduxjs/toolkit";
+import { respondingChatIds } from "../../lib/chat/chatDelivery";
 import type { RootState } from "../store";
 
 export const selectChatList = (state: RootState) => state.chat.chatList;
@@ -25,3 +26,4 @@ export const selectTemplateTick = (state: RootState) => state.chat.templateTick;
 export const selectChatStatus = (state: RootState) => state.chat.status;
 export const selectChatError = (state: RootState) => state.chat.error;
 export const selectPendingTurns = (state: RootState) => state.chat.pendingTurns;
+export const selectRespondingChatIds = createSelector([selectPendingTurns], respondingChatIds);

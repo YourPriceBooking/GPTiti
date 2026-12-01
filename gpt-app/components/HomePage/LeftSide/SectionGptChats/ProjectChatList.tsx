@@ -6,9 +6,8 @@ import { useAppDispatch } from "@/redux/hooks";
 import { fetchProject } from "@/redux/projects/operations";
 import { newestRequestAt, sortProjectChats } from "@/lib/projects/projectChatOrder";
 import ProjectChatActions from "./ProjectChatActions";
+import SidebarChatIndicator from "./SidebarChatIndicator";
 import SidebarTitle from "./SidebarTitle";
-import { renameConversation } from "@/redux/chat/operations";
-import { renameChat } from "@/redux/chat/slice";
 import styles from "./SectionGptChats.module.css";
 
 export default function ProjectChatList({
@@ -17,17 +16,18 @@ export default function ProjectChatList({
   chats,
   activeChatId,
   onOpenChat,
+  onRenameChat,
 }: {
   id: string;
   project: Project;
   chats: Chat[];
   activeChatId: string | null;
   onOpenChat: (id: string) => void;
+  onRenameChat: (id: string, title: string) => void;
 }) {
   const dispatch = useAppDispatch();
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
-  const savingRename = useRef(false);
   const cancelledRename = useRef(false);
   const [retry, setRetry] = useState(0);
 
@@ -44,19 +44,24 @@ export default function ProjectChatList({
 
   const conversations = project.conversationIds ?? [];
   const chatsById = new Map(chats.map((chat) => [chat.id, chat]));
-  const sorted = sortProjectChats(conversations.map((chat) => ({
-    ...chat,
-    lastRequestAt: newestRequestAt(chat.lastRequestAt, chatsById.get(chat._id)?.lastRequestAt),
-  })));
+  const sorted = sortProjectChats(conversations.map((chat) => {
+    const loaded = chatsById.get(chat._id);
+    return {
+      ...chat,
+      title: loaded?.title ?? chat.title,
+      lastRequestAt: newestRequestAt(chat.lastRequestAt, loaded?.lastRequestAt),
+    };
+  }));
 
   return (
     <div id={id} className={styles.projectChats}>
       {sorted.length > 0 && (
         <ul className={styles.projectChatList} aria-label={`Chats in ${project.title}`}>
           {sorted.map((chat) => {
-            const title = chat.title || chats.find((item) => item.id === chat._id)?.title || "Untitled chat";
+            const isActive = activeChatId === chat._id;
+            const title = chat.title || "Untitled chat";
             return (
-              <li key={chat._id} className={`${styles.projectChatRow} ${activeChatId === chat._id ? styles.projectChatActive : ""}`}>
+              <li key={chat._id} className={`${styles.projectChatRow} ${isActive ? styles.projectChatActive : ""}`}>
                 {renaming?.id === chat._id ? (
                   <input
                     autoFocus
@@ -69,25 +74,18 @@ export default function ProjectChatList({
                       if (event.key === "Enter") event.currentTarget.blur();
                       if (event.key === "Escape") { cancelledRename.current = true; setRenaming(null); }
                     }}
-                    onBlur={async () => {
-                      if (cancelledRename.current || savingRename.current) return;
+                    onBlur={() => {
+                      if (cancelledRename.current) return;
                       const next = renaming.title.trim();
-                      if (!next || next === title) { setRenaming(null); return; }
-                      savingRename.current = true;
-                      const result = await dispatch(renameConversation({ id: chat._id, title: next }));
-                      savingRename.current = false;
-                      if (renameConversation.fulfilled.match(result)) {
-                        dispatch(renameChat({ chatId: chat._id, newTitle: next }));
-                        setRenaming(null);
-                        void dispatch(fetchProject(project.id));
-                      }
+                      if (next && next !== title) onRenameChat(chat._id, next);
+                      setRenaming(null);
                     }}
                   />
                 ) : (
                 <button
                   type="button"
-                  className={`${styles.projectChatButton} ${activeChatId === chat._id ? styles.projectChatActive : ""}`}
-                  aria-current={activeChatId === chat._id ? "page" : undefined}
+                  className={`${styles.projectChatButton} ${isActive ? styles.projectChatActive : ""}`}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => onOpenChat(chat._id)}
                 >
                   <SidebarTitle title={title} />
@@ -97,6 +95,7 @@ export default function ProjectChatList({
                   cancelledRename.current = false;
                   setRenaming({ id: chat._id, title });
                 }} />
+                <SidebarChatIndicator chatId={chat._id} isActive={isActive} />
               </li>
             );
           })}

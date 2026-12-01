@@ -419,10 +419,8 @@ export function useHomeController() {
 
   const handleRenameChat = useCallback(
     (chatId: string, newTitle: string) => {
-      dispatch(renameChat({ chatId, newTitle })); // optimistic local update
-      if (!isDraftId(chatId)) {
-        dispatch(renameConversation({ id: chatId, title: newTitle }));
-      }
+      if (isDraftId(chatId)) dispatch(renameChat({ chatId, newTitle }));
+      else void dispatch(renameConversation({ id: chatId, title: newTitle }));
     },
     [dispatch],
   );

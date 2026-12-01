@@ -184,10 +184,10 @@ export default function ProjectWorkspace({
     const currentTitle = getChatTitle(chatId);
     const newTitle = event.currentTarget.textContent?.trim();
 
+    // The editable DOM may contain a title that the server hasn't accepted.
+    event.currentTarget.textContent = currentTitle;
     if (newTitle && newTitle !== currentTitle) {
       onRenameChat?.(chatId, newTitle);
-    } else if (!newTitle) {
-      event.currentTarget.textContent = currentTitle;
     }
 
     setRenamingChatId(null);

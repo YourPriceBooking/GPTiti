@@ -14,7 +14,7 @@ import {
 } from "./operations";
 import { logoutUser, refreshUser } from "../auth/operations";
 import { refreshError } from "../auth/slice";
-import { updateConversationPin } from "../chat/operations";
+import { renameConversation, updateConversationPin } from "../chat/operations";
 
 interface ProjectsState {
   list: Project[];
@@ -101,6 +101,12 @@ const projectsSlice = createSlice({
       .addCase(updateProjectPin.rejected, (state, { meta }) => {
         if (state.pinMutations[meta.arg.id] !== meta.requestId) return;
         delete state.pinMutations[meta.arg.id];
+      })
+      .addCase(renameConversation.fulfilled, (state, { payload }) => {
+        for (const project of state.list) {
+          const chat = project.conversationIds?.find((item) => item._id === payload.id);
+          if (chat) chat.title = payload.title;
+        }
       })
       .addCase(updateConversationPin.fulfilled, (state, { payload }) => {
         for (const project of state.list) {

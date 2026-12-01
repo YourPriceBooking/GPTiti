@@ -2,6 +2,12 @@ import type { PendingChatTurn } from "@/types/types";
 
 export const CHAT_TRANSPORT_RETRY_DELAYS_MS = [0, 2_000, 5_000] as const;
 
+export const isActiveChatTurn = ({ status }: Pick<PendingChatTurn, "status">) =>
+  status === "awaiting_ack" || status === "queued" || status === "processing" || status === "syncing";
+
+export const respondingChatIds = (turns: Record<string, Pick<PendingChatTurn, "conversationId" | "status">>) =>
+  new Set(Object.values(turns).filter(isActiveChatTurn).map((turn) => turn.conversationId));
+
 export type AckSocket = {
   timeout: (timeoutMs: number) => {
     emit: (
