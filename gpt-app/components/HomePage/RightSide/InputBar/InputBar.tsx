@@ -205,6 +205,7 @@ export default function InputBar({
     return () => window.removeEventListener("keydown", onEscape);
   }, [voiceBusy, cancelDictation]);
 
+  const addButtonRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const leftControlsRef = useRef<HTMLDivElement | null>(null);
@@ -351,7 +352,7 @@ export default function InputBar({
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
+      if (modalRef.current && !modalRef.current.contains(e.target as Node) && !addButtonRef.current?.contains(e.target as Node)) {
         setShowAddInput(false);
       }
     };
@@ -731,13 +732,9 @@ export default function InputBar({
         <span>Same formats and limits as Add files · nothing is sent automatically</span>
       </div>}
       {showAddInput && (
-        <div
-          className={`${styles.modalWrapper} ${
-            showAddInput ? styles.visible : styles.hidden
-          }`}
-          ref={modalRef}
-        >
+        <div className={styles.modalWrapper} ref={modalRef}>
           <AddSomethingToInput
+            onClose={() => setShowAddInput(false)}
             onImageSelect={handleImageSelect}
             onFileSelect={handleFileSelect}
             fileLimits={fileLimits.limits}
@@ -871,15 +868,18 @@ export default function InputBar({
         <div className={styles.leftControls} ref={leftControlsRef}>
           <button
             type="button"
+            ref={addButtonRef}
             aria-label="Add files and more"
+            aria-expanded={showAddInput}
             className={styles.iconWrapper}
             disabled={isSending || isPreparing || voiceBusy || isUnavailable}
             onPointerEnter={(event) =>
               fitInputTooltipToViewport(event.currentTarget)
             }
             onFocus={(event) => fitInputTooltipToViewport(event.currentTarget)}
-            onClick={() => {
+            onClick={event => {
               if (isSendingRef.current || voiceBusy) return;
+              event.currentTarget.focus({ preventScroll: true });
               setShowAddInput((prev) => !prev);
             }}
           >

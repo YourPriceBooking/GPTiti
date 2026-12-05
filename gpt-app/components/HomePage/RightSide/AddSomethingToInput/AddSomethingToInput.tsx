@@ -1,10 +1,20 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import AttachmentSheet from './AttachmentSheet';
 import LiveFileLimits from './LiveFileLimits';
 import { formatLimit, type FileLimits } from '@/lib/files/limits';
 import styles from './AddSomethingToInput.module.css';
 import { FILE_ACCEPT, IMAGE_ACCEPT, TEXT_EXTENSIONS } from '@/lib/files/input';
 
-export default function AddSomethingToInput({ onImageSelect, onImageBlocked, isImageBlocked = false, onFileSelect, fileLimits, limitsStatus, onRetryLimits, onLibrarySelect }: {
+const sheetQuery = '(max-width: 767px), (pointer: coarse) and (max-height: 520px)';
+const useSheetLayout = () => useSyncExternalStore(subscribeToLayout, () => matchMedia(sheetQuery).matches, () => false);
+function subscribeToLayout(update: () => void) {
+  const media = matchMedia(sheetQuery);
+  media.addEventListener('change', update);
+  return () => media.removeEventListener('change', update);
+}
+
+export default function AddSomethingToInput({ onClose, onImageSelect, onImageBlocked, isImageBlocked = false, onFileSelect, fileLimits, limitsStatus, onRetryLimits, onLibrarySelect }: {
+  onClose: () => void;
   onLibrarySelect?: () => void;
   onImageSelect: (files: File[]) => void;
   onImageBlocked?: () => void;
@@ -14,6 +24,8 @@ export default function AddSomethingToInput({ onImageSelect, onImageBlocked, isI
   limitsStatus: string;
   onRetryLimits: () => void;
 }) {
+  const mobile = useSheetLayout();
+  const desktopMenu = useRef<HTMLDivElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const infoButton = useRef<HTMLButtonElement>(null);
@@ -24,21 +36,55 @@ export default function AddSomethingToInput({ onImageSelect, onImageBlocked, isI
   const cancelClose = () => { if (timer.current) clearTimeout(timer.current); };
   const close = () => { cancelClose(); setInfo(false); setPinned(false); };
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useLayoutEffect(() => {
+    const menu = desktopMenu.current;
+    const composer = menu?.closest<HTMLElement>('[data-input-bar]');
+    if (!menu || !composer) return;
+    const clippingParents: HTMLElement[] = [];
+    for (let el = composer.parentElement; el; el = el.parentElement) {
+      if (getComputedStyle(el).overflowY !== 'visible') clippingParents.push(el);
+    }
+    const place = () => {
+      const rect = composer.getBoundingClientRect();
+      const clips = clippingParents.map(el => el.getBoundingClientRect());
+      const above = rect.top - Math.max(0, ...clips.map(r => r.top)) - 12;
+      const below = Math.min(window.innerHeight, ...clips.map(r => r.bottom)) - rect.bottom - 12;
+      const openBelow = above < menu.scrollHeight + 2 && below > above;
+      menu.dataset.side = openBelow ? 'below' : 'above';
+      menu.style.setProperty('--room', `${Math.max(0, openBelow ? below : above)}px`);
+    };
+    place();
+    const resize = new ResizeObserver(place);
+    resize.observe(composer);
+    const onScroll = (event: Event) => {
+      if (!(event.target instanceof Node && menu.contains(event.target))) place();
+    };
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [mobile]);
+
   const select = (event: React.ChangeEvent<HTMLInputElement>, images: boolean) => {
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
     if (files.length) (images ? onImageSelect : onFileSelect)(files);
   };
-  return <div className={styles.menu} onMouseEnter={cancelClose} onMouseLeave={() => { cancelClose(); if (!pinned) timer.current = setTimeout(() => setInfo(false), 250); }} onKeyDown={event => {
-    if (event.key === 'Escape' && info) { event.stopPropagation(); close(); infoButton.current?.focus(); }
-  }}>
+  const backToActions = () => {
+    close();
+    requestAnimationFrame(() => infoButton.current?.focus({ preventScroll: true }));
+  };
+  const actions = <>
     <input ref={imageInput} type="file" accept={IMAGE_ACCEPT} multiple hidden onChange={e => select(e, true)} />
     <input ref={fileInput} type="file" accept={FILE_ACCEPT} multiple hidden onChange={e => select(e, false)} />
     <div className={styles.fileRow}>
       <button type="button" className={styles.item} onClick={() => fileInput.current?.click()}>
         <svg className={styles.icon} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m8 12 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9"/><path d="m7 13 7-7"/></svg><span><strong>Add files</strong><small>ZIP, PDF, DOCX, XLSX, text, code, images</small></span>
       </button>
-      <div className={styles.infoTrigger} onMouseEnter={() => { cancelClose(); setInfo(true); }}>
+      <div className={styles.infoTrigger} onMouseEnter={mobile ? undefined : () => { cancelClose(); setInfo(true); }}>
         <button ref={infoButton} type="button" className={styles.infoButton} aria-label="Supported files, limits and pricing" aria-expanded={info} aria-controls={id}
           onClick={() => { cancelClose(); if (pinned) close(); else { setPinned(true); setInfo(true); } }}>ⓘ</button>
       </div>
@@ -49,8 +95,9 @@ export default function AddSomethingToInput({ onImageSelect, onImageBlocked, isI
     </button>
     {onLibrarySelect && <button type="button" className={styles.item} onClick={onLibrarySelect}><svg className={styles.icon} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg><span><strong>Add from library</strong><small>Choose your saved files</small></span></button>}
     <p className={styles.footer}>Attachment content counts toward request cost.</p>
-    {info && <section id={id} className={styles.infoPanel} aria-label="Attachment guide" onFocusCapture={() => { cancelClose(); setPinned(true); }} onMouseEnter={cancelClose}>
-      <header><strong>Files you can use</strong><button type="button" aria-label="Close attachment guide" onClick={() => { close(); infoButton.current?.focus(); }}>×</button></header>
+  </>;
+  const guide = info && <section id={id} className={styles.infoPanel} aria-label="Attachment guide" onFocusCapture={() => { cancelClose(); setPinned(true); }} onMouseEnter={cancelClose}>
+      {!mobile && <header><strong>Files you can use</strong><button type="button" aria-label="Close attachment guide" onClick={() => { close(); infoButton.current?.focus(); }}>×</button></header>}
       <div className={styles.infoBody} tabIndex={0}>
         <h3>Current file limits</h3>
         <LiveFileLimits limits={fileLimits} status={limitsStatus} retry={onRetryLimits} />
@@ -102,6 +149,18 @@ export default function AddSomethingToInput({ onImageSelect, onImageBlocked, isI
         <p>Earlier attachments can be included again within the last 20 messages and count toward cost again. Files outside that window are not automatically remembered.</p>
         <p>Recognized text and page markers count toward the token reserve and model usage, including when reused from chat history. There is no separate external OCR API charge. A token reserve is held before sending and may exceed the final charge. Final billing follows model usage; unused reserve is released. Limits and availability are checked again by the server.</p>
       </div>
-    </section>}
+    </section>;
+
+  if (mobile) return (
+    <AttachmentSheet showGuide={info} onBack={backToActions} onClose={onClose}>
+      <div className={styles.sheetContent}>{info ? guide : actions}</div>
+    </AttachmentSheet>
+  );
+
+  return <div ref={desktopMenu} className={styles.menu} onMouseEnter={cancelClose} onMouseLeave={() => { cancelClose(); if (!pinned) timer.current = setTimeout(() => setInfo(false), 250); }} onKeyDown={event => {
+    if (event.key === 'Escape' && info) { event.stopPropagation(); close(); infoButton.current?.focus(); }
+  }}>
+    {actions}
+    {guide}
   </div>;
 }

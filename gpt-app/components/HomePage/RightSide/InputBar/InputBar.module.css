@@ -582,19 +582,9 @@
   color: #9aa6bd;
 }
 
-.modalWrapper {
-  max-width: 360px;
-  width: 100%;
-  position: absolute;
-  bottom: calc(100% + 12px);
-  left: 0;
-  z-index: 10;
-}
-.modalWrapper.hidden {
-  display: none;
-}
-.modalWrapper.visible {
-  display: block;
+.modalWrapper { display: contents; }
+@media (hover: none), (pointer: coarse) {
+  .iconWrapper .inputTooltip { display: none; }
 }
 
 @media (max-width: 767px) and (min-width: 320px) {
