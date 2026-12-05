@@ -132,6 +132,7 @@ export default function MainSectionRightSide(props: MainSectionRightSideProps) {
               <NewChatModels selected={selectedModel} onSelect={onSelectModel} openPicker={onChooseModel}>
                 <InputComposer
                   discovery
+                  onSelectModel={onSelectModel}
                   feedback={feedback}
                   showDisclaimer
                   hasInput={hasInput}

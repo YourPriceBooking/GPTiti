@@ -42,6 +42,8 @@
 }
 
 .currentModel:focus-visible { outline: 2px solid var(--flow-fill, #506176); }
+.currentModel[aria-expanded="true"] { background: #eaf2f2; }
+.currentModel[aria-expanded="true"] svg { transform: rotate(180deg); }
 .currentModel:disabled { cursor: default; }
 .currentModel ~ .composerBody { padding-top: 0; }
 

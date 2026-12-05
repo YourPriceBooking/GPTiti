@@ -60,7 +60,6 @@ type Selection = { selected: string; onSelect: (id: string) => void };
 function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void) {
   const catalog = useChatCatalog();
   const controls = useComposerControls();
-  const chat = modelCards.filter(card => card.group === "Chat" && catalog.ids.includes(card.id));
   const pick = (card: ModelCard) => {
     if (controls?.busy) return;
     if (card.id === "dictation") {
@@ -77,7 +76,7 @@ function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void)
   const choices = (cards: ModelCard[]) => cards.map(card =>
     <Choice key={card.id} card={card} selected={selected} onPick={pick}
       busy={!!controls?.busy || (card.id === "dictation" && (!controls || controls.mic.disabled))} />);
-  return { catalog, chat, choices };
+  return { catalog, chat: catalog.chat, choices };
 }
 
 function ModelGroups({ catalog, chat, choices, query = "", category = "All" }:
