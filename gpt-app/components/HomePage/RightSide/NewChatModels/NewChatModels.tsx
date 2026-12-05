@@ -102,7 +102,6 @@ export default function NewChatModels({ selected, onSelect, openPicker, children
   Selection & { openPicker: () => void; children: ReactNode }) {
   const list = useModelChoices({ selected, onSelect });
   return <>
-    {!!list.chat.length && <section aria-label="Quick model selection" className={styles.quick}>{list.choices(list.chat.slice(0, 3))}</section>}
     {children}
     <div className={styles.library}>
       <div className={styles.heading}><div><h2>Explore models</h2><p>Average request cost in TITI. Demo marks sample amounts.</p></div><button type="button" onClick={openPicker}>All models</button></div>

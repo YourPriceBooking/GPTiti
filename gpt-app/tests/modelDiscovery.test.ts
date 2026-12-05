@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { enabledChatIds, modelCards, findModelCard } from "../config/modelDiscovery";
-import { modelConfig, isSelectableModel } from "../config/models.config";
+import { DEFAULT_MODEL, modelConfig, isSelectableModel } from "../config/models.config";
 import { getEstimatedTokens } from "../config/modelPricing.config";
 
 test("catalog uses explicitly enabled chat IDs, not presence, labels or preview entries", () => {
@@ -12,9 +12,19 @@ test("catalog uses explicitly enabled chat IDs, not presence, labels or preview 
     { label: "gpt-6-luna", enabled: true }, { modelId: "gpt-4o", enabled: true },
     { modelId: "dictation", enabled: true }, { modelId: "preview-image", enabled: true }, null,
   ];
-  assert.deepEqual(enabledChatIds({ success: true, chatModels: rows.reverse() }), ["gpt-5.4-mini", "gpt-6.2-sol"]);
+  assert.deepEqual(enabledChatIds({ success: true, chatModels: rows.reverse() }), ["gpt-6.2-sol", "gpt-5.4-mini"]);
   assert.deepEqual(enabledChatIds({ success: true, chatModels: [] }), []);
   assert.throws(() => enabledChatIds({ chatModels: [] }));
+});
+
+test("chat cards follow the display order while new chats default to Mini", () => {
+  const expected = [
+    "gpt-6.2-astra", "gpt-6-astra", "gpt-5.5", "gpt-5.4",
+    "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-5.4-mini", "gpt-6-luna",
+  ];
+  const chatModels = expected.map(modelId => ({ modelId, enabled: true })).reverse();
+  assert.deepEqual(enabledChatIds({ success: true, chatModels }), expected);
+  assert.equal(DEFAULT_MODEL, "gpt-5.4-mini");
 });
 
 test("every model has a distinct accent visible against a light composer and white arrow", () => {
