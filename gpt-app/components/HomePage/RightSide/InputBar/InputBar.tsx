@@ -25,6 +25,7 @@ import { selectIsLoggedIn, selectUser } from "@/redux/auth/selectors";
 import { selectActiveChatId } from "@/redux/chat/selectors";
 import { selectActiveProjectId } from "@/redux/ui/selectors";
 import { findModelCard } from "@/config/modelDiscovery";
+import ComposerModelPicker from "../NewChatModels/ComposerModelPicker";
 import { useRegisterComposer } from "../NewChatModels/ComposerControls";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useDictation } from "@/hooks/useDictation";
@@ -94,6 +95,7 @@ export default function InputBar({
   hasInput,
   discovery = false,
   onOpenModelPicker,
+  onSelectModel,
   onChange,
   onSend,
   inputRef,
@@ -113,6 +115,7 @@ export default function InputBar({
   hasInput: boolean;
   discovery?: boolean;
   onOpenModelPicker?: () => void;
+  onSelectModel?: (id: string) => void;
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onSend: (
     message: string,
@@ -710,21 +713,18 @@ export default function InputBar({
       style={modelAccent ? { "--flow-fill": modelAccent, "--flow-bg": "color-mix(in srgb, var(--flow-fill) 12%, transparent)" } as React.CSSProperties : undefined}
       data-input-bar
     >
-      {onOpenModelPicker && !isUnavailable && (
-        <button
-          type="button"
-          className={styles.currentModel}
-          aria-haspopup="dialog"
-          aria-label={`Current model: ${modelCard?.name ?? selectedModel}. Choose a model`}
+      {onOpenModelPicker && onSelectModel && !isUnavailable && (
+        <ComposerModelPicker
+          selected={selectedModel}
+          label={modelCard?.name ?? selectedModel}
+          catalog={catalog}
           disabled={voiceBusy || isSending || isPreparing || isAiResponding}
-          onClick={onOpenModelPicker}
-        >
-          <span className={styles.modelDot} aria-hidden="true" />
-          <span>{modelCard?.name ?? selectedModel}</span>
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+          onSelect={id => {
+            onSelectModel(id);
+            inputRef.current?.focus({ preventScroll: true });
+          }}
+          onOpenCatalog={onOpenModelPicker}
+        />
       )}
       {dragActive && <div className={styles.dropZone} role="status">
         <strong>{isSending || isPreparing || voiceBusy || isUnavailable ? 'Finish the current action first' : 'Drop files to attach'}</strong>

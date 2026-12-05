@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { enabledChatIds } from "@/config/modelDiscovery";
+import { enabledChatIds, modelCards } from "@/config/modelDiscovery";
 import { axiosInstance } from "@/lib/axiosInstance";
 import { selectAccessTokenReady } from "@/redux/auth/selectors";
 import { useAppSelector } from "@/redux/hooks";
@@ -41,5 +41,6 @@ export function useChatCatalog() {
     window.addEventListener("focus", update);
     return () => window.removeEventListener("focus", update);
   }, [auth]);
-  return { ...catalog, retry: () => refresh(auth, true) };
+  const chat = modelCards.filter(card => card.group === "Chat" && catalog.ids.includes(card.id));
+  return { ...catalog, chat, retry: () => refresh(auth, true) };
 }
