@@ -68,6 +68,20 @@ test("accepts a valid accepted or duplicate send ACK", () => {
   assert.equal(duplicate?.ok, true);
 });
 
+test("keeps localized XLSX formula feedback in a rejected send ACK", () => {
+  for (const [code, message] of [
+    ["XLSX_FORMULA_LOCALE_UNSUPPORTED", "Формулу не записано. Вкажіть десятковий роздільник."],
+    ["XLSX_FORMULA_SCOPE_REQUIRED", "Книгу не змінено. Уточніть аркуш і цільові клітинки."],
+  ]) {
+    const ack = {
+      ok: false,
+      protocolVersion: 2,
+      error: { code, message, retryable: false },
+    };
+    assert.deepEqual(readChatSendAck(ack), ack);
+  }
+});
+
 test("rejects legacy and malformed ACKs while sanitizing unknown server errors", () => {
   assert.equal(readChatSendAck({ ok: true, turn: snapshot }), null);
   assert.equal(
