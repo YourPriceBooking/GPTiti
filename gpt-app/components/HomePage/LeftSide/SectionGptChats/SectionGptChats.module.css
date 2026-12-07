@@ -301,16 +301,6 @@
   outline-offset: -1px;
 }
 
-.projectChevron {
-  flex-shrink: 0;
-  color: #a9bedc;
-  transition: transform 180ms ease-out;
-}
-
-.projectChevronExpanded {
-  transform: rotate(90deg);
-}
-
 .projectOpenButton {
   display: inline-flex;
   align-items: center;
@@ -468,7 +458,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .projectChevron,
   .projectOpenButton,
   .projectChatButton {
     transition: none;
@@ -807,7 +796,7 @@
 }
 
 /* Keep space reserved so the title does not shift when actions appear. */
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+@media (hover: hover) {
   .projectRow .projectOpenButton,
   .projectRow .projectMenuTrigger {
     opacity: 0;
@@ -815,9 +804,7 @@
   }
 
   .projectRow:hover .projectOpenButton,
-  .projectRow:hover .projectMenuTrigger,
-  .projectRow:focus-within .projectOpenButton,
-  .projectRow:focus-within .projectMenuTrigger {
+  .projectRow:hover .projectMenuTrigger {
     opacity: 0.65;
     pointer-events: auto;
   }
