@@ -2,9 +2,9 @@
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: 6px;
+  padding: 10px;
   box-sizing: border-box;
-  width: 284px;
+  width: 300px;
   max-width: calc(100vw - 16px);
   display: none;
   flex-direction: column;
@@ -21,7 +21,7 @@
 .menu:popover-open { display: flex; }
 .menu[data-placed] { visibility: visible; }
 .menu::backdrop { background: transparent; pointer-events: none; }
-.heading { padding: 6px 10px 8px; color: #596d7e; font-size: 12px; }
+.heading { padding: 8px 12px 12px; color: #596d7e; font-size: 12px; }
 .list {
   min-height: 0;
   overflow-y: auto;
@@ -42,12 +42,13 @@
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   border-radius: 8px;
-  padding: 5px 10px;
-  min-height: 36px;
+  padding: 8px 12px;
+  min-height: 44px;
   transition: background-color 120ms ease-out;
 }
+.row + .row { margin-block-start: 2px; }
 .icon {
   flex: none;
   display: grid;
@@ -67,10 +68,10 @@
   flex: none;
   justify-content: space-between;
   position: relative;
-  margin-top: 6px;
+  margin-top: 12px;
   color: #36516a;
 }
-.footer::before { content: ""; position: absolute; inset: -4px 4px auto; border-top: 1px solid #e0e7ec; }
+.footer::before { content: ""; position: absolute; inset: -6px 4px auto; border-top: 1px solid #e0e7ec; }
 .footer span { font-size: 17px; }
 .notice { padding: 8px 10px; color: #596d7e; font-size: 13px; }
 .notice button { padding: 4px 6px; color: #216b60; text-decoration: underline; }
@@ -80,7 +81,7 @@
 }
 .menu button:focus-visible { outline: 2px solid #36796f; outline-offset: -2px; }
 @media (pointer: coarse) {
-  .row, .footer { min-height: 44px; }
+  .row, .footer { min-height: 48px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .menu[data-placed] { animation: appear 140ms ease-out; }

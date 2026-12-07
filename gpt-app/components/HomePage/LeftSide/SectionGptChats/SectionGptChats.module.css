@@ -224,6 +224,7 @@
 }
 
 .chatsScrollArea {
+  margin-block-start: 12px;
   max-height: 226px;
   overflow: hidden;
   transition: max-height 0.4s ease;
