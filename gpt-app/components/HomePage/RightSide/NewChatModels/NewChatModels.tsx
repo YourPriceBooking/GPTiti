@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { discoveryGroups, modelCards, type ModelCard, type DiscoveryGroup } from "@/config/modelDiscovery";
 import { getModelGroupAndItem } from "@/functions/getModelGroupAndItem";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
@@ -14,35 +14,57 @@ import styles from "./NewChatModels.module.css";
 function Choice({ card, selected, onPick, busy }: {
   card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
+  const mounted = phase !== "closed";
+  const isChat = card.group === "Chat";
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const detail = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (open && trigger.current && detail.current) {
+    if (mounted && trigger.current && detail.current) {
       // Overlap the edge of the button so the pointer can reach the guide link.
       return watchTooltipPosition(trigger.current, detail.current, "bottom-end", -4);
     }
-  }, [open]);
+  }, [mounted]);
   const hover = useRef(false);
   const hoverTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  const close = useCallback(() => {
+    window.clearTimeout(hoverTimer.current);
+    setPhase(current => isChat && current !== "closed" ? "closing" : "closed");
+  }, [isChat]);
+  useLayoutEffect(() => {
+    if (phase !== "closing" || !detail.current) return;
+    // Keep positioning active until the fade ends. With reduced motion there is nothing to wait for.
+    let cancelled = false;
+    const fades = detail.current.getAnimations().map(animation => animation.finished);
+    void Promise.allSettled(fades).then(() => {
+      if (!cancelled) setPhase("closed");
+    });
+    return () => { cancelled = true; };
+  }, [phase]);
   const planned = card.group !== "Chat" && card.id !== "dictation";
   const average = card.demoTokens ?? getModelGroupAndItem(card.id)?.model.tokens;
   useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    if (!mounted) return;
+    const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) close(); };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      if (wrap.current?.contains(document.activeElement)) trigger.current?.focus();
+      window.clearTimeout(hoverTimer.current);
+      setPhase("closed");
+    };
     document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [mounted, close]);
   return <div className={styles.unit} style={{ "--accent": card.accent } as CSSProperties}
-    data-selected={selected === card.id} onKeyDown={e => {
-      if (e.key === "Escape") {
-        window.clearTimeout(hoverTimer.current);
-        if (open) { e.preventDefault(); e.stopPropagation(); trigger.current?.focus(); setOpen(false); }
-      }
-    }}>
+    data-selected={selected === card.id}>
     <button className={styles.pick} type="button" disabled={planned || busy}
       aria-pressed={card.group === "Chat" ? selected === card.id : undefined} onClick={() => onPick(card)}>
       <span className={styles.mark}><ModelGlyph icon={card.icon} /></span>
@@ -56,28 +78,35 @@ function Choice({ card, selected, onPick, busy }: {
       if (e.pointerType !== "mouse") return;
       window.clearTimeout(hoverTimer.current);
       hover.current = true;
-      if (!open) hoverTimer.current = window.setTimeout(() => setOpen(true), TOOLTIP_OPEN_DELAY_MS);
+      if (phase === "closing") setPhase("open");
+      if (!mounted) hoverTimer.current = window.setTimeout(() => setPhase("open"), TOOLTIP_OPEN_DELAY_MS);
     }} onPointerLeave={e => {
       window.clearTimeout(hoverTimer.current);
       hover.current = false;
-      if (open && e.pointerType === "mouse" && !wrap.current?.contains(document.activeElement)) {
+      if (phase === "open" && e.pointerType === "mouse" && !wrap.current?.contains(document.activeElement)) {
         hoverTimer.current = window.setTimeout(() => {
-          if (!wrap.current?.contains(document.activeElement)) setOpen(false);
+          if (!wrap.current?.contains(document.activeElement)) close();
         }, TOOLTIP_CLOSE_DELAY_MS);
       }
     }}
-      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget) && !hover.current) setOpen(false); }}>
-      <button type="button" className={styles.eye} ref={trigger} aria-expanded={open} aria-controls={open ? id : undefined}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget) && !hover.current) close(); }}>
+      <button type="button" className={styles.eye} ref={trigger} aria-expanded={phase === "open"} aria-controls={mounted ? id : undefined}
         aria-label={`About ${card.name}`}
-        onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setOpen(true); }}
+        onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setPhase("open"); }}
         onClick={() => {
           window.clearTimeout(hoverTimer.current);
-          setOpen(was => hover.current || !was);
+          if (phase === "open" && !hover.current) close();
+          else setPhase("open");
         }}>
         <ModelGlyph icon="eye" />
       </button>
-      {open && <div ref={detail} className={styles.detail} id={id} role="region" aria-label={`About ${card.name}`}>
-        <strong>{card.name}</strong><p>{card.detail}</p>
+      {mounted && <div ref={detail} className={styles.detail} id={id} role="region" aria-label={`About ${card.name}`}
+        data-phrase-reveal={isChat ? phase : undefined}
+        onFocus={() => setPhase("open")}>
+        <strong>{card.name}</strong>
+        <p>{isChat ? card.detail.split(/(?<=[.!?])\s+/).map((sentence, index) => (
+          <span key={sentence}>{index > 0 && " "}{sentence}</span>
+        )) : card.detail}</p>
         {card.demoTokens !== undefined && <small>Demo amount for a typical request.</small>}
         {card.guide && <Link href={`/ai-models-guide/${card.guide}`} target="_blank" rel="noopener noreferrer">Read model guide ↗</Link>}
       </div>}
