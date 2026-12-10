@@ -1,0 +1,65 @@
+{
+  "modelId": "gpt-6.1-sol",
+  "name": "GPT-6.1 Sol",
+  "noindex": true,
+  "meta": {
+    "title": "GPT-6.1 Sol for Writing and Rewriting | GPTiti",
+    "desc": "Turn an outline into a first draft with GPT-6.1 Sol, then refine the wording, adjust the tone for your audience, and polish the final copy."
+  },
+  "headline": "GPT-6.1 Sol for writing briefs and rewriting technical material",
+  "lead": "Use GPT-6.1 Sol when the hard part of writing is understanding the source. It can turn a specification, change log or set of reviewer notes into a brief for someone who needs to act on it. Give it the exact material and say what the reader must understand by the end.",
+  "documented": "OpenAI describes GPT-6.1 Sol as capable of complex coding and professional work. Its release also discusses document comprehension. A useful application of those abilities is explaining a technical change while preserving its scope, exceptions and evidence.",
+  "release": "introducing-gpt-6-1-sol",
+  "releaseTitle": "Introducing GPT-6.1 Sol",
+  "uses": [
+    {
+      "heading": "Turn a specification into a customer brief",
+      "body": "Name the audience and provide the exact section that changed. Ask for the user-visible effect, the affected users and any action they must take. Keep internal implementation details in a separate note if they help the support team."
+    },
+    {
+      "heading": "Rewrite a draft without changing its commitments",
+      "body": "Mark dates, product names, eligibility rules and terms that must survive editing. Ask the model to simplify the surrounding language and flag claims whose meaning changed. This gives an editor a manageable second pass."
+    },
+    {
+      "heading": "Reconcile review comments before drafting",
+      "body": "Label comments by author or role. Ask which can be incorporated directly and which call for a decision from the product owner. You can resolve the disputed points before spending time polishing a paragraph that may need to be removed."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "Fluent language can strengthen a weak claim",
+      "body": "Words such as “may”, “by default” and “in beta” carry meaning. Ask Sol to list qualifiers used in the source, then check that the draft preserves each one. Reserve customer commitments for facts an owner has approved."
+    },
+    {
+      "heading": "Tone matching needs a sample",
+      "body": "A request to sound “professional” leaves room for a generic announcement. Provide a paragraph your audience already recognizes and say what to borrow from it, such as sentence length, level of detail or formality."
+    }
+  ],
+  "steps": [
+    "Give the reader's role, the purpose and a word limit. Label each source excerpt so a reviewer can find it again.",
+    "Ask for a short fact list before the first draft. Mark each item confirmed, conditional or unspecified and resolve any contradictions.",
+    "Request the draft and a separate claim-to-source checklist. Compare key numbers and qualifiers, then ask for a tone edit that keeps the facts fixed."
+  ],
+  "examples": [
+    {
+      "title": "Write release notes that preserve a beta restriction",
+      "prompt": "Spec A says workspace owners can export CSV files in the beta. Note B says exports include completed jobs only. Draft a 45-word customer release note and give the source for each claim separately. If general availability is unspecified, leave it out.",
+      "check": "The draft should name workspace owners, beta access, CSV and completed jobs. An announcement that says every user can export all jobs silently changes two requirements. A date for general availability would need a new source."
+    },
+    {
+      "title": "Write the same change for two audiences",
+      "prompt": "The engineering note says the importer now ignores blank trailing rows and still rejects rows with a missing invoice ID. Write one customer-facing sentence and one test note for QA. Preserve both behaviors and avoid promising support for incomplete invoices.",
+      "check": "The customer sentence can say blank rows at the end of a file may now remain in place. The QA note should include one file with trailing blanks and another containing an invoice row with no ID. These are different cases even though both contain empty cells."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-6-1-terra",
+      "label": "GPT-6.1 Terra for editing an illustrated document"
+    },
+    {
+      "slug": "gpt-6-2-sol",
+      "label": "GPT-6.2 Sol for coordinating revisions and delivery"
+    }
+  ]
+}

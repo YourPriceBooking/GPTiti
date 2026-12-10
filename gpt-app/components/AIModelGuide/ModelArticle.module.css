@@ -1,0 +1,46 @@
+.article {
+  max-width: 45rem;
+  margin: 0 auto;
+  color: #27354a;
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.article h1, .article h2, .article h3 {
+  color: #182a40;
+  text-wrap: balance;
+  line-height: 1.22;
+  font-weight: 650;
+}
+.article h1 {
+  font-size: clamp(2rem, 5vw, 3.15rem);
+  letter-spacing: -0.035em;
+  margin: 1rem 0;
+}
+.article h2 {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  letter-spacing: -0.02em;
+  margin: 0 0 0.9rem;
+  scroll-margin-top: 5rem;
+}
+.article h3 {
+  margin: 1.35rem 0 0.35rem;
+  font-size: 1.1rem;
+}
+.article section { margin-top: 2.4rem; }
+.article a { color: #245487; text-decoration: underline; text-underline-offset: 0.19em; }
+.article a:hover { color: #102d50; }
+.breadcrumb, .contents { display: flex; flex-wrap: wrap; align-items: baseline; font-size: 0.9rem; }
+.breadcrumb { gap: 0.5rem; color: #526176; }
+.lead { font-size: 1.15rem; line-height: 1.65; }
+.contents { gap: 0.35rem 1.25rem; border-block: 1px solid #cdd8e2; margin-top: 1.5rem; padding-block: 0.75rem; }
+.steps { list-style: decimal; padding-left: 1.5rem; }
+.steps li { padding-left: 0.25rem; margin-block: 0.6rem; }
+.steps li::marker { font-weight: 650; }
+.article blockquote { border-left: 3px solid #7595b4; border-radius: 0 0.5rem 0.5rem 0; background: #f2f6fa; margin: 0.6rem 0; padding: 1rem 1.25rem; }
+.inputNote { font-size: 0.92rem; color: #526176; margin-top: 1rem; }
+.links { list-style: disc; padding-left: 1.25rem; }
+.links li + li { margin-top: 0.35rem; }
+.tryModel { margin-top: 1.35rem; padding: 0.65rem 1.1rem; color: #fff; background: #254b75; font-weight: 600; border-radius: 0.6rem; cursor: pointer; }
+.tryModel:hover { background: #173757; }
+.article :is(a, button):focus-visible { outline: 2px solid #3169a4; outline-offset: 4px; }

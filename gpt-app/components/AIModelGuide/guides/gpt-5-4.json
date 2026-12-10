@@ -1,0 +1,64 @@
+{
+  "modelId": "gpt-5.4",
+  "name": "GPT-5.4",
+  "meta": {
+    "title": "GPT-5.4 for Spreadsheet Formulas and Reports | GPTiti",
+    "desc": "Use GPT-5.4 to review spreadsheet formulas, check totals and turn verified figures into a report. See a weighted-rate example and learn which checks to run."
+  },
+  "headline": "GPT-5.4 for spreadsheet formulas and reports",
+  "lead": "Use GPT-5.4 when a table needs to become a defensible answer. It can help you choose a formula, explain the denominator and draft the paragraph that accompanies the result. It works particularly well when the reader needs to trace a statement back to the figures behind it.",
+  "documented": "OpenAI describes GPT-5.4 as a model for professional work and specifically discusses spreadsheet, presentation and document tasks in its release. In GPTiti you can start with a small table of values or a pasted formula and make the result easy to check by hand.",
+  "release": "introducing-gpt-5-4",
+  "releaseTitle": "Introducing GPT-5.4",
+  "uses": [
+    {
+      "heading": "Find why a metric changes when rows are grouped",
+      "body": "Paste the column names, units and a few representative rows. Ask whether the total should be a sum, an average of individual rates or a ratio of totals. Require an explanation in terms of the question the report is meant to answer."
+    },
+    {
+      "heading": "Review a spreadsheet formula before filling it down",
+      "body": "Provide the formula as text, the first input row and the expected result. Ask which references should stay fixed and what happens when a denominator is blank or zero. Try the result on a copied sheet before applying it throughout a workbook."
+    },
+    {
+      "heading": "Turn verified figures into a readable report",
+      "body": "Give the reporting period, comparison period and intended audience. Ask for one sentence on the result, one on the main contributor and one on what the data leaves open. Have the model point to the cells supporting each numeric statement."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "Labels can hide incompatible denominators",
+      "body": "Two columns both called “rate” might count users in one case and visits in the other. Define the unit of observation first. A beautifully formatted report built on mixed definitions still answers the wrong question."
+    },
+    {
+      "heading": "A sample cannot reveal every workbook dependency",
+      "body": "A pasted range may omit hidden rows, rounding rules, external references or a manual override. Recalculate in the actual sheet and reconcile against a known total before sharing the report."
+    }
+  ],
+  "steps": [
+    "State the business question and show the data in a small table with explicit headers, period and units.",
+    "Ask GPT-5.4 to propose the formula and calculate one example in plain arithmetic. Decide how to handle missing data before requesting report copy.",
+    "Test a normal row, an empty row and a zero denominator. Once the total reconciles, ask for a concise explanation that preserves the unit and the period."
+  ],
+  "examples": [
+    {
+      "title": "Calculate the overall signup rate",
+      "prompt": "Campaign A had 20 signups from 100 visits. B had 30 from 300 visits. Columns B and C contain signups and visits in rows 2 and 3. Give the combined signup rate, a spreadsheet formula, and one sentence for our weekly report.",
+      "check": "The combined rate is 50 ÷ 400, or 12.5%. The formula is =SUM(B2:B3)/SUM(C2:C3). A simple average of 20% and 10% gives 15% because that method gives equal weight to campaigns with different visit counts."
+    },
+    {
+      "title": "Separate progress from missing data",
+      "prompt": "Our report shows 80 completed inspections out of 100 planned at Site A. Site B planned 50 and left its completed field blank. Draft a progress note with the confirmed rate for Site A and say what we need for a combined rate.",
+      "check": "Site A is at 80%. Site B's blank may mean unreported or zero. An overall percentage requires that definition or a confirmed count. A figure of 80 out of 150 silently treats an unreported value as zero."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-6-1-terra",
+      "label": "GPT-6.1 Terra for editing the chart caption"
+    },
+    {
+      "slug": "compare-gpt-5-5-vs-gpt-5-4",
+      "label": "Compare GPT-5.4 with GPT-5.5 for technical work"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "modelId": "gpt-6.1-terra",
+  "name": "GPT-6.1 Terra",
+  "noindex": true,
+  "meta": {
+    "title": "GPT-6.1 Terra for Document Editing | GPTiti",
+    "desc": "Revise an existing document with GPT-6.1 Terra. Reorganize sections, improve transitions, and make longer passages easier to follow."
+  },
+  "headline": "GPT-6.1 Terra for document editing, charts and screenshots",
+  "lead": "Choose GPT-6.1 Terra when an edit depends on both what the page says and what the reader sees. It can help turn a chart into a precise caption, rewrite instructions around a screenshot, or reorganize a dense document. Give it the passage and the image or labels the passage describes.",
+  "documented": "OpenAI identifies visual interpretation and natural writing as strengths of GPT-6.1 Terra. Its introduction discusses examples involving technical drawings and written communication. Those capabilities are particularly useful together when the words in a document must agree with its visuals.",
+  "release": "introducing-gpt-6-1-terra",
+  "releaseTitle": "Introducing GPT-6.1 Terra",
+  "uses": [
+    {
+      "heading": "Write a caption that states the actual comparison",
+      "body": "Include the axis labels, dates, units and legend. Ask for a one-sentence takeaway and a second sentence describing the relevant values. If the chart only shows a trend, keep explanations of its cause out of the caption."
+    },
+    {
+      "heading": "Update instructions after an interface change",
+      "body": "Give Terra the old instruction and a current screenshot. Ask which visible labels changed and request the shortest instruction a first-time user could follow. Verify the label, location and sequence against the actual interface."
+    },
+    {
+      "heading": "Edit a document without losing its exceptions",
+      "body": "Supply the original passage, intended reader and terms that must stay exact. Request a revision with a brief change log. That makes it easier to catch a condition that moved away from the step it qualifies."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "Image quality sets a ceiling on precision",
+      "body": "Cropped legends, tiny labels and color-only distinctions can produce a plausible but mistaken reading. Provide a clearer crop, paste the values or ask Terra to mark an unreadable label as unknown."
+    },
+    {
+      "heading": "A chart rarely establishes why a trend happened",
+      "body": "A change that follows a redesign may also reflect seasonality or a different sample. Ask for a descriptive caption first. A causal explanation needs the underlying data and a suitable comparison."
+    }
+  ],
+  "steps": [
+    "Say where the edit will appear, who will read it and how much space you have. Provide the draft alongside the legible image or its transcribed labels.",
+    "Ask for two passes. First extract the visible facts and flag uncertainty. Then write the edit using only the checked observations.",
+    "Review units, names and directional words. Read the caption without looking at the chart to see whether the measure and time period are still clear."
+  ],
+  "examples": [
+    {
+      "title": "Fix a percentage-point error in a caption",
+      "prompt": "A chart titled “Tickets resolved on first reply” labels April at 40% and May at 50%. The draft says “Resolution rose by 10% thanks to training.” Write a one-sentence caption for a monthly report, then explain the edits.",
+      "check": "A defensible caption says first-reply resolution rose from 40% in April to 50% in May, a gain of 10 percentage points. The relative rise is 25%. The chart contains no evidence that training caused the change."
+    },
+    {
+      "title": "Edit an instruction to match the interface",
+      "prompt": "Our current screen has a button labeled “Save draft” and a separate “Publish” action. The guide says “Click Save to make the page live.” Replace that sentence with instructions for someone who wants to save privately, using the exact visible labels.",
+      "check": "The replacement should direct the reader to “Save draft” and explain that publication is a separate action. It should avoid inventing a confirmation dialog or a location for the button. Verify the wording against the current screen before updating a help article."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-5-4",
+      "label": "GPT-5.4 for checking the figures behind a chart"
+    },
+    {
+      "slug": "gpt-6-1-sol",
+      "label": "GPT-6.1 Sol for a brief assembled from several written sources"
+    }
+  ]
+}

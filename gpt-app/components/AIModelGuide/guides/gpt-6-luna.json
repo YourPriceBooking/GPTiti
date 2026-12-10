@@ -1,0 +1,65 @@
+{
+  "modelId": "gpt-6-luna",
+  "name": "GPT-6 Luna",
+  "noindex": true,
+  "meta": {
+    "title": "GPT-6 Luna for Quick Replies and Translation | GPTiti",
+    "desc": "Use GPT-6 Luna for short conversations, concise replies, and everyday translation. Rephrase a sentence or find a natural way to say it in another language."
+  },
+  "headline": "GPT-6 Luna for quick replies, translation and data extraction",
+  "lead": "Use GPT-6 Luna when the requested output fits a short, repeatable pattern. A polite reply, a translation with a specified tone or a few fields pulled from a message are good starting points. Its efficiency matters most when you have many similar items and a clear rule for checking each one.",
+  "documented": "OpenAI positions GPT-6 Luna as an efficient model for focused work at volume. Its family announcement discusses how different sizes suit different workloads. Short translations and message extraction are practical ways to apply that focus in GPTiti.",
+  "release": "introducing-gpt-6-sol-and-luna",
+  "releaseTitle": "Introducing GPT-6 Sol and Luna",
+  "uses": [
+    {
+      "heading": "Reply briefly without making a new commitment",
+      "body": "Give the incoming message, the fact you can confirm and the desired tone. Ask for one or two sentences. A useful response can acknowledge a request and ask for a missing detail without inventing a delivery date."
+    },
+    {
+      "heading": "Translate everyday messages for a particular audience",
+      "body": "Specify the language, level of formality and words that must stay unchanged. A delivery note for a customer may need a different form of address from a message to a colleague. Provide a little context for pronouns, abbreviations or local terminology."
+    },
+    {
+      "heading": "Extract a few fields from repeated messages",
+      "body": "Name the fields, show one accepted output and define the missing-value rule. Ask Luna to copy identifiers exactly. A consistent template makes it easy to spot a guessed value or a leading zero lost from an order number."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "A short translation may have two valid readings",
+      "body": "An ambiguous date such as 03/04 or an unexplained term can survive translation unnoticed. Ask for one clarifying question when the meaning changes the action. Have a fluent reviewer check sensitive or specialized wording."
+    },
+    {
+      "heading": "A tight format can conceal uncertainty",
+      "body": "A clean table can make an inferred date look confirmed. Provide a designated value for missing information. For several conflicting source documents or a decision that needs justification, choose a model suited to deeper comparison."
+    }
+  ],
+  "steps": [
+    "Define the target language or output fields and the maximum length. Specify which names, quantities and identifiers must remain exact.",
+    "Give a representative example and a rule for ambiguity or missing values. Keep the instruction stable when sending the next item.",
+    "Check one ordinary message and one awkward case, such as a missing date or a mixed-language name, before reusing the pattern for a batch."
+  ],
+  "examples": [
+    {
+      "title": "Translate a customer message and preserve its reference",
+      "prompt": "Translate “Чи можна перенести доставку замовлення №0042 на п’ятницю?” into polite English in one sentence. Then extract the order number as text and the confirmed delivery date. Use null for a missing confirmed date.",
+      "check": "“Could we move delivery of order №0042 to Friday?” preserves the request. The order identifier keeps both leading zeros. The confirmed date is null because Friday is a proposed change. A reply stating that Friday is booked changes the meaning."
+    },
+    {
+      "title": "Write a reply when the requested date is ambiguous",
+      "prompt": "A customer writes, “Please move my appointment to 03/04.” We know neither their date format nor availability. Write one friendly question in English that resolves the date. Do not confirm a booking.",
+      "check": "“Do you mean March 4 or April 3?” resolves the ambiguity in one turn. A reply that repeats 03/04 keeps the ambiguity, and “you’re booked” adds a commitment. This is a quick way to test a reply template before reusing it."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-5-4-mini",
+      "label": "GPT-5.4 Mini for a focused edit or code change"
+    },
+    {
+      "slug": "gpt-6-2-sol",
+      "label": "GPT-6.2 Sol for a plan with several dependent actions"
+    }
+  ]
+}
