@@ -17,6 +17,7 @@ function Choice({ card, selected, onPick, busy }: {
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const mounted = phase !== "closed";
   const isChat = card.group === "Chat";
+  const phrases = mounted && isChat ? card.detail.split(/(?<=[.!?])\s+/) : [];
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -38,7 +39,7 @@ function Choice({ card, selected, onPick, busy }: {
     if (phase !== "closing" || !detail.current) return;
     // Keep positioning active until the fade ends. With reduced motion there is nothing to wait for.
     let cancelled = false;
-    const fades = detail.current.getAnimations().map(animation => animation.finished);
+    const fades = detail.current.getAnimations({ subtree: true }).map(animation => animation.finished);
     void Promise.allSettled(fades).then(() => {
       if (!cancelled) setPhase("closed");
     });
@@ -102,10 +103,11 @@ function Choice({ card, selected, onPick, busy }: {
       </button>
       {mounted && <div ref={detail} className={styles.detail} id={id} role="region" aria-label={`About ${card.name}`}
         data-phrase-reveal={isChat ? phase : undefined}
+        style={isChat ? { "--last-phrase": phrases.length - 1 } as CSSProperties : undefined}
         onFocus={() => setPhase("open")}>
         <strong>{card.name}</strong>
-        <p>{isChat ? card.detail.split(/(?<=[.!?])\s+/).map((sentence, index) => (
-          <span key={sentence}>{index > 0 && " "}{sentence}</span>
+        <p>{isChat ? phrases.map((sentence, index) => (
+          <span key={sentence} style={{ "--phrase-index": index } as CSSProperties}>{index > 0 && " "}{sentence}</span>
         )) : card.detail}</p>
         {card.demoTokens !== undefined && <small>Demo amount for a typical request.</small>}
         {card.guide && <Link href={`/ai-models-guide/${card.guide}`} target="_blank" rel="noopener noreferrer">Read model guide ↗</Link>}
