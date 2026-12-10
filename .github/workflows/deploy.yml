@@ -18,8 +18,11 @@ jobs:
 
     steps:
       - name: 🚀 Telegram START
+        continue-on-error: true
         run: |
-          curl -s -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
+          curl --silent --show-error --fail --output /dev/null \
+            --connect-timeout 5 --max-time 10 --retry 2 --retry-all-errors --retry-max-time 25 \
+            -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
           -d chat_id=${{ secrets.TELEGRAM_CHAT_ID }} \
           -d text="🚀 GPTiti deploy STARTED"
 
@@ -95,15 +98,21 @@ jobs:
             echo "Deploy successful"
 
       - name: ✅ Telegram SUCCESS
+        continue-on-error: true
         if: success()
         run: |
-          curl -s -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
+          curl --silent --show-error --fail --output /dev/null \
+            --connect-timeout 5 --max-time 10 --retry 2 --retry-all-errors --retry-max-time 25 \
+            -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
           -d chat_id=${{ secrets.TELEGRAM_CHAT_ID }} \
           -d text="✅ GPTiti deploy SUCCESS"
 
       - name: ❌ Telegram FAIL
+        continue-on-error: true
         if: failure()
         run: |
-          curl -s -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
+          curl --silent --show-error --fail --output /dev/null \
+            --connect-timeout 5 --max-time 10 --retry 2 --retry-all-errors --retry-max-time 25 \
+            -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
           -d chat_id=${{ secrets.TELEGRAM_CHAT_ID }} \
           -d text="❌ GPTiti deploy FAILED"
