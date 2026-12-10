@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { composerIdentity, isUnsentPromotedDraft } from "@/lib/chat/composerIdentity";
 
 import { useModelMode } from "@/hooks/useModelMode";
-import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { useChatStream } from "@/hooks/useChatStream";
 import { useChatRestore } from "@/hooks/useChatRestore";
 import { useInputDraft } from "@/hooks/useInputDraft";
@@ -201,7 +200,6 @@ export function useHomeController() {
     projectId: string;
     conversationId: string;
   } | null>(null);
-  useScrollDirection(scrollContainerRef);
 
   const activeChatLoading =
     activeChatMessagesStatus === "idle" ||
@@ -224,7 +222,8 @@ export function useHomeController() {
 
   useEffect(() => {
     if (restoringActiveChat || activeChatMessageCount === 0) return;
-    messagesEndRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+    // Position the conversation immediately on load and message delivery.
+    messagesEndRef.current?.scrollIntoView({ behavior: "instant", block: "end" });
   }, [activeChatId, activeChatMessageCount, restoringActiveChat]);
 
   const ensureConversationId = useCallback(

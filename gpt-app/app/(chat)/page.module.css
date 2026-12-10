@@ -258,6 +258,7 @@
 }
 
 .scrollableContent {
+  scroll-behavior: var(--page-scroll-behavior);
   width: 100%;
   overflow: hidden auto;
   margin-top: 10px;
@@ -282,6 +283,7 @@
 }
 
 .projectWorkspaceScroll {
+  scroll-behavior: var(--page-scroll-behavior);
   background: #f8fafc;
   width: 100%;
   min-width: 0;

@@ -1,4 +1,5 @@
 .page {
+  scroll-behavior: var(--page-scroll-behavior);
   height: 100%;
   overflow-y: auto;
   background: linear-gradient(145deg, #f2f7fd, #fbfcff 60%);

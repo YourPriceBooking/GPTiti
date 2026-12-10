@@ -135,6 +135,16 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Page navigation uses the browser's scroll animation and motion preference. */
+html {
+  --page-scroll-behavior: auto;
+  scroll-behavior: var(--page-scroll-behavior);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { --page-scroll-behavior: smooth; }
+}
+
 @layer base {
   html,
   body {
