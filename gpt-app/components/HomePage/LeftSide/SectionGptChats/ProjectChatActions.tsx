@@ -1,5 +1,6 @@
 "use client";
 
+import ActionTooltip, { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -129,11 +130,11 @@ export default function ProjectChatActions({ project, chat, onRename }: {
         type="button"
         className={`${styles.quickPinButton} ${styles.projectChatPin}`}
         aria-label={chat.projectPinnedAt ? "Unpin chat from project" : "Pin chat in project"}
-        title={chat.projectPinnedAt ? "Unpin chat from project" : "Pin chat in project"}
         disabled={pinPending}
         onClick={(event) => { event.stopPropagation(); togglePin(); }}
       >
         <Image src={chat.projectPinnedAt ? "/icons/unpin.svg" : "/icons/pin.svg"} alt="" width={14} height={15} />
+        <ActionTooltip label={chat.projectPinnedAt ? "Unpin chat from project" : "Pin chat in project"} hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
       </button>
       <button
         ref={trigger}

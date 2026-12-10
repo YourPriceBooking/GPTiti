@@ -7,10 +7,9 @@ import { getModelGroupAndItem } from "@/functions/getModelGroupAndItem";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useComposerControls } from "./ComposerControls";
 import { ModelGlyph } from "./ModelGlyph";
+import { TOOLTIP_CLOSE_DELAY_MS, TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./NewChatModels.module.css";
-
-const MODEL_DETAIL_HOVER_DELAY_MS = 500;
 
 function Choice({ card, selected, onPick, busy }: {
   card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean;
@@ -55,12 +54,17 @@ function Choice({ card, selected, onPick, busy }: {
     </button>
     <div className={styles.info} ref={wrap} onPointerEnter={e => {
       if (e.pointerType !== "mouse") return;
+      window.clearTimeout(hoverTimer.current);
       hover.current = true;
-      hoverTimer.current = window.setTimeout(() => setOpen(true), MODEL_DETAIL_HOVER_DELAY_MS);
-    }} onPointerLeave={() => {
+      if (!open) hoverTimer.current = window.setTimeout(() => setOpen(true), TOOLTIP_OPEN_DELAY_MS);
+    }} onPointerLeave={e => {
       window.clearTimeout(hoverTimer.current);
       hover.current = false;
-      if (!wrap.current?.contains(document.activeElement)) setOpen(false);
+      if (open && e.pointerType === "mouse" && !wrap.current?.contains(document.activeElement)) {
+        hoverTimer.current = window.setTimeout(() => {
+          if (!wrap.current?.contains(document.activeElement)) setOpen(false);
+        }, TOOLTIP_CLOSE_DELAY_MS);
+      }
     }}
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget) && !hover.current) setOpen(false); }}>
       <button type="button" className={styles.eye} ref={trigger} aria-expanded={open} aria-controls={open ? id : undefined}

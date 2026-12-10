@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
 import Image from "next/image";
+import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
+import { TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import Link from "next/link";
 import clsx from "clsx";
 
@@ -114,10 +116,11 @@ export default function ChatBreadcrumbs({
         type="button"
         className={clsx(className, styles.breadcrumbCurrentEditable)}
         aria-current="page"
-        title="Rename chat"
+        aria-description="Rename chat"
         onClick={() => setEditingChatId(id)}
       >
         {title}
+        <ActionTooltip label="Rename chat" hoverDelayMs={TOOLTIP_OPEN_DELAY_MS} />
       </button>
     );
   };

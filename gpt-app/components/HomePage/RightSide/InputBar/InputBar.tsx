@@ -45,36 +45,31 @@ import { isFileDrag, droppedFiles } from "@/lib/files/drop";
 import { pastedFiles } from "@/lib/files/paste";
 import { validateServerFiles } from "@/lib/files/limits";
 
+import { bindHoverTooltip, TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./InputBar.module.css";
 
 const MB = 1024 * 1024;
 
-function InputTooltip({ children }: { children: React.ReactNode }) {
+function InputTooltip({ children, openDelayMs = 0 }: { children: React.ReactNode; openDelayMs?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const button = ref.current?.closest("button");
+    if (button) return bindHoverTooltip(button, setOpen, openDelayMs);
+  }, [openDelayMs]);
   useLayoutEffect(() => {
     const tooltip = ref.current;
     const button = tooltip?.closest("button");
-    if (!tooltip || !button) return;
+    if (!open || !tooltip || !button) return;
     const inputBar = button.closest<HTMLElement>("[data-input-bar]") ?? undefined;
-    let stop: (() => void) | undefined;
-    const sync = () => {
-      if (button.matches(":hover, :focus-visible")) {
-        stop ??= watchTooltipPosition(button, tooltip, "bottom", 4, inputBar);
-      } else {
-        stop?.();
-        stop = undefined;
-      }
-    };
-    const events = ["pointerenter", "pointerleave", "focus", "blur"] as const;
-    events.forEach(event => button.addEventListener(event, sync));
-    sync();
-    return () => {
-      events.forEach(event => button.removeEventListener(event, sync));
-      stop?.();
-    };
-  }, []);
-  return <span ref={ref} className={styles.inputTooltip} data-input-tooltip role="tooltip">{children}</span>;
+    return watchTooltipPosition(button, tooltip, "bottom", 4, inputBar);
+  }, [open]);
+  return (
+    <span ref={ref} className={styles.inputTooltip} data-input-tooltip data-open={open || undefined} role="tooltip">
+      {children}
+    </span>
+  );
 }
 
 const formatFileSize = (bytes: number) => {
@@ -884,7 +879,7 @@ export default function InputBar({
             >
               <use href="/icons/input-sprite.svg#ib-plus" />
             </svg>
-            <InputTooltip>Add files and more</InputTooltip>
+            <InputTooltip openDelayMs={TOOLTIP_OPEN_DELAY_MS}>Add files and more</InputTooltip>
           </button>
         </div>
 
@@ -952,7 +947,7 @@ export default function InputBar({
                 </g> : <use href="/icons/input-sprite.svg#ib-microphone" />}
               </svg>
             )}
-            <InputTooltip>
+            <InputTooltip openDelayMs={TOOLTIP_OPEN_DELAY_MS}>
               {dictation.phase === "recording"
                 ? "Stop and edit"
                 : dictation.phase === "requesting"
@@ -984,7 +979,7 @@ export default function InputBar({
               >
                 <use href="/icons/input-sprite.svg#ib-send" />
               </svg>
-              <InputTooltip>Send dictated message</InputTooltip>
+              <InputTooltip openDelayMs={TOOLTIP_OPEN_DELAY_MS}>Send dictated message</InputTooltip>
             </button>
           ) : isAiResponding || isSending || stopState ? (
             <button
@@ -1025,7 +1020,7 @@ export default function InputBar({
               >
                 <use href="/icons/input-sprite.svg#ib-send" />
               </svg>
-              <InputTooltip>
+              <InputTooltip openDelayMs={TOOLTIP_OPEN_DELAY_MS}>
                 {!isLoggedIn ? "Sign in to send message" : chatPreparing ? "Preparing chat..." : "Send message"}
               </InputTooltip>
             </button>
