@@ -15,7 +15,7 @@
 .eye { display: grid; place-items: center; width: 32px; height: 40px; color: #586e85; border-radius: 8px; }
 .eye svg { width: 16px; }
 .pick:focus-visible, .eye:focus-visible, .heading button:focus-visible, .group button:focus-visible { outline: 2px solid #325e94; outline-offset: -2px; }
-.detail { position: absolute; right: 0; top: calc(50% + 16px); z-index: 12; width: min(245px, 100%); padding: 14px; border: 1px solid #30455e; background: #16283e; color: white; border-radius: 10px; box-shadow: 0 4px 12px #142d481a; font-size: 13px; line-height: 1.45; }
+.detail { position: absolute; top: 0; left: 0; overflow-y: auto; overscroll-behavior: contain; z-index: 12; width: min(245px, 100%); padding: 14px; border: 1px solid #30455e; background: #16283e; color: white; border-radius: 10px; box-shadow: 0 4px 12px #142d481a; font-size: 13px; line-height: 1.45; }
 .detail p { margin: 6px 0; }
 .detail small, .detail a { display: block; color: #dce9f9; }
 .detail a { margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }

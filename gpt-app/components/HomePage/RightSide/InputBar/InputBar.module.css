@@ -497,17 +497,15 @@
 }
 
 .inputTooltip {
-  --tooltip-shift: 0px;
   position: absolute;
   z-index: 20;
 
-  top: 42px;
-  left: 50%;
+  top: 0;
+  left: 0;
   display: inline-flex;
   align-items: center;
   height: 22px;
   max-width: calc(100vw - 16px);
-  transform: translateX(calc(-50% + var(--tooltip-shift)));
   background-color: #1d212a;
   color: var(--main-white);
   padding: 0 12px;
@@ -677,6 +675,3 @@
 .dropZone strong { font-size: 16px; font-weight: 600; }
 .dropZone span { font-size: 12px; line-height: 1.4; }
 @media (max-width: 480px) { .dropZone { padding: 8px; } .dropZone strong { font-size: 14px; } .dropZone span { font-size: 11px; } }
-@media (max-width: 767px) {
-  .rightControls .inputTooltip { left: auto; right: 0; transform: translateX(var(--tooltip-shift)); }
-}

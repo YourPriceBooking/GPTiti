@@ -7,6 +7,7 @@ import { getModelGroupAndItem } from "@/functions/getModelGroupAndItem";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useComposerControls } from "./ComposerControls";
 import { ModelGlyph } from "./ModelGlyph";
+import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./NewChatModels.module.css";
 
 const MODEL_DETAIL_HOVER_DELAY_MS = 500;
@@ -18,6 +19,13 @@ function Choice({ card, selected, onPick, busy }: {
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const detail = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (open && trigger.current && detail.current) {
+      // Overlap the edge of the button so the pointer can reach the guide link.
+      return watchTooltipPosition(trigger.current, detail.current, "bottom-end", -4);
+    }
+  }, [open]);
   const hover = useRef(false);
   const hoverTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
@@ -64,7 +72,7 @@ function Choice({ card, selected, onPick, busy }: {
         }}>
         <ModelGlyph icon="eye" />
       </button>
-      {open && <div className={styles.detail} id={id} role="region" aria-label={`About ${card.name}`}>
+      {open && <div ref={detail} className={styles.detail} id={id} role="region" aria-label={`About ${card.name}`}>
         <strong>{card.name}</strong><p>{card.detail}</p>
         {card.demoTokens !== undefined && <small>Demo amount for a typical request.</small>}
         {card.guide && <Link href={`/ai-models-guide/${card.guide}`} target="_blank" rel="noopener noreferrer">Read model guide ↗</Link>}
