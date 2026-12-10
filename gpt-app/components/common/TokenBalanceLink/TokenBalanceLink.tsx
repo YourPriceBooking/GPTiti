@@ -11,12 +11,14 @@ import styles from "./TokenBalanceLink.module.css";
 type Props = {
   balance: number;
   variant?: "sidebar" | "card" | "compact";
+  hoverDelayMs?: number;
   onNavigate?: () => void;
 };
 
 export default function TokenBalanceLink({
   balance,
   variant = "sidebar",
+  hoverDelayMs,
   onNavigate,
 }: Props) {
   const reserved = useAppSelector(selectReservedTokens);
@@ -63,7 +65,7 @@ export default function TokenBalanceLink({
           alt=""
         />
       )}
-      <ActionTooltip label="Token history" appearance="plain" />
+      <ActionTooltip label="Token history" appearance="plain" hoverDelayMs={hoverDelayMs} />
     </Link>
   );
 }

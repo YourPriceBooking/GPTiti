@@ -14,9 +14,10 @@ import SendTokensModal from "./SendTokensModal";
 interface Props {
   className: string;
   children: ReactNode;
+  hoverDelayMs?: number;
 }
 
-export default function SendTokensButton({ className, children }: Props) {
+export default function SendTokensButton({ className, children, hoverDelayMs }: Props) {
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -34,7 +35,7 @@ export default function SendTokensButton({ className, children }: Props) {
         }}
       >
         {children}
-        <ActionTooltip label="Send TITI tokens" appearance="plain" />
+        <ActionTooltip label="Send TITI tokens" appearance="plain" hoverDelayMs={hoverDelayMs} />
       </button>
       {isOpen &&
         createPortal(<SendTokensModal onClose={closeModal} />, document.body)}
