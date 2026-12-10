@@ -2,8 +2,8 @@ import AIModelGuide from "@/components/AIModelGuide/AIModelGuide";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata(
-  "AI Models Guide — Compare GPT Models | GPTiti",
-  "Compare GPT-5.4-mini, GPT-5.4, and GPT-5.5 on GPTiti. Find the right AI model for chat, coding, and reasoning.",
+  "AI Models Guide: Compare 9 Chat Models by Task and Cost | GPTiti",
+  "Compare nine GPTiti chat models for coding, writing, analysis and quick replies. Explore their strengths, limitations, example prompts and request costs in TITI.",
   "/ai-models-guide",
 );
 
