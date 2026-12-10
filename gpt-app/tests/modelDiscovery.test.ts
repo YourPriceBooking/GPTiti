@@ -27,6 +27,15 @@ test("chat cards follow the display order while new chats default to Mini", () =
   assert.equal(DEFAULT_MODEL, "gpt-5.4-mini");
 });
 
+test("the nine chat model cards link to their public model guides", () => {
+  const expected = [
+    "gpt-6-2-astra", "gpt-6-astra", "gpt-5-5", "gpt-5-4", "gpt-6-2-sol",
+    "gpt-6-1-sol", "gpt-6-1-terra", "gpt-5-4-mini", "gpt-6-luna",
+  ];
+  const guides = modelCards.filter(card => card.group === "Chat").map(card => card.guide);
+  assert.deepEqual(guides, expected);
+});
+
 test("every model has a distinct accent visible against a light composer and white arrow", () => {
   assert.equal(new Set(modelCards.map(c => c.accent)).size, modelCards.length);
   for (const card of modelCards) {
