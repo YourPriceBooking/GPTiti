@@ -10,9 +10,11 @@ const VIEWPORT_MARGIN = 8;
 export default function ActionTooltip({
   label,
   appearance = "default",
+  hoverDelayMs = 0,
 }: {
   label: string;
   appearance?: "default" | "plain";
+  hoverDelayMs?: number;
 }) {
   const markerRef = useRef<HTMLSpanElement>(null);
   const tooltipRef = useRef<HTMLSpanElement>(null);
@@ -22,25 +24,30 @@ export default function ActionTooltip({
   useEffect(() => {
     const trigger = markerRef.current?.closest<HTMLElement>("button, a[href]");
     if (!trigger) return;
-    let hovered =
-      window.matchMedia("(hover: hover)").matches && trigger.matches(":hover");
+    const canHover = window.matchMedia("(hover: hover)");
+    let hoverReady = false;
+    let hoverTimer: number | undefined;
     const syncVisibility = () => {
       setOpen(
-        !dismissedRef.current && (hovered || trigger.matches(":focus-visible")),
+        !dismissedRef.current && (hoverReady || trigger.matches(":focus-visible")),
       );
     };
-    const onEnter = (event: PointerEvent) => {
-      if (
-        event.pointerType === "touch" ||
-        !window.matchMedia("(hover: hover)").matches
-      )
-        return;
-      hovered = true;
-      dismissedRef.current = false;
+    const showOnHover = () => {
+      hoverReady = true;
       syncVisibility();
     };
+    const beginHover = () => {
+      window.clearTimeout(hoverTimer);
+      dismissedRef.current = false;
+      if (hoverDelayMs > 0) hoverTimer = window.setTimeout(showOnHover, hoverDelayMs);
+      else showOnHover();
+    };
+    const onEnter = (event: PointerEvent) => {
+      if (event.pointerType !== "touch" && canHover.matches) beginHover();
+    };
     const onLeave = () => {
-      hovered = false;
+      window.clearTimeout(hoverTimer);
+      hoverReady = false;
       syncVisibility();
     };
     const onFocus = () => {
@@ -51,15 +58,17 @@ export default function ActionTooltip({
     trigger.addEventListener("pointerleave", onLeave);
     trigger.addEventListener("focus", onFocus);
     trigger.addEventListener("blur", syncVisibility);
+    if (canHover.matches && trigger.matches(":hover")) beginHover();
     const initialFrame = requestAnimationFrame(syncVisibility);
     return () => {
+      window.clearTimeout(hoverTimer);
       cancelAnimationFrame(initialFrame);
       trigger.removeEventListener("pointerenter", onEnter);
       trigger.removeEventListener("pointerleave", onLeave);
       trigger.removeEventListener("focus", onFocus);
       trigger.removeEventListener("blur", syncVisibility);
     };
-  }, []);
+  }, [hoverDelayMs]);
 
   useLayoutEffect(() => {
     const trigger = markerRef.current?.closest<HTMLElement>("button, a[href]");
