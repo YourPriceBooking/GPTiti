@@ -4,6 +4,8 @@ import Image from "next/image";
 import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
 import styles from "./SectionGptChats.module.css";
 
+const createProjectLabel = "Create new project";
+
 type MyProjectsButtonProps = {
   variant: "shortcut" | "expandable";
   projectsCount: number;
@@ -43,8 +45,9 @@ export default function MyProjectsButton({
           <Image className={`${styles.chevronIcon} ${expanded ? styles.chevronIconOpen : ""}`} width={12} height={12} src="/icons/chevron-down.svg" alt="" />
         )}
       </button>
-      <button type="button" className={`${styles.addProjectBtn} ${styles.projectsHeaderAdd}`} aria-label="Start new project" onClick={onCreate}>
+      <button type="button" className={`${styles.addProjectBtn} ${styles.projectsHeaderAdd}`} aria-label={createProjectLabel} onClick={onCreate}>
         <Image width={12} height={12} src="/icons/plus-thin.svg" alt="" />
+        <ActionTooltip label={createProjectLabel} />
       </button>
       <button type="button" className={styles.projectOpenButton} aria-label="Open projects page" onClick={onOpen}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
