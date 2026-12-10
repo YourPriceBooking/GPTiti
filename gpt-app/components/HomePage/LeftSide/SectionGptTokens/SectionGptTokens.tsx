@@ -22,6 +22,8 @@ import { SectionGptTokensProps } from "@/types/types";
 import styles from "./SectionGptTokens.module.css";
 import userStyles from "@/components/HomePage/LeftSide/SectionGptUser/SectionGptUser.module.css";
 
+const tokenTooltipDelayMs = 500;
+
 export default function SectionGptTokens(props: SectionGptTokensProps) {
   const { modelRef, selectedModel, setIsModalOpen } = props;
   const balance = useAppSelector(selectBalance);
@@ -48,7 +50,7 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
       {isLoggedIn ? (
         <article className={styles.gptBalance}>
           <h2 className={styles.title2}>Balance</h2>
-          <TokenBalanceLink balance={balance} />
+          <TokenBalanceLink balance={balance} hoverDelayMs={tokenTooltipDelayMs} />
         </article>
       ) : (
         <button
@@ -87,7 +89,7 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
             <span className={styles.btnSpan1}>Top up tokens</span>
           </span>
         </Link>
-        <SendTokensButton className={styles.sendButton}>
+        <SendTokensButton className={styles.sendButton} hoverDelayMs={tokenTooltipDelayMs}>
           <Image src="/icons/send-tokens.svg" alt="" width={15} height={15} />
           <span>Send tokens</span>
         </SendTokensButton>
