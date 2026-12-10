@@ -19,6 +19,9 @@
 .detail p { margin: 6px 0; }
 .detail small, .detail a { display: block; color: #dce9f9; }
 .detail a { margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: none) {
+  .detail[data-phrase-reveal="closing"] { pointer-events: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .detail[data-phrase-reveal] {
     opacity: 1;
