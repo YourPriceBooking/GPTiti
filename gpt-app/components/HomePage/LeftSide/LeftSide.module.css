@@ -8,6 +8,7 @@
 }
 
 .container {
+  scroll-behavior: var(--page-scroll-behavior);
   position: relative;
   display: flex;
   flex-direction: column;

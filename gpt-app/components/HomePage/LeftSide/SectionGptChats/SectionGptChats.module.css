@@ -230,6 +230,7 @@
 }
 
 .chatsScrollAreaScroll {
+  scroll-behavior: var(--page-scroll-behavior);
   max-height: 50vh;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -250,6 +251,7 @@
 }
 
 .projectsScrollAreaScroll {
+  scroll-behavior: var(--page-scroll-behavior);
   max-height: 50vh;
   overflow-y: auto;
   scrollbar-width: thin;

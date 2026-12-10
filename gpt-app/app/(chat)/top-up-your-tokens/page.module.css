@@ -1,4 +1,5 @@
 .container {
+  scroll-behavior: var(--page-scroll-behavior);
   width: 100%;
   height: 100%;
   padding: 24px clamp(24px, 3.5vw, 56px) 32px;
