@@ -9,6 +9,8 @@ import { useComposerControls } from "./ComposerControls";
 import { ModelGlyph } from "./ModelGlyph";
 import styles from "./NewChatModels.module.css";
 
+const MODEL_DETAIL_HOVER_DELAY_MS = 500;
+
 function Choice({ card, selected, onPick, busy }: {
   card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean;
 }) {
@@ -17,6 +19,8 @@ function Choice({ card, selected, onPick, busy }: {
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const hover = useRef(false);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const planned = card.group !== "Chat" && card.id !== "dictation";
   const average = card.demoTokens ?? getModelGroupAndItem(card.id)?.model.tokens;
   useEffect(() => {
@@ -27,7 +31,10 @@ function Choice({ card, selected, onPick, busy }: {
   }, [open]);
   return <div className={styles.unit} style={{ "--accent": card.accent } as CSSProperties}
     data-selected={selected === card.id} onKeyDown={e => {
-      if (e.key === "Escape" && open) { e.preventDefault(); e.stopPropagation(); setOpen(false); trigger.current?.focus(); }
+      if (e.key === "Escape") {
+        window.clearTimeout(hoverTimer.current);
+        if (open) { e.preventDefault(); e.stopPropagation(); trigger.current?.focus(); setOpen(false); }
+      }
     }}>
     <button className={styles.pick} type="button" disabled={planned || busy}
       aria-pressed={card.group === "Chat" ? selected === card.id : undefined} onClick={() => onPick(card)}>
@@ -39,11 +46,22 @@ function Choice({ card, selected, onPick, busy }: {
       {planned && <small className={styles.planned}>Planned</small>}
     </button>
     <div className={styles.info} ref={wrap} onPointerEnter={e => {
-      if (e.pointerType === "mouse") { hover.current = true; setOpen(true); }
-    }} onPointerLeave={() => { hover.current = false; if (!wrap.current?.contains(document.activeElement)) setOpen(false); }}
+      if (e.pointerType !== "mouse") return;
+      hover.current = true;
+      hoverTimer.current = window.setTimeout(() => setOpen(true), MODEL_DETAIL_HOVER_DELAY_MS);
+    }} onPointerLeave={() => {
+      window.clearTimeout(hoverTimer.current);
+      hover.current = false;
+      if (!wrap.current?.contains(document.activeElement)) setOpen(false);
+    }}
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget) && !hover.current) setOpen(false); }}>
       <button type="button" className={styles.eye} ref={trigger} aria-expanded={open} aria-controls={open ? id : undefined}
-        aria-label={`About ${card.name}`} onClick={() => setOpen(was => hover.current || !was)}>
+        aria-label={`About ${card.name}`}
+        onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setOpen(true); }}
+        onClick={() => {
+          window.clearTimeout(hoverTimer.current);
+          setOpen(was => hover.current || !was);
+        }}>
         <ModelGlyph icon="eye" />
       </button>
       {open && <div className={styles.detail} id={id} role="region" aria-label={`About ${card.name}`}>
