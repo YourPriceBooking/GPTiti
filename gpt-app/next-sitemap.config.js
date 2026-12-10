@@ -1,9 +1,11 @@
+const { frontendUrl } = require("./config/publicSite.json");
+
 module.exports = {
-  siteUrl: 'https://gp-titi.vercel.app',
-  generateRobotsTxt: true,
+  siteUrl: frontendUrl,
+  generateRobotsTxt: false,
   generateIndexSitemap: true,
-  exclude: ['/token-history'],
+  exclude: ['/token-history', '/files', '/icon.svg'],
   changefreq: 'weekly',
   priority: 0.7,
   sitemapSize: 5000,
-  };
+};
