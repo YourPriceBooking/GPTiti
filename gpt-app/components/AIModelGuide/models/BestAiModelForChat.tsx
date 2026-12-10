@@ -1,202 +1,61 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Link from "next/link";
 
-const BestAiModelForChat = () => (
-  <>
-    <motion.p
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="text-gray-700 text-lg leading-relaxed"
-    >
-      Choosing the best AI model for chat depends on your needs: speed, cost, or
-      quality. Different AI models are optimized for different types of
-      conversations — from simple daily chat to advanced reasoning and
-      professional use.
-    </motion.p>
+import { guideCostLabel } from "../guideCost";
+import styles from "../ModelArticle.module.css";
 
-    <motion.p
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="text-gray-700 text-lg leading-relaxed"
-    >
-      This guide will help you choose the right AI model based on your use case.
-    </motion.p>
-
-    <hr className="border-gray-200" />
-
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="space-y-4"
-    >
-      <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-        Quick answer
-      </h2>
-      <ul className="list-none text-gray-700 text-lg leading-relaxed space-y-1 pl-5">
-        <li>
-          👉 <span className="font-semibold">Best overall:</span> GPT-5.4-mini
-        </li>
-      </ul>
-    </motion.div>
-
-    <hr className="border-gray-200" />
-
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="space-y-4"
-    >
-      <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-        Best AI models for chat
-      </h2>
-    </motion.div>
-
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="space-y-4"
-    >
-      <h3 className="text-lg md:text-xl font-bold text-gray-900">
-        GPT-5.4-mini — Best balance
-      </h3>
-      <p className="text-gray-700 text-lg leading-relaxed">
-        GPT-5.4-mini is the best choice for most users. It provides high-quality
-        responses, strong reasoning, and efficient token usage.
+export default function BestAiModelForChat() {
+  return (
+    <>
+      <p className={styles.lead}>
+        Start with the result you need. A short reply, a careful summary and a project
+        handoff ask different things of a chat model. These three starting points cover
+        common conversations in GPTiti.
       </p>
-      <ul className="list-none text-gray-700 text-lg leading-relaxed space-y-1 pl-5">
-        <li>✔️ High-quality answers</li>
-        <li>✔️ Good reasoning</li>
-        <li>✔️ Balanced cost</li>
-      </ul>
-      <p className="text-gray-700 text-lg leading-relaxed">
-        👉{" "}
-        <Link
-          href="/ai-models-guide/gpt-5-4-mini"
-          className="text-blue-600 hover:underline font-semibold"
-        >
-          Try GPT-5.4-mini
-        </Link>
-      </p>
-    </motion.div>
-
-    <hr className="border-gray-200" />
-
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="space-y-4"
-    >
-      <h3 className="text-lg md:text-xl font-bold text-gray-900">
-        GPT-5.4 — Best quality
-      </h3>
-      <p className="text-gray-700 text-lg leading-relaxed">
-        GPT-5.4 delivers the highest quality responses and is ideal for
-        important conversations or professional use.
-      </p>
-      <ul className="list-none text-gray-700 text-lg leading-relaxed space-y-1 pl-5">
-        <li>✔️ Best overall performance</li>
-        <li>✔️ Highest quality output</li>
-      </ul>
-      <p className="text-gray-700 text-lg leading-relaxed">
-        👉{" "}
-        <Link
-          href="/ai-models-guide/gpt-5-4"
-          className="text-blue-600 hover:underline font-semibold"
-        >
-          Try GPT-5.4
-        </Link>
-      </p>
-    </motion.div>
-
-    <hr className="border-gray-200" />
-
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="space-y-4"
-    >
-      <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-        How to choose the right AI model
-      </h2>
-      <p className="text-gray-700 text-lg leading-relaxed">
-        If you are not sure which model to use, follow this simple guide:
-      </p>
-      <ul className="list-none text-gray-700 text-lg leading-relaxed space-y-1 pl-5">
-        <li>
-          👉 For better quality → use{" "}
-          <span className="font-semibold">GPT-5.4-mini</span>
-        </li>
-        <li>
-          👉 For the best results → use{" "}
-          <span className="font-semibold">GPT-5.4</span>
-        </li>
-      </ul>
-    </motion.div>
-
-    <hr className="border-gray-200" />
-
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="space-y-4"
-    >
-      <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-        Final recommendation
-      </h2>
-      <p className="text-gray-700 text-lg leading-relaxed">
-        For most users, <span className="font-semibold">GPT-5.4-mini</span> is
-        the best AI model for chat.
-      </p>
-      <p className="text-gray-700 text-lg leading-relaxed">
-        It offers the best balance between cost, speed, and quality.
-      </p>
-    </motion.div>
-
-    <hr className="border-gray-200" />
-
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="space-y-4"
-    >
-      <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-        Explore AI models
-      </h2>
-      <p className="text-gray-700 text-lg leading-relaxed">
-        Want to learn more about each model? Explore detailed guides:
-      </p>
-      <ul className="list-disc list-inside text-lg leading-relaxed space-y-1 pl-5">
-        <li>
-          <Link
-            href="/ai-models-guide/gpt-5-4-mini"
-            className="text-blue-600 hover:underline"
-          >
-            GPT-5.4-mini
-          </Link>
-        </li>
-
-        <li>
-          <Link
-            href="/ai-models-guide/gpt-5-4"
-            className="text-blue-600 hover:underline"
-          >
-            GPT-5.4
-          </Link>
-        </li>
-      </ul>
-    </motion.div>
-  </>
-);
-
-export default BestAiModelForChat;
+      <section>
+        <h2>GPT-5.4 Mini for quick edits and summaries</h2>
+        <p>
+          Mini is the default for a new chat. Give it a paragraph to shorten, a small function
+          to fix or a short set of notes to summarize. Tell it which details must survive.
+          A two-bullet handoff is easy to check against the notes for names, times and
+          unresolved questions.
+        </p>
+        <p className={styles.cost}><span>Typical request estimate</span> <strong>{guideCostLabel("gpt-5.4-mini")}</strong></p>
+        <p><Link href="/ai-models-guide/gpt-5-4-mini">See GPT-5.4 Mini examples</Link></p>
+      </section>
+      <section>
+        <h2>GPT-6 Luna for a brief reply or translation</h2>
+        <p>
+          Give Luna the message, the intended audience and the language you want back.
+          For a delivery question, ask for one polite sentence that preserves the order
+          number and leaves any unconfirmed date open. This works especially well when
+          you can reuse the same instructions for several short messages.
+        </p>
+        <p className={styles.cost}><span>Typical request estimate</span> <strong>{guideCostLabel("gpt-6-luna")}</strong></p>
+        <p><Link href="/ai-models-guide/gpt-6-luna">See GPT-6 Luna examples</Link></p>
+      </section>
+      <section>
+        <h2>GPT-6.2 Sol for a conversation with several steps</h2>
+        <p>
+          Use Sol when the next answer needs to build on the previous one. For example,
+          turn meeting notes into a task list, revise it after a deadline moves, then draft
+          an update. Check that owners, dependencies and tentative dates agree in both
+          the plan and the message.
+        </p>
+        <p className={styles.cost}><span>Typical request estimate</span> <strong>{guideCostLabel("gpt-6.2-sol")}</strong></p>
+        <p><Link href="/ai-models-guide/gpt-6-2-sol">See GPT-6.2 Sol examples</Link></p>
+      </section>
+      <section>
+        <h2>How to choose for your next chat</h2>
+        <p>
+          Check what the current answer leaves unresolved. For a report with figures that
+          need reconciling, open the <Link href="/ai-models-guide/gpt-5-4">GPT-5.4 guide</Link>.
+          For a bug involving several callers, try the <Link href="/ai-models-guide/gpt-5-5">GPT-5.5 guide</Link>.
+        </p>
+        <p>
+          Posted estimates use a typical 30-word message. Demo indicates a pending estimate.
+          Check the TITI shown under a completed reply to see what that conversation turn cost.
+        </p>
+      </section>
+    </>
+  );
+}

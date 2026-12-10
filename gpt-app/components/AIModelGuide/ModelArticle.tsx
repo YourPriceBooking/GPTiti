@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getModelLimits } from "@/config/modelLimits.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import type { ModelGuide } from "./modelGuides";
+import { guideCostLabel } from "./guideCost";
 import TryGuideModel from "./TryGuideModel";
 import styles from "./ModelArticle.module.css";
 
@@ -11,6 +12,7 @@ const contents = [
   ["use-cases", "Strengths and use cases"],
   ["limitations", "Limitations"],
   ["workflow", "How to use it"],
+  ["request-cost", "Request cost"],
   ["examples", "Worked examples"],
   ["sources", "Sources"],
 ];
@@ -20,6 +22,7 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
   const reference = `https://developers.openai.com/api/docs/models/${guide.modelId}`;
   const release = `https://openai.com/index/${guide.release}/`;
   const { maxTextChars } = getModelLimits(guide.modelId);
+  const costLabel = guideCostLabel(guide.modelId);
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -81,10 +84,19 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
         {maxTextChars !== null && (
           <p className={styles.inputNote}>
             The GPTiti message field accepts up to {maxTextChars.toLocaleString("en-US")} characters
-            per message with {guide.name}. For the cost of a completed request, check the TITI
-            usage beneath the response. Amounts labeled “Demo” in Explore models are examples.
+            per message with {guide.name}.
           </p>
         )}
+      </section>
+      <section aria-labelledby="request-cost">
+        <h2 id="request-cost">What does {guide.name} cost in GPTiti?</h2>
+        <p className={styles.cost}><span>Typical request estimate</span> <strong>{costLabel}</strong></p>
+        <p className={styles.inputNote}>
+          {costLabel === "Demo"
+            ? "A typical request estimate for this model is pending."
+            : "This estimate is based on a typical 30-word message. Your prompt, attachments and the length of the reply can change the total."}
+          {" "}Check the TITI usage beneath the response for the actual charge.
+        </p>
       </section>
       <section aria-labelledby="examples">
         <h2 id="examples">Example prompts and how to check the answers</h2>

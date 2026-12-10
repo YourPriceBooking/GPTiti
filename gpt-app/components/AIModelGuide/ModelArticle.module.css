@@ -44,3 +44,40 @@
 .tryModel { margin-top: 1.35rem; padding: 0.65rem 1.1rem; color: #fff; background: #254b75; font-weight: 600; border-radius: 0.6rem; cursor: pointer; }
 .tryModel:hover { background: #173757; }
 .article :is(a, button):focus-visible { outline: 2px solid #3169a4; outline-offset: 4px; }
+
+.directory {
+  margin-top: 1.35rem;
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid #cdd8e2;
+}
+.directory li {
+  display: grid;
+  grid-template-areas: "name" "description" "cost";
+  gap: 0.3rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid #dce3ea;
+}
+.directory h3 { grid-area: name; margin: 0; }
+.directory li > p { grid-area: description; }
+.directory li > .cost {
+  grid-area: cost;
+  align-self: start;
+  font-variant-numeric: tabular-nums;
+  color: #27354a;
+  font-weight: 600;
+}
+.cost span { margin-right: 0.2rem; font-size: 0.875rem; color: #526176; font-weight: 400; }
+
+@media (min-width: 44rem) {
+  .directory li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name cost" "description cost";
+    column-gap: 2.25rem;
+  }
+  .directory .cost { text-align: right; }
+  .cost span { display: block; margin: 0; }
+}
+.guideFooter { display: grid; justify-items: start; gap: 0.75rem; border-top: 1px solid #cdd8e2; padding-top: 1.2rem; margin-top: 2.4rem; }
+.guideFooter .tryModel { margin-top: 0; }
+.article section > p + p { margin-top: 0.6rem; }

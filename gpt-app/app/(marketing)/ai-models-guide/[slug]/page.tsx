@@ -26,7 +26,7 @@ const otherGuides: Record<string, ModelEntry> = {
     model: "gpt-5.5",
     meta: {
       title: "GPT-5.5 vs GPT-5.4 — Which AI Model Should You Choose? | GPTiti",
-      desc: "Compare GPT-5.5 vs GPT-5.4 in GPTiti. Learn the difference in quality, reasoning, coding, speed, cost, token usage, best use cases, pros and cons.",
+      desc: "Compare GPT-5.5 and GPT-5.4 for debugging, spreadsheet formulas and reports. See typical request costs in TITI and how to check each model on your own task.",
     },
   },
   "best-ai-model-for-chat": {
@@ -34,7 +34,7 @@ const otherGuides: Record<string, ModelEntry> = {
     content: <BestAiModelForChat />,
     meta: {
       title: "Best AI Model for Chat — Compare GPT Models | GPTiti",
-      desc: "Find the best AI model for chat. Compare GPT-5.4-mini, GPT-5.4, and GPT-5.5 based on cost, speed, and quality.",
+      desc: "Choose a GPTiti chat model for a quick reply, a summary or a multi-step plan. Compare GPT-5.4 Mini, GPT-6 Luna and GPT-6.2 Sol by task and typical request cost.",
     },
   },
 };
