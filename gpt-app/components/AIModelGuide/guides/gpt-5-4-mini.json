@@ -1,0 +1,68 @@
+{
+  "modelId": "gpt-5.4-mini",
+  "name": "GPT-5.4 Mini",
+  "meta": {
+    "title": "GPT-5.4 Mini for Quick Coding, Summaries and Edits | GPTiti",
+    "desc": "Use GPT-5.4 Mini for a focused code fix, short summary or paragraph edit. Try a small test case and learn when a larger model is worth the extra work."
+  },
+  "headline": "GPT-5.4 Mini for quick coding, summaries and focused edits",
+  "lead": "GPT-5.4 Mini is the default chat model in GPTiti. It is a good first choice when you can show the whole task in one example and quickly check the answer. A function with a known edge case, a paragraph that needs trimming or a short set of notes all fit that pattern.",
+  "documented": "OpenAI describes GPT-5.4 mini as a faster, more efficient member of the GPT-5.4 family and highlights coding and image understanding. Its release evaluations also show places where the full-size model performs better. Use a small representative task to see whether Mini meets your quality bar.",
+  "release": "introducing-gpt-5-4-mini-and-nano",
+  "releaseTitle": "Introducing GPT-5.4 mini and nano",
+  "uses": [
+    {
+      "heading": "Fix one function with a known contract",
+      "body": "Paste the entire function, say what its inputs can contain and supply a failing input. Ask for the smallest change and two neighboring tests. This works especially well when correctness can be checked without loading the rest of a project."
+    },
+    {
+      "heading": "Summarize a short handoff",
+      "body": "Give a block of notes and request only decisions, blockers and next actions. Set a line limit and ask for a source phrase alongside any deadline. You can quickly compare each line with the original."
+    },
+    {
+      "heading": "Polish one paragraph in a tight space",
+      "body": "Specify the reader, the maximum length and any term that must remain verbatim. Request one revision and a short list of removed details. This helps you catch a useful qualification that brevity might otherwise erase."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "A local edit can miss a wider contract",
+      "body": "A helper that appears to accept only strings may also serve older records containing null. If the examples stop predicting real behavior, inspect the callers and move the wider diagnosis to GPT-5.5."
+    },
+    {
+      "heading": "Repeated retries can erase the efficiency advantage",
+      "body": "When the first answer is off, add the missing constraint and try one targeted correction. If the job keeps growing to include dependencies, design trade-offs or several documents, restate the larger problem before choosing a model."
+    }
+  ],
+  "steps": [
+    "Provide one input, one desired output and a clear boundary for the change. Specify what should happen for an empty or unusual input.",
+    "Request the smallest useful deliverable. For code, ask for a patch and test cases. For copy, ask for a single revised paragraph within the stated limit.",
+    "Check the answer against the example and one fresh case. Expand the task only after the small version works."
+  ],
+  "examples": [
+    {
+      "title": "Make a display name fall back correctly",
+      "prompt": "Our JavaScript helper is displayName = name => name.trim(). For strings only, return the trimmed name, or “Guest” if it is empty. Keep the existing contract. Give a one-line fix and expected outputs for “  Ada  ”, spaces only and the empty string.",
+      "check": "A suitable expression is name.trim() || 'Guest'. The three results should be “Ada”, “Guest” and “Guest”. If the application also accepts null, that is a separate contract change worth specifying before extending the helper."
+    },
+    {
+      "title": "Make a short handoff with one unresolved item",
+      "prompt": "Shorten these notes to two bullets for the next shift. “Ravi replaced the label printer. A test label printed at 16:10. The spare paper order has no confirmed delivery date.” Preserve the name, the time and the open item.",
+      "check": "The first bullet can combine the replacement and test. The second should keep the paper delivery date open. If the answer says the printer has passed all checks, narrow that claim to the single test label the notes actually record."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-5-5",
+      "label": "GPT-5.5 for debugging across callers"
+    },
+    {
+      "slug": "gpt-5-4",
+      "label": "GPT-5.4 for a multi-step spreadsheet or report"
+    },
+    {
+      "slug": "compare-gpt-5-5-vs-gpt-5-4",
+      "label": "Compare the two larger GPT-5 models"
+    }
+  ]
+}

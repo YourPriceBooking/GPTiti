@@ -1,0 +1,65 @@
+{
+  "modelId": "gpt-6-astra",
+  "name": "GPT-6 Astra",
+  "noindex": true,
+  "meta": {
+    "title": "GPT-6 Astra for Step-by-Step Problem Solving | GPTiti",
+    "desc": "Work through a difficult problem with GPT-6 Astra. Break it into manageable steps, test your assumptions, and check whether the solution fits."
+  },
+  "headline": "GPT-6 Astra for step-by-step problem solving",
+  "lead": "Use GPT-6 Astra when you can describe a difficult problem but several explanations fit what you see. It can help you build a test that distinguishes those explanations. This is particularly valuable when guessing wrong would mean changing the wrong part of a process.",
+  "documented": "OpenAI’s model reference identifies complex reasoning and coding as strengths. Its launch article describes work in mathematics, software engineering and professional tasks. In chat, a practical way to use that reasoning is to ask for a testable explanation with observable predictions.",
+  "release": "gpt-6-astra",
+  "releaseTitle": "OpenAI’s introduction to GPT-6 Astra",
+  "uses": [
+    {
+      "heading": "Diagnose a process that fails only sometimes",
+      "body": "Describe one successful run and one failed run using the same measurements. Ask which differences could plausibly cause the failure. For each possible cause, request an observation that would weaken it. This helps decide what to measure next."
+    },
+    {
+      "heading": "Work through a problem with interacting constraints",
+      "body": "For a staffing or scheduling puzzle, give the capacities, exceptions and time windows. Ask for a candidate schedule and a separate check against each rule. A constraint the schedule violates is often more informative than another proposed timetable."
+    },
+    {
+      "heading": "Check an argument or a calculation",
+      "body": "Supply a proposed answer, its premises and one boundary case. Ask for a counterexample or an independent way to check the result. This works well when colleagues need to understand why a method applies before they reuse it."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "A plausible cause can fit several explanations",
+      "body": "Correlations in logs or anecdotes cannot establish a cause on their own. Treat the model's diagnosis as provisional until you have run a test that could have disproved it."
+    },
+    {
+      "heading": "An open-ended brief can produce an elaborate detour",
+      "body": "Give the problem a stopping rule. For example, ask for one inexpensive test that separates the two leading hypotheses. For a project where the goals themselves are contested, start with a comparison of options."
+    }
+  ],
+  "steps": [
+    "Describe the expected outcome and the observed outcome in the same units. Include one case in which the process worked.",
+    "List the facts already checked. Ask for two competing explanations, one prediction for each and the least disruptive test that distinguishes them.",
+    "Return with the observed result. Ask Astra to eliminate contradicted explanations and update the next test. Keep a record of observations so later revisions remain auditable."
+  ],
+  "examples": [
+    {
+      "title": "Find why a nightly import is late",
+      "prompt": "A report is due at 04:00. On Monday its input arrived at 01:00 and processing took 90 minutes. On Tuesday the input arrived at 03:00 and processing again took 90 minutes. Compare input delay and slow processing as explanations. Which timestamps should we log tomorrow?",
+      "check": "Tuesday’s run finished at 04:30. The two runs show the same processing duration, so the evidence points to the later arrival. Recording arrival, processing start and finish separately can also reveal a future wait in the queue."
+    },
+    {
+      "title": "Check a proposed production schedule",
+      "prompt": "We have one printer from 09:00 to 10:00. Order A needs 35 uninterrupted minutes. Order B needs 30. Each order must finish by 10:00. Check feasibility, give the minimum change to the time budget and explain how to verify it.",
+      "check": "The jobs require 65 minutes and the window contains 60. Reordering the jobs cannot close the five-minute gap. With no setup time and deadlines fixed, starting at 08:55 makes the schedule feasible. If setup takes time, add it to the requirement."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-6-2-astra",
+      "label": "GPT-6.2 Astra for decisions with competing goals"
+    },
+    {
+      "slug": "gpt-5-5",
+      "label": "GPT-5.5 for debugging across several files"
+    }
+  ]
+}

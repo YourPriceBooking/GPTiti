@@ -1,0 +1,65 @@
+{
+  "modelId": "gpt-6.2-sol",
+  "name": "GPT-6.2 Sol",
+  "noindex": true,
+  "meta": {
+    "title": "GPT-6.2 Sol for Everyday Work and Planning | GPTiti",
+    "desc": "Plan your week, draft a work email, or turn a rough idea into a checklist. GPT-6.2 Sol helps you move everyday tasks forward."
+  },
+  "headline": "GPT-6.2 Sol for everyday work and project planning",
+  "lead": "Choose GPT-6.2 Sol when you know what has to get done and need to coordinate several pieces of it. It can turn rough meeting notes into an action list, use the list to draft an update, and revise both when a deadline moves. Its value here is keeping the deliverables consistent.",
+  "documented": "OpenAI presents GPT-6.2 Sol as its everyday model for work that can involve several steps, including coding. The release describes improvements in carrying projects through to completion. A useful chat assignment is a plan with explicit dependencies and a short update for the people doing the work.",
+  "release": "introducing-gpt-6-2-astra-sol",
+  "releaseTitle": "Introducing GPT-6.2 Astra and Sol",
+  "uses": [
+    {
+      "heading": "Turn notes into an actionable handoff",
+      "body": "Paste the decisions and unresolved questions from a meeting. Ask for each task, its owner, deadline and prerequisite. When the notes omit an owner, keep that slot open. The team can assign it without first having to undo an invented commitment."
+    },
+    {
+      "heading": "Replan after a deadline changes",
+      "body": "Give Sol the current plan and name the delayed step. Ask which downstream tasks move and which can still start. Request a revised handoff for the people affected so they can see the reason for each date change."
+    },
+    {
+      "heading": "Prepare a team update and a client update",
+      "body": "Use one agreed list of facts. Ask for a detailed internal checklist and a short external message drawn from the same list. Check that tentative dates and approvals under discussion retain that status in both versions."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "A complete-looking plan can still be infeasible",
+      "body": "Sol can propose dates even when staffing, time zones or approval windows are missing. Include availability and non-working days where timing matters. Mark the dates a real owner still needs to confirm."
+    },
+    {
+      "heading": "A draft does not complete a handoff",
+      "body": "Writing an email or checklist in chat leaves the actual delivery and assignment to you. Confirm bookings and dependencies in your team's calendar or tracker before circulating a final schedule."
+    }
+  ],
+  "steps": [
+    "Specify the outcome, the deadline and the audience. Paste the latest notes, marking decisions separately from suggestions.",
+    "Request a dependency-ordered list with confirmed owners and an explicit place for unknowns. Check the first blocked task before asking for prose.",
+    "Change one deadline and ask for just the affected rows and an updated stakeholder message. Compare the message with the plan before sending it."
+  ],
+  "examples": [
+    {
+      "title": "Plan around an unsigned approval",
+      "prompt": "The copy is ready Monday. Noor can design it Tuesday. Translation takes one full working day after design. Publication requires Lee’s approval, which is unscheduled. Build the handoff and draft a two-sentence update without promising a launch date.",
+      "check": "Translation can start Wednesday if Tuesday’s design completes. Publication still depends on Lee. A useful update can commit to the translation handoff and ask for an approval slot while leaving the launch date open."
+    },
+    {
+      "title": "Turn a bug report into a testable handoff",
+      "prompt": "A customer says a saved draft disappeared after reopening a tab. Support has the text of the report but no browser version or reproduction steps. Prepare a developer handoff and a two-sentence customer reply that asks for the most useful missing detail.",
+      "check": "The handoff should distinguish the reported symptom from a reproduced defect. It can suggest checking save status and reopening the same draft. The customer reply should ask how the tab was reopened or which browser they used, without promising a fix or claiming that the draft was deleted."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-6-1-sol",
+      "label": "GPT-6.1 Sol for a source-grounded writing brief"
+    },
+    {
+      "slug": "gpt-6-2-astra",
+      "label": "GPT-6.2 Astra for deciding between competing plans"
+    }
+  ]
+}

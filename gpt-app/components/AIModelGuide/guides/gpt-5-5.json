@@ -1,0 +1,64 @@
+{
+  "modelId": "gpt-5.5",
+  "name": "GPT-5.5",
+  "meta": {
+    "title": "GPT-5.5 for Debugging, Code Review and Refactoring | GPTiti",
+    "desc": "Learn when to use GPT-5.5 for multi-file debugging, code review and refactoring. Follow a worked example and test whether a proposed fix preserves behavior."
+  },
+  "headline": "GPT-5.5 for debugging, code review and refactoring",
+  "lead": "Choose GPT-5.5 when a change looks correct in one file but breaks a caller somewhere else. Give it a failing example and the path the data takes through the application. It is especially useful when deciding where a fix belongs is harder than writing the fix.",
+  "documented": "OpenAI highlights debugging, refactoring and validation in its GPT-5.5 release. Its engineering examples describe following behavior across a larger codebase. You can apply that idea in GPTiti by supplying the relevant excerpts, their filenames and the outputs you observed.",
+  "release": "introducing-gpt-5-5",
+  "releaseTitle": "Introducing GPT-5.5",
+  "uses": [
+    {
+      "heading": "Trace a regression across a boundary",
+      "body": "Supply the producer, the consumer and an input that worked before the change. Ask where the value first diverges from the expected behavior. A good diagnosis names the contract at that boundary and explains why the symptom appears later."
+    },
+    {
+      "heading": "Scope a refactor that has existing callers",
+      "body": "List what callers rely on, including return types, ordering and error handling. Ask for a small sequence of independently testable changes. This is helpful when a cleaner internal representation must still accept older saved data."
+    },
+    {
+      "heading": "Review a patch for consequential omissions",
+      "body": "Give the original requirement alongside the patch. Ask for findings ordered by user impact, each with an input, an expected outcome and the affected caller. That turns a general code review into cases you can run."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "Unseen callers can invalidate a good-looking patch",
+      "body": "A model can infer a framework default or an API contract incorrectly. Supply the version and the relevant implementation. Ask which conclusions depend on code outside the excerpts, then inspect those locations."
+    },
+    {
+      "heading": "A proposed test needs an actual run",
+      "body": "A description of a passing test is useful only as a prediction. Run the reproducer before and after the fix in your development environment. Include the actual failure output in a follow-up if the result differs."
+    }
+  ],
+  "steps": [
+    "Start with the smallest failing input, the expected output and what changed. Include a nearby case that still passes.",
+    "Label snippets by path and show how calls cross those files. Ask for the first violated assumption and the smallest compatible edit.",
+    "Request a regression test and a neighboring case that protects existing behavior. Review the diff for unrelated changes, then run the tests yourself."
+  ],
+  "examples": [
+    {
+      "title": "Preserve zero across a settings edit",
+      "prompt": "The form saves 0 for a zero-minute reminder. The API returns {minutes: 0}. In settings.ts the UI reads config.minutes || 15. Existing records may omit minutes. Identify the failing boundary, suggest a minimal change, and list tests for 0, an absent field and 10.",
+      "check": "The API preserved zero. The UI replaces it because zero is falsy. For a numeric-or-missing contract, config.minutes ?? 15 preserves 0 and 10 and defaults a missing value to 15. Verify all three cases before considering a migration."
+    },
+    {
+      "title": "Check compatibility before a migration",
+      "prompt": "A project brief says new exports must include stable item IDs. The current CSV has exactly two columns and a partner imports by column position. Prepare a migration proposal with one acceptance check for each consumer and a question for the partner before launch.",
+      "check": "A useful proposal distinguishes the new requirement from the existing two-column contract. A versioned export is one possible solution. An extra column on every existing file still needs a compatibility check with the partner. Keep that check open until someone runs it."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-5-4-mini",
+      "label": "GPT-5.4 Mini for an isolated function or test"
+    },
+    {
+      "slug": "compare-gpt-5-5-vs-gpt-5-4",
+      "label": "Compare GPT-5.5 and GPT-5.4"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "modelId": "gpt-6.2-astra",
+  "name": "GPT-6.2 Astra",
+  "noindex": true,
+  "meta": {
+    "title": "GPT-6.2 Astra for Complex Analysis and Decisions | GPTiti",
+    "desc": "Use GPT-6.2 Astra to explore complex questions, compare competing approaches, and weigh the trade-offs before making a decision."
+  },
+  "headline": "GPT-6.2 Astra for complex analysis and decisions",
+  "lead": "Choose GPT-6.2 Astra when several reasonable answers compete and the recommendation has to survive a change in assumptions. A good assignment is a decision memo that a colleague can challenge. Give Astra the options, the evidence and the conditions under which you would change your mind.",
+  "documented": "OpenAI describes GPT-6.2 Astra as a model for demanding projects involving documents and software. Its release notes highlight how closely it follows a supplied template. That makes an existing decision memo or review rubric a useful starting point for your own analysis.",
+  "release": "introducing-gpt-6-2-astra-sol",
+  "releaseTitle": "Introducing GPT-6.2 Astra and Sol",
+  "uses": [
+    {
+      "heading": "Compare options with hard constraints",
+      "body": "Separate requirements from preferences. If a service must work offline, ask Astra to check that condition before scoring convenience or price. Ask it to identify what evidence would make a currently ineligible option worth reconsidering."
+    },
+    {
+      "heading": "Reconcile conflicting evidence",
+      "body": "Supply the actual excerpts with dates and source labels. Ask where the authors disagree on facts, where they use different definitions, and which conclusions survive both accounts. A table that traces each claim to a passage gives a reviewer somewhere to start."
+    },
+    {
+      "heading": "Revise a recommendation when the brief changes",
+      "body": "Provide the original memo and the new constraint together. Have Astra identify which assumptions become invalid and revise only the affected recommendation, milestones and risks. This makes the cost of a late change visible."
+    }
+  ],
+  "limits": [
+    {
+      "heading": "An invented weighting can settle the question for you",
+      "body": "If you have not assigned weights, ask for a comparison under two plausible sets of priorities. Decide the priorities yourself. A precise-looking score can hide the fact that the deciding factor was a preference."
+    },
+    {
+      "heading": "More analysis cannot supply missing evidence",
+      "body": "Ask for the smallest additional observation that could reverse the recommendation. Check an uncertain supplier figure against its dated source before using it in a decision."
+    }
+  ],
+  "steps": [
+    "Write the decision as a question, name the decision maker and say what result would rule an option out.",
+    "Label every source and distinguish measurements, estimates and contractual commitments. Provide a familiar memo format if the team uses one.",
+    "Request a recommendation, the strongest case against it, and a short list of facts worth checking. Change one assumption and ask which conclusions move."
+  ],
+  "examples": [
+    {
+      "title": "Choose a supplier under a delivery constraint",
+      "prompt": "Our order must arrive within 15 working days. A quotes 12 days as an estimate at $4,800. B commits to 14 days at $5,300. Only a written commitment meets our rule. Write a short recommendation and say what new information would change it.",
+      "check": "B is the only documented fit at present. A's quote is $500 lower, so asking A for a written commitment could change the choice. A response that simply ranks A first for being faster has treated an estimate as a guarantee."
+    },
+    {
+      "title": "Decide what a pilot can establish",
+      "prompt": "We piloted a new form with 40 returning users on desktop. Completion improved. Our next rollout would include first-time mobile users. Draft the decision paragraph for our pilot review. Which conclusion can we support, and what is the smallest follow-up that would inform the rollout?",
+      "check": "The pilot describes returning desktop users. It leaves both device and user familiarity open. A useful memo recommends measuring first-time mobile users against a comparable baseline and naming a success threshold before deciding to expand."
+    }
+  ],
+  "related": [
+    {
+      "slug": "gpt-6-astra",
+      "label": "GPT-6 Astra for testing a specific hypothesis"
+    },
+    {
+      "slug": "gpt-6-2-sol",
+      "label": "GPT-6.2 Sol for turning an agreed decision into a plan"
+    }
+  ]
+}
