@@ -1,9 +1,4 @@
-# *
 User-agent: *
 Allow: /
 
-# Host
-Host: https://gp-titi.vercel.app
-
-# Sitemaps
-Sitemap: https://gp-titi.vercel.app/sitemap.xml
+Sitemap: https://gptiti.com/front/sitemap.xml

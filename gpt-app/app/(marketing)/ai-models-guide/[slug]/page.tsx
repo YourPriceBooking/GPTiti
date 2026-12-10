@@ -20,7 +20,54 @@ type ModelEntry = {
   model?: string;
 };
 
-const modelData: Record<string, ModelEntry> = {
+type MetadataOnlyEntry = {
+  meta: ModelEntry["meta"];
+  noindex: boolean;
+};
+
+const modelData: Record<string, ModelEntry | MetadataOnlyEntry> = {
+  "gpt-6-2-astra": {
+    noindex: true,
+    meta: {
+      title: "GPT-6.2 Astra for Complex Analysis and Decisions | GPTiti",
+      desc: "Use GPT-6.2 Astra to explore complex questions, compare competing approaches, and weigh the trade-offs before making a decision.",
+    },
+  },
+  "gpt-6-astra": {
+    noindex: true,
+    meta: {
+      title: "GPT-6 Astra for Step-by-Step Problem Solving | GPTiti",
+      desc: "Work through a difficult problem with GPT-6 Astra. Break it into manageable steps, test your assumptions, and check whether the solution fits.",
+    },
+  },
+  "gpt-6-2-sol": {
+    noindex: true,
+    meta: {
+      title: "GPT-6.2 Sol for Everyday Work and Planning | GPTiti",
+      desc: "Plan your week, draft a work email, or turn a rough idea into a checklist. GPT-6.2 Sol helps you move everyday tasks forward.",
+    },
+  },
+  "gpt-6-1-sol": {
+    noindex: true,
+    meta: {
+      title: "GPT-6.1 Sol for Writing and Rewriting | GPTiti",
+      desc: "Turn an outline into a first draft with GPT-6.1 Sol, then refine the wording, adjust the tone for your audience, and polish the final copy.",
+    },
+  },
+  "gpt-6-1-terra": {
+    noindex: true,
+    meta: {
+      title: "GPT-6.1 Terra for Document Editing | GPTiti",
+      desc: "Revise an existing document with GPT-6.1 Terra. Reorganize sections, improve transitions, and make longer passages easier to follow.",
+    },
+  },
+  "gpt-6-luna": {
+    noindex: true,
+    meta: {
+      title: "GPT-6 Luna for Quick Replies and Translation | GPTiti",
+      desc: "Use GPT-6 Luna for short conversations, concise replies, and everyday translation. Rephrase a sentence or find a natural way to say it in another language.",
+    },
+  },
   "gpt-5-5": {
     title: "GPT-5.5 AI Model — Premium Intelligence for Advanced Work",
     content: <Gpt55 />,
@@ -77,13 +124,19 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const data = modelData[slug];
   if (!data) notFound();
-  return buildMetadata(data.meta.title, data.meta.desc);
+  const metadata = buildMetadata(data.meta.title, data.meta.desc, `/ai-models-guide/${slug}`);
+  if ("noindex" in data && data.noindex) {
+    metadata.robots = { index: false, follow: true };
+  }
+  return metadata;
 }
 
 export default async function SlugPage({ params }: Props) {
   const { slug } = await params;
   const data = modelData[slug];
   if (!data) notFound();
+
+  if (!("content" in data)) return null;
 
   return (
     <AIModelSlugPage
