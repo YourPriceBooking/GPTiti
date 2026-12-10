@@ -1,11 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
+import ActionTooltip, { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
 import styles from "./SectionGptChats.module.css";
 
 const createProjectLabel = "Create new project";
-const projectTooltipDelayMs = 500;
 
 type MyProjectsButtonProps = {
   variant: "shortcut" | "expandable";
@@ -48,13 +47,13 @@ export default function MyProjectsButton({
       </button>
       <button type="button" className={`${styles.addProjectBtn} ${styles.projectsHeaderAdd}`} aria-label={createProjectLabel} onClick={onCreate}>
         <Image width={12} height={12} src="/icons/plus-thin.svg" alt="" />
-        <ActionTooltip label={createProjectLabel} hoverDelayMs={projectTooltipDelayMs} />
+        <ActionTooltip label={createProjectLabel} hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
       </button>
       <button type="button" className={styles.projectOpenButton} aria-label="Open projects page" onClick={onOpen}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M14 4h6v6M20 4 10 14M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
         </svg>
-        <ActionTooltip label="Open projects" hoverDelayMs={projectTooltipDelayMs} />
+        <ActionTooltip label="Open projects" hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
       </button>
     </article>
   );
