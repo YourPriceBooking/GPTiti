@@ -82,6 +82,17 @@ test("keeps localized XLSX formula feedback in a rejected send ACK", () => {
   }
 });
 
+test("preserves localized PDF edit instructions when a send is rejected", () => {
+  for (const [code, message] of [
+    ["PDF_CELL_TEXT_SYNTAX", "Вкажи номер сторінки та точний заголовок розділу."],
+    ["PDF_CELL_SOURCE", "Attach one source PDF for this edit."],
+    ["PDF_CELL_NEW_FILENAME_REQUIRED", "حدّد اسمًا جديدًا واحدًا للنسخة بامتداد ‎.pdf."],
+  ]) {
+    const ack = { ok: false, protocolVersion: 2, error: { code, message, retryable: false } };
+    assert.deepEqual(readChatSendAck(ack), ack);
+  }
+});
+
 test("rejects legacy and malformed ACKs while sanitizing unknown server errors", () => {
   assert.equal(readChatSendAck({ ok: true, turn: snapshot }), null);
   assert.equal(
