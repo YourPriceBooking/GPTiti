@@ -45,41 +45,37 @@ import { isFileDrag, droppedFiles } from "@/lib/files/drop";
 import { pastedFiles } from "@/lib/files/paste";
 import { validateServerFiles } from "@/lib/files/limits";
 
+import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./InputBar.module.css";
 
 const MB = 1024 * 1024;
-const TOOLTIP_VIEWPORT_GAP = 8;
 
-const fitInputTooltipToViewport = (trigger: HTMLElement) => {
-  const tooltip = trigger.querySelector<HTMLElement>("[data-input-tooltip]");
-  if (!tooltip) return;
-
-  tooltip.style.setProperty("--tooltip-shift", "0px");
-  requestAnimationFrame(() => {
-    if (!tooltip.isConnected) return;
-
-    const inputBar = trigger.closest<HTMLElement>("[data-input-bar]");
-    const inputBarRect = inputBar?.getBoundingClientRect();
-    const rect = tooltip.getBoundingClientRect();
-    const allowedLeft = Math.max(
-      TOOLTIP_VIEWPORT_GAP,
-      (inputBarRect?.left ?? 0) + TOOLTIP_VIEWPORT_GAP,
-    );
-    const allowedRight = Math.min(
-      window.innerWidth - TOOLTIP_VIEWPORT_GAP,
-      (inputBarRect?.right ?? window.innerWidth) - TOOLTIP_VIEWPORT_GAP,
-    );
-    let shift = 0;
-
-    if (rect.left < allowedLeft) {
-      shift = allowedLeft - rect.left;
-    } else if (rect.right > allowedRight) {
-      shift = allowedRight - rect.right;
-    }
-
-    tooltip.style.setProperty("--tooltip-shift", `${shift}px`);
-  });
-};
+function InputTooltip({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const tooltip = ref.current;
+    const button = tooltip?.closest("button");
+    if (!tooltip || !button) return;
+    const inputBar = button.closest<HTMLElement>("[data-input-bar]") ?? undefined;
+    let stop: (() => void) | undefined;
+    const sync = () => {
+      if (button.matches(":hover, :focus-visible")) {
+        stop ??= watchTooltipPosition(button, tooltip, "bottom", 4, inputBar);
+      } else {
+        stop?.();
+        stop = undefined;
+      }
+    };
+    const events = ["pointerenter", "pointerleave", "focus", "blur"] as const;
+    events.forEach(event => button.addEventListener(event, sync));
+    sync();
+    return () => {
+      events.forEach(event => button.removeEventListener(event, sync));
+      stop?.();
+    };
+  }, []);
+  return <span ref={ref} className={styles.inputTooltip} data-input-tooltip role="tooltip">{children}</span>;
+}
 
 const formatFileSize = (bytes: number) => {
   if (bytes >= MB) return `${(bytes / MB).toFixed(1)} MB`;
@@ -873,10 +869,6 @@ export default function InputBar({
             aria-expanded={showAddInput}
             className={styles.iconWrapper}
             disabled={isSending || isPreparing || voiceBusy || isUnavailable}
-            onPointerEnter={(event) =>
-              fitInputTooltipToViewport(event.currentTarget)
-            }
-            onFocus={(event) => fitInputTooltipToViewport(event.currentTarget)}
             onClick={event => {
               if (isSendingRef.current || voiceBusy) return;
               event.currentTarget.focus({ preventScroll: true });
@@ -892,13 +884,7 @@ export default function InputBar({
             >
               <use href="/icons/input-sprite.svg#ib-plus" />
             </svg>
-            <span
-              className={styles.inputTooltip}
-              data-input-tooltip
-              role="tooltip"
-            >
-              Add files and more
-            </span>
+            <InputTooltip>Add files and more</InputTooltip>
           </button>
         </div>
 
@@ -942,10 +928,6 @@ export default function InputBar({
                   ? "Cancel microphone request"
                   : "Dictate"
             }
-            onPointerEnter={(event) =>
-              fitInputTooltipToViewport(event.currentTarget)
-            }
-            onFocus={(event) => fitInputTooltipToViewport(event.currentTarget)}
             onClick={() => {
               if (dictation.phase === "recording") void finishDictation("edit");
               else if (dictation.phase === "requesting") cancelDictation();
@@ -970,17 +952,13 @@ export default function InputBar({
                 </g> : <use href="/icons/input-sprite.svg#ib-microphone" />}
               </svg>
             )}
-            <span
-              className={styles.inputTooltip}
-              data-input-tooltip
-              role="tooltip"
-            >
+            <InputTooltip>
               {dictation.phase === "recording"
                 ? "Stop and edit"
                 : dictation.phase === "requesting"
                   ? "Cancel"
                   : "Dictate"}
-            </span>
+            </InputTooltip>
           </button>
 
           {waveVisible || dictation.recording ? (
@@ -995,12 +973,6 @@ export default function InputBar({
                 isSending
               }
               aria-label="Send dictated message"
-              onPointerEnter={(event) =>
-                fitInputTooltipToViewport(event.currentTarget)
-              }
-              onFocus={(event) =>
-                fitInputTooltipToViewport(event.currentTarget)
-              }
               onClick={() => void finishDictation("send")}
             >
               <svg
@@ -1012,13 +984,7 @@ export default function InputBar({
               >
                 <use href="/icons/input-sprite.svg#ib-send" />
               </svg>
-              <span
-                className={styles.inputTooltip}
-                data-input-tooltip
-                role="tooltip"
-              >
-                Send dictated message
-              </span>
+              <InputTooltip>Send dictated message</InputTooltip>
             </button>
           ) : isAiResponding || isSending || stopState ? (
             <button
@@ -1028,12 +994,6 @@ export default function InputBar({
               disabled={!onStop || stopState !== "ready"}
               aria-label={stopState === "stopping" ? "Stopping response" : stopState === "ready" ? "Stop response" : "Waiting for request acceptance"}
               aria-busy={stopState === "stopping"}
-              onPointerEnter={(event) =>
-                fitInputTooltipToViewport(event.currentTarget)
-              }
-              onFocus={(event) =>
-                fitInputTooltipToViewport(event.currentTarget)
-              }
             >
               <svg
                 className={styles.sendIcon}
@@ -1044,13 +1004,9 @@ export default function InputBar({
               >
                 <use href="/icons/input-sprite.svg#ib-stop" />
               </svg>
-              <span
-                className={styles.inputTooltip}
-                data-input-tooltip
-                role="tooltip"
-              >
+              <InputTooltip>
                 {stopState === "stopping" ? "Stopping..." : stopState === "ready" ? "Stop response" : "Sending..."}
-              </span>
+              </InputTooltip>
             </button>
           ) : hasInput || images.length > 0 || files.length > 0 || savedFiles.length > 0 ? (
             <button
@@ -1058,12 +1014,6 @@ export default function InputBar({
               className={`${styles.iconWrapper2} ${styles.controlButton}`}
               disabled={chatPreparing || catalogPending || voiceBusy || isPreparing || isUnavailable}
               aria-label="Send message"
-              onPointerEnter={(event) =>
-                fitInputTooltipToViewport(event.currentTarget)
-              }
-              onFocus={(event) =>
-                fitInputTooltipToViewport(event.currentTarget)
-              }
               onClick={() => void handleSend()}
             >
               <svg
@@ -1075,13 +1025,9 @@ export default function InputBar({
               >
                 <use href="/icons/input-sprite.svg#ib-send" />
               </svg>
-              <span
-                className={styles.inputTooltip}
-                data-input-tooltip
-                role="tooltip"
-              >
+              <InputTooltip>
                 {!isLoggedIn ? "Sign in to send message" : chatPreparing ? "Preparing chat..." : "Send message"}
-              </span>
+              </InputTooltip>
             </button>
           ) : null}
         </div>
