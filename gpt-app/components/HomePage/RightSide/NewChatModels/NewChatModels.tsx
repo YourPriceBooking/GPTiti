@@ -75,7 +75,7 @@ function Choice({ card, selected, onPick, busy }: {
       {planned && <small className={styles.planned}>Planned</small>}
     </button>
     <div className={styles.info} ref={wrap} onPointerEnter={e => {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse" || !window.matchMedia("(any-hover: hover)").matches) return;
       window.clearTimeout(hoverTimer.current);
       hover.current = true;
       if (phase === "closing") setPhase("open");
