@@ -32,7 +32,7 @@ import ProjectNewChatButton from "./ProjectNewChatButton";
 import ProjectChatList from "./ProjectChatList";
 import SidebarChatIndicator from "./SidebarChatIndicator";
 import SidebarTitle from "./SidebarTitle";
-import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
+import ActionTooltip, { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
 
 const NARROW_VIEWPORT = 640;
 const VIEWPORT_EDGE_GAP = 8;
@@ -422,7 +422,7 @@ export default function SectionGptChats({
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M14 4h6v6M20 4 10 14M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
                         </svg>
-                        <ActionTooltip label="Open project" />
+                        <ActionTooltip label="Open project" hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
                       </button>
                       <button
                         type="button"

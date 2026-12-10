@@ -45,23 +45,6 @@
   outline: 2px solid #8293a8;
   outline-offset: 2px;
 }
-.tooltip {
-  position: absolute;
-  left: 46px;
-  padding: 7px 10px;
-  border: 1px solid #344158;
-  border-radius: 8px;
-  background: #182235;
-  color: #f1f5fb;
-  font-size: 12px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-}
-.item:hover .tooltip,
-.item:focus-visible .tooltip {
-  opacity: 1;
-}
 .account {
   margin-top: auto;
   padding-top: 16px;
@@ -70,8 +53,7 @@
   margin-top: 12px;
 }
 @media (max-width: 767px) {
-  .toggle,
-  .tooltip {
+  .toggle {
     display: none;
   }
 }

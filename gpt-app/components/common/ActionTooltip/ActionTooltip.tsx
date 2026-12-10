@@ -4,16 +4,20 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./ActionTooltip.module.css";
 
+export const SIDEBAR_TOOLTIP_DELAY_MS = 500;
+
 const GAP = 8;
 const VIEWPORT_MARGIN = 8;
 
 export default function ActionTooltip({
   label,
   appearance = "default",
+  placement = "top-end",
   hoverDelayMs = 0,
 }: {
   label: string;
   appearance?: "default" | "plain";
+  placement?: "top-end" | "right";
   hoverDelayMs?: number;
 }) {
   const markerRef = useRef<HTMLSpanElement>(null);
@@ -87,9 +91,12 @@ export default function ActionTooltip({
       const box = tooltip.getBoundingClientRect();
       const rightLimit = leftEdge + width - 2 * VIEWPORT_MARGIN - box.width;
       const bottomLimit = topEdge + height - 2 * VIEWPORT_MARGIN - box.height;
-      // Prefer top-end with an 8 px gap; shift only at viewport boundaries.
-      const left = `${Math.max(leftEdge, Math.min(anchor.right - box.width, rightLimit))}px`;
-      const top = `${Math.max(topEdge, Math.min(anchor.top - box.height - GAP, bottomLimit))}px`;
+      const preferredLeft = placement === "right" ? anchor.right + GAP : anchor.right - box.width;
+      const preferredTop = placement === "right"
+        ? anchor.top + (anchor.height - box.height) / 2
+        : anchor.top - box.height - GAP;
+      const left = `${Math.max(leftEdge, Math.min(preferredLeft, rightLimit))}px`;
+      const top = `${Math.max(topEdge, Math.min(preferredTop, bottomLimit))}px`;
       if (tooltip.style.left !== left) tooltip.style.left = left;
       if (tooltip.style.top !== top) tooltip.style.top = top;
       tooltip.style.visibility = "visible";
@@ -130,7 +137,7 @@ export default function ActionTooltip({
       viewport?.removeEventListener("resize", schedulePosition);
       viewport?.removeEventListener("scroll", schedulePosition);
     };
-  }, [open, label, appearance]);
+  }, [open, label, appearance, placement]);
 
   return (
     <>

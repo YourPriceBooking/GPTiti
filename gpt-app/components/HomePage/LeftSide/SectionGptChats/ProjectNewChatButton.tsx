@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
+import ActionTooltip, { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { selectSelectedModel } from "@/redux/model/selectors";
 import { createConversation, fetchConversations } from "@/redux/chat/operations";
@@ -58,7 +58,7 @@ export default function ProjectNewChatButton({ projectId, projectTitle, onCreate
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
         <path d="M12 5v14M5 12h14" />
       </svg>
-      <ActionTooltip label={creating ? "Creating chat…" : "New chat in project"} />
+      <ActionTooltip label={creating ? "Creating chat…" : "New chat in project"} hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
     </button>
   );
 }
