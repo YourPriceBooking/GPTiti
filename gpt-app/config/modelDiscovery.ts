@@ -19,7 +19,7 @@ export const modelCards: ModelCard[] = [
   { id: "preview-realtime", name: "Realtime model", group: "Realtime", icon: "realtime", accent: "#476C90", subtitle: "Live conversation", detail: "A planned mode for live two-way voice conversations.", demoTokens: 900 },
   { id: "dictation", name: "Whisper", group: "Voice to text", icon: "voice", accent: "#346D7D", subtitle: "Voice dictation", detail: "Dictate into your draft and review it before sending. Your chat model stays selected.", demoTokens: 60 },
   ...["#675482", "#805D30", "#456777"].map((accent, i): ModelCard => ({
-    id: `preview-custom-${i + 1}`, name: `Кастомна модель ${i + 1}`, group: "Custom", icon: "custom", accent,
+    id: `preview-custom-${i + 1}`, name: `Custom model ${i + 1}`, group: "Custom", icon: "custom", accent,
     subtitle: "Specialized assistant", detail: "Reserved for a future task-specific assistant.", demoTokens: [400, 550, 700][i],
   })),
 ];
