@@ -580,7 +580,6 @@ export default function SectionGptChats({
                       type="button"
                       className={styles.quickPinButton}
                       aria-label={isPinned ? "Unpin chat" : "Pin chat to top"}
-                      title={isPinned ? "Unpin chat" : "Pin chat to top"}
                       onClick={(e) => {
                         e.stopPropagation();
                         closeMenus();
@@ -593,6 +592,7 @@ export default function SectionGptChats({
                         width={14}
                         height={15}
                       />
+                      <ActionTooltip label={isPinned ? "Unpin chat" : "Pin chat to top"} hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
                     </button>
                     <div className={styles.chatAction}>
                       <span

@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { TOOLTIP_CLOSE_DELAY_MS } from '@/components/common/ActionTooltip/hoverTooltip';
 import AttachmentSheet from './AttachmentSheet';
 import LiveFileLimits from './LiveFileLimits';
 import { formatLimit, type FileLimits } from '@/lib/files/limits';
@@ -34,6 +35,10 @@ export default function AddSomethingToInput({ onClose, onImageSelect, onImageBlo
   const id = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelClose = () => { if (timer.current) clearTimeout(timer.current); };
+  const scheduleClose = () => {
+    cancelClose();
+    if (!pinned && !mobile) timer.current = setTimeout(() => setInfo(false), TOOLTIP_CLOSE_DELAY_MS);
+  };
   const close = () => { cancelClose(); setInfo(false); setPinned(false); };
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   useLayoutEffect(() => {
@@ -84,7 +89,7 @@ export default function AddSomethingToInput({ onClose, onImageSelect, onImageBlo
       <button type="button" className={styles.item} onClick={() => fileInput.current?.click()}>
         <svg className={styles.icon} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m8 12 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9"/><path d="m7 13 7-7"/></svg><span><strong>Add files</strong><small>ZIP, PDF, DOCX, XLSX, text, code, images</small></span>
       </button>
-      <div className={styles.infoTrigger} onMouseEnter={mobile ? undefined : () => { cancelClose(); setInfo(true); }}>
+      <div className={styles.infoTrigger} onMouseLeave={scheduleClose} onMouseEnter={mobile ? undefined : () => { cancelClose(); setInfo(true); }}>
         <button ref={infoButton} type="button" className={styles.infoButton} aria-label="Supported files, limits and pricing" aria-expanded={info} aria-controls={id}
           onClick={() => { cancelClose(); if (pinned) close(); else { setPinned(true); setInfo(true); } }}>ⓘ</button>
       </div>
@@ -96,7 +101,7 @@ export default function AddSomethingToInput({ onClose, onImageSelect, onImageBlo
     {onLibrarySelect && <button type="button" className={styles.item} onClick={onLibrarySelect}><svg className={styles.icon} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg><span><strong>Add from library</strong><small>Choose your saved files</small></span></button>}
     <p className={styles.footer}>Attachment content counts toward request cost.</p>
   </>;
-  const guide = info && <section id={id} className={styles.infoPanel} aria-label="Attachment guide" onFocusCapture={() => { cancelClose(); setPinned(true); }} onMouseEnter={cancelClose}>
+  const guide = info && <section id={id} className={styles.infoPanel} aria-label="Attachment guide" onFocusCapture={() => { cancelClose(); setPinned(true); }} onMouseEnter={cancelClose} onMouseLeave={scheduleClose}>
       {!mobile && <header><strong>Files you can use</strong><button type="button" aria-label="Close attachment guide" onClick={() => { close(); infoButton.current?.focus(); }}>×</button></header>}
       <div className={styles.infoBody} tabIndex={0}>
         <h3>Current file limits</h3>
@@ -157,7 +162,7 @@ export default function AddSomethingToInput({ onClose, onImageSelect, onImageBlo
     </AttachmentSheet>
   );
 
-  return <div ref={desktopMenu} className={styles.menu} onMouseEnter={cancelClose} onMouseLeave={() => { cancelClose(); if (!pinned) timer.current = setTimeout(() => setInfo(false), 250); }} onKeyDown={event => {
+  return <div ref={desktopMenu} className={styles.menu} onKeyDown={event => {
     if (event.key === 'Escape' && info) { event.stopPropagation(); close(); infoButton.current?.focus(); }
   }}>
     {actions}

@@ -516,25 +516,12 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    opacity 180ms ease,
-    visibility 180ms ease;
 }
 
-.iconWrapper:focus-visible .inputTooltip,
-.iconWrapper1:focus-visible .inputTooltip,
-.iconWrapper2:hover .inputTooltip,
-.iconWrapper2:focus-visible .inputTooltip {
+.inputTooltip[data-open] {
   opacity: 1;
   visibility: visible;
-}
-
-@media (hover: hover) {
-  :is(.iconWrapper, .iconWrapper1):hover:not(:disabled):not(:focus-visible) .inputTooltip {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 500ms;
-  }
+  transition: opacity 180ms ease;
 }
 
 /* Unavailable model — dims the composer and blocks input/sending */

@@ -6,7 +6,7 @@ import { useAppSelector } from "@/redux/hooks";
 import { selectIsLoggedIn, selectUser } from "@/redux/auth/selectors";
 import styles from "./AccountAvatar.module.css";
 
-export default function AccountAvatar() {
+export default function AccountAvatar({ showTitle = true }: { showTitle?: boolean }) {
   const user = useAppSelector(selectUser);
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -15,7 +15,7 @@ export default function AccountAvatar() {
   const initial = Array.from(label)[0]?.toLocaleUpperCase() || "U";
 
   return (
-    <span className={styles.avatar} role="img" aria-label={label} title={label}>
+    <span className={styles.avatar} role="img" aria-label={label} title={showTitle ? label : undefined}>
       {src && src !== failedSrc ? (
         <Image
           key={src}

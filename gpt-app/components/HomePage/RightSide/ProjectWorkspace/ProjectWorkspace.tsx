@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
+import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
+import { TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import InputBar from "@/components/HomePage/RightSide/InputBar/InputBar";
 import InputComposer from "@/components/HomePage/RightSide/InputComposer/InputComposer";
 import ChatsMenu from "@/components/HomePage/LeftSide/ChatsMenu/ChatsMenu";
@@ -472,7 +474,6 @@ export default function ProjectWorkspace({
                     type="button"
                     className={styles.cardQuickPinBtn}
                     aria-label={isPinned ? "Unpin chat" : "Pin chat to top"}
-                    title={isPinned ? "Unpin chat" : "Pin chat to top"}
                     onClick={(e) => {
                       e.stopPropagation();
                       setOpenMenuChatId(null);
@@ -486,6 +487,7 @@ export default function ProjectWorkspace({
                       width={14}
                       height={15}
                     />
+                    <ActionTooltip label={isPinned ? "Unpin chat" : "Pin chat to top"} hoverDelayMs={TOOLTIP_OPEN_DELAY_MS} />
                   </button>
 
                   <button

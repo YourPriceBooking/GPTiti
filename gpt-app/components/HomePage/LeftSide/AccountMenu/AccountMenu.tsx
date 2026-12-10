@@ -9,6 +9,7 @@ import { selectIsLoggingOut, selectUser } from "@/redux/auth/selectors";
 import { selectBalance, selectBalanceReady } from "@/redux/tokens/selectors";
 import { logoutUser } from "@/redux/auth/operations";
 import { captureTokenHistoryDraft } from "@/lib/tokenHistoryDraft";
+import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
 import AccountAvatar from "../SectionGptUser/AccountAvatar";
 import SendTokensModal from "@/components/SendTokensButton/SendTokensModal";
 import styles from "./AccountMenu.module.css";
@@ -132,8 +133,8 @@ export default function AccountMenu({ onNavigate }: { onNavigate?: () => void })
           event.preventDefault(); firstFocus.current = event.key === "ArrowUp" ? "last" : "first"; setOpen(true);
         }
       }}>
-      <AccountAvatar />
-      {!open && <span className={styles.tooltip}>Account</span>}
+      <AccountAvatar showTitle={false} />
+      {!open && <ActionTooltip label="Account" placement="right" />}
     </button>
     {open && createPortal(
       <div ref={menu} className={styles.panel} onKeyDown={onMenuKeyDown}>
