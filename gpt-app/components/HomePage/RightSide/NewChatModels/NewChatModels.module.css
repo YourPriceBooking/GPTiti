@@ -18,39 +18,52 @@
 .detail { position: absolute; top: 0; left: 0; overflow-y: auto; overscroll-behavior: contain; z-index: 12; width: min(245px, 100%); padding: 14px; border: 1px solid #30455e; background: #16283e; color: white; border-radius: 10px; box-shadow: 0 4px 12px #142d481a; font-size: 13px; line-height: 1.45; }
 .detail p { margin: 6px 0; }
 .detail small, .detail a { display: block; color: #dce9f9; }
-.detail a { margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.detail a { margin-top: 8px; text-decoration: none; text-underline-offset: 3px; }
+.detail a span { text-decoration: underline; }
 @media (hover: none) {
   .detail[data-phrase-reveal="closing"] { pointer-events: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .detail[data-phrase-reveal] {
+    --open-scale: 2.5;
+    --phase-scale: var(--open-scale);
     --panel-fade: 198ms;
     --phrase-lead: 27.5ms;
     --phrase-stagger: 66ms;
     --phrase-fade: 110ms;
     --sequence: max(var(--panel-fade), calc(var(--phrase-lead) + var(--last-phrase) * var(--phrase-stagger) + var(--phrase-fade)));
     opacity: 1;
-    transition: opacity var(--panel-fade) cubic-bezier(.2,.8,.2,1);
+    transition: opacity calc(var(--panel-fade) * var(--phase-scale)) cubic-bezier(.2,.8,.2,1);
   }
   .detail[data-phrase-reveal] p > span {
     --phrase-start: calc(var(--phrase-lead) + var(--phrase-index) * var(--phrase-stagger));
     opacity: 1;
-    transition: opacity var(--phrase-fade) ease-out var(--phrase-start);
+    transition: opacity calc(var(--phrase-fade) * var(--phase-scale)) ease-out calc(var(--phrase-start) * var(--phase-scale));
   }
   @starting-style {
     .detail[data-phrase-reveal="open"],
     .detail[data-phrase-reveal="open"] p > span { opacity: 0; }
   }
-  /* Mirror each entrance interval around the end of the full sequence. */
+  /* Keep the full link in the layout and type it once after the last sentence. */
+  .detail[data-phrase-reveal] a span {
+    --letter-step: 36ms;
+    animation: typeLetter var(--letter-step) ease-out backwards;
+    animation-delay: calc(var(--sequence) * var(--open-scale) + var(--letter-index) * var(--letter-step));
+  }
+  @keyframes typeLetter { from { opacity: 0; } to { opacity: 1; } }
+  .detail[data-phrase-reveal] a:focus-visible span { opacity: 1 !important; }
+  .detail[data-phrase-reveal="closing"] a span { animation-play-state: paused; }
+  /* Reverse the sentence order independently of the opening speed. */
   .detail[data-phrase-reveal="closing"] {
+    --phase-scale: 1.5;
     opacity: 0;
     transition-timing-function: cubic-bezier(.8,0,.8,.2);
-    transition-delay: calc(var(--sequence) - var(--panel-fade));
+    transition-delay: calc((var(--sequence) - var(--panel-fade)) * var(--phase-scale));
   }
   .detail[data-phrase-reveal="closing"] p > span {
     opacity: 0;
     transition-timing-function: ease-in;
-    transition-delay: calc(var(--sequence) - var(--phrase-start) - var(--phrase-fade));
+    transition-delay: calc((var(--sequence) - var(--phrase-start) - var(--phrase-fade)) * var(--phase-scale));
   }
 }
 .library { margin-top: 18px; }
