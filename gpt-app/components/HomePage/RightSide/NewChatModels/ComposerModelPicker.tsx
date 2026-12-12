@@ -141,7 +141,10 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
               onSelect(card.id);
             }}>
             <span className={styles.icon} style={{ "--accent": card.accent } as CSSProperties}><ModelGlyph icon={card.icon} /></span>
-            <span>{card.name}</span>
+            <span>
+              {card.name}
+              {card.showPickerSubtitle && <small className={styles.subtitle}>{card.subtitle}</small>}
+            </span>
             {card.id === DEFAULT_MODEL && <small className={styles.badge}>Default</small>}
             {card.id === selected && <svg className={styles.check} viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
           </button>

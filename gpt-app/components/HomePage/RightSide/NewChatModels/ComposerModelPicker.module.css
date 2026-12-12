@@ -60,6 +60,7 @@
   background: color-mix(in srgb, var(--accent) 10%, white);
 }
 .icon svg { width: 17px; height: 17px; }
+.subtitle { display: block; margin-top: 2px; color: #536779; font-size: 12px; font-weight: 400; }
 .row[aria-checked="true"] { background: #eaf3f1; }
 .badge { margin-left: auto; color: #4b6863; font-size: 11px; }
 .check { margin-left: auto; flex: none; width: 16px; height: 16px; color: #216b60; }

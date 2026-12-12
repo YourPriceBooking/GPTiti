@@ -5,6 +5,7 @@ import gpt61Sol from "./guides/gpt-6-1-sol.json";
 import gpt61Terra from "./guides/gpt-6-1-terra.json";
 import gpt62Astra from "./guides/gpt-6-2-astra.json";
 import gpt62Sol from "./guides/gpt-6-2-sol.json";
+import gpt63Astra from "./guides/gpt-6-3-astra.json";
 import gpt6Astra from "./guides/gpt-6-astra.json";
 import gpt6Luna from "./guides/gpt-6-luna.json";
 
@@ -28,7 +29,7 @@ export type ModelGuide = {
 };
 
 const articles: ModelGuide[] = [
-  gpt62Astra, gpt6Astra, gpt55, gpt54, gpt62Sol, gpt61Sol, gpt61Terra, gpt54Mini, gpt6Luna,
+  gpt63Astra, gpt62Astra, gpt6Astra, gpt55, gpt54, gpt62Sol, gpt61Sol, gpt61Terra, gpt54Mini, gpt6Luna,
 ];
 
 export const modelGuides = new Map(

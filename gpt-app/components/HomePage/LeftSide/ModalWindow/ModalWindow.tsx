@@ -171,7 +171,9 @@ export default function ModalWindow({
                     <span className={styles.btn2Paragraph}>{item.title}</span>
                     <span className={styles.btn2Span1}>
                       {item.amount ? `${item.amount} ≈ ` : ""}
-                      {item.tokens.toLocaleString()} {TOKENS_SUFFIX}{findModelCard(item.title)?.demoTokens !== undefined && " · Demo"}
+                      {item.tokens === undefined ? "Cost · Demo" : <>
+                        {item.tokens.toLocaleString()} {TOKENS_SUFFIX}{findModelCard(item.title)?.demoTokens !== undefined && " · Demo"}
+                      </>}
                     </span>
                   </span>
                   <span className={styles.btn2Span2}>{item.desc}</span>

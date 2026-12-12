@@ -56,6 +56,10 @@
 
 /* Per-model flow themes. The flow class/attribute is set on a root
    container; child CSS modules just read var(--flow-fill) / var(--flow-bg). */
+[data-flow="gpt-6.3-astra"] {
+  --flow-fill: #4938d6;
+  --flow-bg: color-mix(in srgb, var(--flow-fill) 8%, transparent);
+}
 [data-flow="gpt-5.5"] {
   --flow-fill: #2f6bff;
   --flow-bg: rgba(47, 107, 255, 0.08);

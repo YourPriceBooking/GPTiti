@@ -54,6 +54,10 @@
   ],
   "related": [
     {
+      "slug": "gpt-6-3-astra",
+      "label": "GPT-6.3 Astra for implementing a design and testing the result"
+    },
+    {
       "slug": "gpt-6-astra",
       "label": "GPT-6 Astra for testing a specific hypothesis"
     },

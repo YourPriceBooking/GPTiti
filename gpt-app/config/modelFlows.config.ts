@@ -19,6 +19,56 @@ export type ModelFlow = {
 };
 
 const flows: Record<string, ModelFlow> = {
+  "gpt-6.3-astra": {
+    type: "gpt-6",
+    modelId: "gpt-6.3-astra",
+    header: "What would you like to build or investigate?",
+    subtitle: "Share a design, a failing test or a research question with GPT-6.3 Astra.",
+    buttons: [
+      {
+        label: "Debug a failure",
+        desc: "Trace the cause across services.",
+        template: "Trace the first unexpected event in these logs. Propose a minimal fix and a regression test. Here is the expected behavior and what happened instead. ",
+        icon: "find-the-mistake",
+      },
+      {
+        label: "Build a layout",
+        desc: "Turn a mockup into responsive UI.",
+        template: "Use the attached mockup and my existing styles to build a responsive layout. Explain how it adapts on small screens. ",
+        icon: "code-helper",
+      },
+      {
+        label: "Review code",
+        desc: "Check behavior and edge cases.",
+        template: "Review this change against the existing code. Prioritize behavior changes and give a reproducible example for each issue. ",
+        icon: "code-review",
+      },
+      {
+        label: "Plan a migration",
+        desc: "Keep existing clients working.",
+        template: "Plan an incremental migration for this code. List compatibility checks and a rollback step for each stage. ",
+        icon: "plan-project",
+      },
+      {
+        label: "Compare studies",
+        desc: "Check methods and evidence.",
+        template: "Compare these studies by population, method and outcome. Identify which findings can be compared directly and explain why. ",
+        icon: "compare-options",
+      },
+      {
+        label: "Test a hypothesis",
+        desc: "Separate competing explanations.",
+        template: "Propose two explanations for this observation and the simplest test that would distinguish them. ",
+        icon: "check-assumptions",
+      },
+    ],
+    examples: [
+      "Trace this failed request…",
+      "Adapt this screen for mobile…",
+      "Review this migration plan…",
+      "Compare these research findings…",
+    ],
+  },
   "gpt-5.5": {
     type: "gpt-5.5",
     modelId: "gpt-5.5",

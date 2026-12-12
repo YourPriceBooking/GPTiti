@@ -113,7 +113,7 @@ export type ModelTooltip = {
 
 export type ModelItem = {
   title: string;
-  tokens: number;
+  tokens?: number;
   desc: string;
   subDesc?: string;
   tooltip: ModelTooltip;

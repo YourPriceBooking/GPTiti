@@ -35,7 +35,10 @@ export default function InputComposer({
   const isProject = inputBarProps.variant === "project";
   const modelAvailable = isSelectableModel(inputBarProps.selectedModel);
 
-  const demo = discovery && !estimateSupported ? findModelCard(inputBarProps.selectedModel)?.demoTokens : undefined;
+  const demo = !estimateSupported ? findModelCard(inputBarProps.selectedModel)?.demoTokens : undefined;
+  const estimate = estimateSupported ? estimatedTokens ?? 0 : demo;
+  // Illustrative amounts belong only in discovery. Pending prices have no number.
+  const showCost = modelAvailable && (discovery || demo === undefined);
 
   const [animReady, setAnimReady] = useState(false);
   useEffect(() => {
@@ -69,15 +72,16 @@ export default function InputComposer({
       <div
         className={`${styles.metaWrap} ${isProject ? styles.metaWrapPlain : ""}`}
       >
-        {(estimateSupported || demo !== undefined) && modelAvailable ? (
+        {showCost ? (
           <div className={styles.metaRow}>
             <span
               className={`${styles.estimate} ${
                 isProject ? styles.estimateProject : ""
               } ${showEstimate ? "" : styles.estimateHidden}`}
             >
-              ≈ Estimated cost: ~
-              {(estimatedTokens ?? demo ?? 0).toLocaleString("en-US")} tokens{demo !== undefined && " · Demo"}
+              {estimate === undefined ? "Estimated cost · Demo" : <>
+                ≈ Estimated cost: ~{estimate.toLocaleString("en-US")} tokens{demo !== undefined && " · Demo"}
+              </>}
             </span>
             {showModelSelection && !discovery && (
               <ChooseModelColumn
