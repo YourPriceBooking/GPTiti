@@ -70,7 +70,9 @@ function Choice({ card, selected, onPick, busy }: {
       aria-pressed={card.group === "Chat" ? selected === card.id : undefined} onClick={() => onPick(card)}>
       <span className={styles.mark}><ModelGlyph icon={card.icon} /></span>
       <span className={styles.copy}><strong>{card.name}</strong><span>{card.subtitle}</span>
-        <small>≈ {average?.toLocaleString("en-US")} tokens{card.demoTokens !== undefined && " · Demo"}</small>
+        <small>{average === undefined ? "Cost · Demo" : <>
+          ≈ {average.toLocaleString("en-US")} tokens{card.demoTokens !== undefined && " · Demo"}
+        </>}</small>
       </span>
       {selected === card.id && <span className={styles.tick} aria-hidden="true">✓</span>}
       {planned && <small className={styles.planned}>Planned</small>}
@@ -110,6 +112,7 @@ function Choice({ card, selected, onPick, busy }: {
           <span key={sentence} style={{ "--phrase-index": index } as CSSProperties}>{index > 0 && " "}{sentence}</span>
         )) : card.detail}</p>
         {card.demoTokens !== undefined && <small>Demo amount for a typical request.</small>}
+        {average === undefined && <small>Typical request estimate pending.</small>}
         {card.guide && <Link href={`/ai-models-guide/${card.guide}`} target="_blank" rel="noopener noreferrer">Read model guide ↗</Link>}
       </div>}
     </div>

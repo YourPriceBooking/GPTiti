@@ -2,11 +2,12 @@
 export type DiscoveryGroup = "Chat" | "Images" | "Realtime" | "Voice to text" | "Custom";
 export type ModelCard = {
   id: string; name: string; group: DiscoveryGroup; icon: string; accent: string;
-  subtitle: string; detail: string; demoTokens?: number; guide?: string;
+  subtitle: string; detail: string; demoTokens?: number; guide?: string; showPickerSubtitle?: boolean;
 };
 export const discoveryGroups: DiscoveryGroup[] = ["Chat", "Images", "Realtime", "Voice to text", "Custom"];
 export const modelCards: ModelCard[] = [
-  { id: "gpt-6.2-astra", name: "GPT-6.2 Astra", group: "Chat", icon: "astra", accent: "#70539A", subtitle: "Deep work", detail: "Our strongest choice for weighing conflicting evidence or comparing complex designs. For a quick answer, a lighter model is usually enough.", demoTokens: 1800, guide: "gpt-6-2-astra" },
+  { id: "gpt-6.3-astra", name: "GPT-6.3 Astra", group: "Chat", icon: "astra", accent: "#4938D6", subtitle: "Coding & UI design", showPickerSubtitle: true, detail: "Turn a mockup into responsive code or trace a bug across services. For a small edit, GPT-5.4 Mini is usually enough.", guide: "gpt-6-3-astra" },
+  { id: "gpt-6.2-astra", name: "GPT-6.2 Astra", group: "Chat", icon: "astra", accent: "#70539A", subtitle: "Deep work", detail: "Weigh conflicting evidence or compare complex designs. For a quick answer, a lighter model is usually enough.", demoTokens: 1800, guide: "gpt-6-2-astra" },
   { id: "gpt-6-astra", name: "GPT-6 Astra", group: "Chat", icon: "astra", accent: "#9A3966", subtitle: "Problem solving", detail: "Work through a difficult problem step by step and check the assumptions behind each answer. For longer projects with changing requirements, choose 6.2 Astra.", demoTokens: 1200, guide: "gpt-6-astra" },
   { id: "gpt-5.5", name: "GPT-5.5", group: "Chat", icon: "base", accent: "#325E94", subtitle: "Advanced coding", detail: "Trace a stubborn bug across several files or plan a large refactor. For a small, isolated fix, Mini is usually enough.", guide: "gpt-5-5" },
   { id: "gpt-5.4", name: "GPT-5.4", group: "Chat", icon: "base", accent: "#46803B", subtitle: "Complex tasks", detail: "Check spreadsheet formulas and turn the results into a clear report. For debugging across a large codebase, GPT-5.5 is stronger.", guide: "gpt-5-4" },

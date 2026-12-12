@@ -207,7 +207,7 @@ export function useInputDraft() {
     clearDraft,
     setInputImageCount,
     estimatedTokens,
-    showEstimate: estimatedTokens !== null || (findModelCard(selectedModel)?.demoTokens !== undefined && (inputCharCount > 0 || inputImageCount > 0)),
+    showEstimate: estimatedTokens !== null || (findModelCard(selectedModel)?.group === "Chat" && (inputCharCount > 0 || inputImageCount > 0)),
     estimateSupported: modelSupportsEstimate(selectedModel),
   };
 }

@@ -40,9 +40,9 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
           />
         </div>
         <p className={styles.paragraph}>
-          {result
-            ? `approximate asking price ${result.model.tokens} ${TOKENS_SUFFIX}${findModelCard(selectedModel)?.demoTokens !== undefined ? " · Demo" : ""}`
-            : null}
+          {result && (result.model.tokens === undefined
+            ? "Request cost · Demo"
+            : `approximate asking price ${result.model.tokens} ${TOKENS_SUFFIX}${findModelCard(selectedModel)?.demoTokens !== undefined ? " · Demo" : ""}`)}
         </p>
       </article>
 
