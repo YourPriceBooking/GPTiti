@@ -11,6 +11,8 @@ import { TOOLTIP_CLOSE_DELAY_MS, TOOLTIP_OPEN_DELAY_MS } from "@/components/comm
 import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./NewChatModels.module.css";
 
+const guideLabel = "Read model guide ↗";
+
 function Choice({ card, selected, onPick, busy }: {
   card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean;
 }) {
@@ -37,9 +39,11 @@ function Choice({ card, selected, onPick, busy }: {
   }, [isChat]);
   useLayoutEffect(() => {
     if (phase !== "closing" || !detail.current) return;
-    // Keep positioning active until the fade ends. With reduced motion there is nothing to wait for.
+    // Wait only for fades. A paused letter animation would never settle on close.
     let cancelled = false;
-    const fades = detail.current.getAnimations({ subtree: true }).map(animation => animation.finished);
+    const fades = detail.current.getAnimations({ subtree: true })
+      .filter(animation => animation instanceof CSSTransition)
+      .map(animation => animation.finished);
     void Promise.allSettled(fades).then(() => {
       if (!cancelled) setPhase("closed");
     });
@@ -113,7 +117,12 @@ function Choice({ card, selected, onPick, busy }: {
         )) : card.detail}</p>
         {card.demoTokens !== undefined && <small>Demo amount for a typical request.</small>}
         {average === undefined && <small>Typical request estimate pending.</small>}
-        {card.guide && <Link href={`/ai-models-guide/${card.guide}`} target="_blank" rel="noopener noreferrer">Read model guide ↗</Link>}
+        {card.guide && <Link href={`/ai-models-guide/${card.guide}`} target="_blank" rel="noopener noreferrer"
+          aria-label={guideLabel}>
+          {Array.from(guideLabel, (letter, index) => (
+            <span key={index} aria-hidden="true" style={{ "--letter-index": index } as CSSProperties}>{letter}</span>
+          ))}
+        </Link>}
       </div>}
     </div>
   </div>;
