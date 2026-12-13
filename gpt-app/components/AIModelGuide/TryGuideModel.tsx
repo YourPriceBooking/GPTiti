@@ -7,7 +7,7 @@ export default function TryGuideModel({ modelId, name }: { modelId: string; name
   const selectModel = useSelectModel();
   return (
     <button type="button" className={styles.tryModel} onClick={() => selectModel(modelId)}>
-      Try {name} in GPTiti
+      Try {name} in GPTiTi
     </button>
   );
 }

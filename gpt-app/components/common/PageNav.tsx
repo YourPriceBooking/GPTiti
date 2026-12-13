@@ -31,7 +31,7 @@ export default function PageNav() {
             className="w-9 h-5"
           />
           <span className="font-bold text-xl tracking-tighter">
-            GPT<span className="text-blue-600">iti</span>
+            GPT<span className="text-blue-600">iTi</span>
           </span>
         </Link>
       </div>

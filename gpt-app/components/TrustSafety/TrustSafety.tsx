@@ -28,12 +28,12 @@ const TrustSafety = () => {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="text-gray-700 text-lg leading-relaxed"
         >
-          At <span className="font-semibold text-blue-600">GPTiti</span>, we
+          At <span className="font-semibold text-blue-600">GPTiTi</span>, we
           believe that trust is essential. This page explains how we protect
           users, handle data, and ensure a safe experience.
         </motion.p>
 
-        {/* Why Users Choose GPTiti */}
+        {/* Why Users Choose GPTiTi */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -50,7 +50,7 @@ const TrustSafety = () => {
               height={35}
             />
             <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-              Why Users Choose GPTiti
+              Why Users Choose GPTiTi
             </h2>
           </div>
           <ul className="list-disc list-inside text-gray-700 text-lg leading-relaxed space-y-1 pl-5">
@@ -179,7 +179,7 @@ const TrustSafety = () => {
             </h2>
           </div>
           <p className="text-gray-700 text-lg leading-relaxed">
-            GPTiti uses third-party AI models to generate responses.
+            GPTiTi uses third-party AI models to generate responses.
           </p>
           <p className="text-gray-700 text-lg leading-relaxed">
             We are transparent about how this works:
@@ -231,7 +231,7 @@ const TrustSafety = () => {
             <li>Content may contain biases or errors</li>
           </ul>
           <p className="text-gray-700 text-lg leading-relaxed">
-            Do not use GPTiti for:
+            Do not use GPTiTi for:
           </p>
           <ul className="list-disc list-inside text-gray-700 text-lg leading-relaxed space-y-1 pl-5">
             <li>medical advice</li>
@@ -265,7 +265,7 @@ const TrustSafety = () => {
             </h2>
           </div>
           <p className="text-gray-700 text-lg leading-relaxed">
-            GPTiti is available worldwide.
+            GPTiTi is available worldwide.
           </p>
           <p className="text-gray-700 text-lg leading-relaxed">
             We believe access to AI should not be limited by geography or
@@ -330,7 +330,7 @@ const TrustSafety = () => {
             We work to prevent misuse of the platform.
           </p>
           <p className="text-gray-700 text-lg leading-relaxed">
-            You may not use GPTiti for:
+            You may not use GPTiTi for:
           </p>
           <ul className="list-disc list-inside text-gray-700 text-lg leading-relaxed space-y-1 pl-5">
             <li>illegal activities</li>
@@ -391,7 +391,7 @@ const TrustSafety = () => {
             </h2>
           </div>
           <p className="text-gray-700 text-lg leading-relaxed">
-            We built GPTiti to make AI:
+            We built GPTiTi to make AI:
           </p>
           <ul className="list-disc list-inside text-gray-700 text-lg leading-relaxed space-y-1 pl-5">
             <li>more accessible</li>

@@ -51,7 +51,7 @@ export default function AIResponse({
           height={23}
           width={41}
         />
-        <p className={styles.aiParagraph}>GPTiti</p>
+        <p className={styles.aiParagraph}>GPTiTi</p>
         {modelId && <span className={styles.aiModel}>{modelId}</span>}
         {updatedLabel && (
           <span className={styles.aiUpdated}>{updatedLabel}</span>

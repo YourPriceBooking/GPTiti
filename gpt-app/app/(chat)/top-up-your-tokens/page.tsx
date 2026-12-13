@@ -30,6 +30,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 import type { Plan } from "@/types/types";
 
+import wordmark from "@/public/icons/text-logo.svg";
 import styles from "./page.module.css";
 
 const PLANS: Plan[] = [
@@ -143,7 +144,7 @@ export default function TokensPage() {
       transition={{ duration: 1.2, ease: "easeInOut" }}
     >
       <header className={styles.topUpHeader}>
-        <Link href="/">
+        <Link href="/" aria-label="GPTiTi">
           <div className={styles.containerGroupLogos}>
             <Image
               className={styles.rabbitLogo}
@@ -154,8 +155,8 @@ export default function TokensPage() {
             />
             <Image
               className={styles.headerTextLogo}
-              src="/icons/text-logo.svg"
-              alt="text-gptiti-logo"
+              src={wordmark}
+              alt="GPTiTi"
               width={183}
               height={49}
             />
@@ -417,7 +418,7 @@ export default function TokensPage() {
 
         <span className={styles.gptitiRights}>
           © {new Date().getFullYear()} Your Price Booking OÜ. All rights
-          reserved. GPTiti™ is a trademark of Your Price Booking OÜ.
+          reserved. GPTiTi™ is a trademark of Your Price Booking OÜ.
         </span>
       </footer>
 

@@ -3,12 +3,12 @@
   "name": "GPT-6.3 Astra",
   "noindex": true,
   "meta": {
-    "title": "GPT-6.3 Astra for Coding, UI Design and Research | GPTiti",
-    "desc": "Learn when to use GPT-6.3 Astra in GPTiti. Try prompts for debugging duplicate events and building responsive layouts, with checks for each answer."
+    "title": "GPT-6.3 Astra for Coding, UI Design and Research | GPTiTi",
+    "desc": "Learn when to use GPT-6.3 Astra in GPTiTi. Try prompts for debugging duplicate events and building responsive layouts, with checks for each answer."
   },
   "headline": "How to use GPT-6.3 Astra for coding, UI design and research",
   "lead": "A checkout records the same purchase twice. A card grid looks right on a laptop but clips the price on a phone. Choose GPT-6.3 Astra when you can show it a failure, explain what should happen and test the proposed fix. A short log or a screenshot with dimensions gives it a useful starting point.",
-  "documented": "OpenAI highlights GPT-6.3 Astra’s ability to follow conventions in an existing project, check its work and change course when a check fails. In GPTiti, you can put that to use by sharing a working example alongside the broken one, then bringing the result of your own test back to the same chat.",
+  "documented": "OpenAI highlights GPT-6.3 Astra’s ability to follow conventions in an existing project, check its work and change course when a check fails. In GPTiTi, you can put that to use by sharing a working example alongside the broken one, then bringing the result of your own test back to the same chat.",
   "release": "introducing-gpt-6-3-astra",
   "releaseTitle": "Introducing GPT-6.3 Astra",
   "uses": [
@@ -42,7 +42,7 @@
   "steps": [
     "Select GPT-6.3 Astra in the model picker. Describe one outcome you can check and one behavior that must stay unchanged.",
     "Paste the smallest relevant snippet or attach a screenshot. Remove credentials and personal information. Include an example that already works.",
-    "Ask for a proposed change, the reason for it and a test that would fail on the original version. GPTiti uses the low reasoning effort setting for this model, so give each step a clear goal.",
+    "Ask for a proposed change, the reason for it and a test that would fail on the original version. GPTiTi uses the low reasoning effort setting for this model, so give each step a clear goal.",
     "Run the check. If it fails, reply with the exact result and ask which assumption the new evidence rules out."
   ],
   "examples": [

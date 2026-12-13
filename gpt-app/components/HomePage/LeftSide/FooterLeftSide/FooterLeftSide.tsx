@@ -37,7 +37,7 @@ export default function FooterLeftSide() {
         </span>
         <p className={styles.footerParagraph}>
           © {new Date().getFullYear()} Your Price Booking OÜ. All rights
-          reserved. GPTiti™ is a trademark of Your Price Booking OÜ.
+          reserved. GPTiTi™ is a trademark of Your Price Booking OÜ.
         </p>
       </section>
     </footer>

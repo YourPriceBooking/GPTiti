@@ -12,7 +12,7 @@ export function buildMetadata(title: string, description: string, path?: string)
     openGraph: {
       title,
       description,
-      siteName: "GPTiti",
+      siteName: "GPTiTi",
       type: "website",
       url: canonical ?? frontendUrl,
     },

@@ -9,7 +9,7 @@ export default function BestAiModelForChat() {
       <p className={styles.lead}>
         Start with the result you need. A short reply, a careful summary and a project
         handoff ask different things of a chat model. These three starting points cover
-        common conversations in GPTiti.
+        common conversations in GPTiTi.
       </p>
       <section>
         <h2>GPT-5.4 Mini for quick edits and summaries</h2>

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = buildMetadata(
-  "GPTiti — AI Chat for Writing, Coding & Analysis",
-  "Chat with GPT-5.4-mini, GPT-5.4, and GPT-5.5 on GPTiti. Get help with writing, coding, and analysis without a monthly subscription.",
+  "GPTiTi — AI Chat for Writing, Coding & Analysis",
+  "Chat with GPT-5.4-mini, GPT-5.4, and GPT-5.5 on GPTiTi. Get help with writing, coding, and analysis without a monthly subscription.",
 );
 
 export default function RootLayout({

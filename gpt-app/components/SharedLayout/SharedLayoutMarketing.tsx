@@ -39,7 +39,7 @@ export default function SharedLayoutMarketing({
         </nav>
         <p className={css.copyright}>
           © {new Date().getFullYear()} Your Price Booking OÜ. All rights
-          reserved. GPTiti™ is a trademark of Your Price Booking OÜ.
+          reserved. GPTiTi™ is a trademark of Your Price Booking OÜ.
         </p>
       </footer>
     </div>

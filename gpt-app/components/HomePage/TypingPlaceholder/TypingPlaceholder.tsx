@@ -12,7 +12,7 @@ export default function TypingPlaceholder() {
           width={41}
         />
         <div>
-          <p className={styles.title}>GPTiti</p>
+          <p className={styles.title}>GPTiTi</p>
           <span className={styles.typingText}>typing</span>
         </div>
       </div>

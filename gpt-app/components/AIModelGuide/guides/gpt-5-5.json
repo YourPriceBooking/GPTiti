@@ -2,12 +2,12 @@
   "modelId": "gpt-5.5",
   "name": "GPT-5.5",
   "meta": {
-    "title": "GPT-5.5 for Debugging, Code Review and Refactoring | GPTiti",
+    "title": "GPT-5.5 for Debugging, Code Review and Refactoring | GPTiTi",
     "desc": "Learn when to use GPT-5.5 for multi-file debugging, code review and refactoring. Follow a worked example and test whether a proposed fix preserves behavior."
   },
   "headline": "GPT-5.5 for debugging, code review and refactoring",
   "lead": "Choose GPT-5.5 when a change looks correct in one file but breaks a caller somewhere else. Give it a failing example and the path the data takes through the application. It is especially useful when deciding where a fix belongs is harder than writing the fix.",
-  "documented": "OpenAI highlights debugging, refactoring and validation in its GPT-5.5 release. Its engineering examples describe following behavior across a larger codebase. You can apply that idea in GPTiti by supplying the relevant excerpts, their filenames and the outputs you observed.",
+  "documented": "OpenAI highlights debugging, refactoring and validation in its GPT-5.5 release. Its engineering examples describe following behavior across a larger codebase. You can apply that idea in GPTiTi by supplying the relevant excerpts, their filenames and the outputs you observed.",
   "release": "introducing-gpt-5-5",
   "releaseTitle": "Introducing GPT-5.5",
   "uses": [
