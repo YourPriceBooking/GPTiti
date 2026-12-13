@@ -35,7 +35,7 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
         description: guide.meta.desc,
         inLanguage: "en",
         about: { "@type": "Thing", name: guide.name, sameAs: reference },
-        publisher: { "@type": "Organization", name: "GPTiti", url: frontendUrl },
+        publisher: { "@type": "Organization", name: "GPTiTi", url: frontendUrl },
         citation: [reference, release],
       },
       {
@@ -77,19 +77,19 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
         ))}
       </section>
       <section aria-labelledby="workflow">
-        <h2 id="workflow">How to use {guide.name} in GPTiti</h2>
+        <h2 id="workflow">How to use {guide.name} in GPTiTi</h2>
         <ol className={styles.steps}>
           {guide.steps.map((step) => <li key={step}>{step}</li>)}
         </ol>
         {maxTextChars !== null && (
           <p className={styles.inputNote}>
-            The GPTiti message field accepts up to {maxTextChars.toLocaleString("en-US")} characters
+            The GPTiTi message field accepts up to {maxTextChars.toLocaleString("en-US")} characters
             per message with {guide.name}.
           </p>
         )}
       </section>
       <section aria-labelledby="request-cost">
-        <h2 id="request-cost">What does {guide.name} cost in GPTiti?</h2>
+        <h2 id="request-cost">What does {guide.name} cost in GPTiTi?</h2>
         <p className={styles.cost}><span>Typical request estimate</span> <strong>{costLabel}</strong></p>
         <p className={styles.inputNote}>
           {costLabel === "Demo"

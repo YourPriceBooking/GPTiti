@@ -448,7 +448,7 @@ export default function SendTokensModal({ onClose }: Props) {
                 : "Enter the recipient email and TITI amount."}
             </p>
 
-            <p className={styles.tokenNote}>Transfers use TITI, the tokens in your GPTiti balance.</p>
+            <p className={styles.tokenNote}>Transfers use TITI, the tokens in your GPTiTi balance.</p>
             {reservedTokens > 0 && <p className={styles.tokenNote} aria-live="polite">
               Reserved for requests: {reservedTokens.toLocaleString("en-US")} TITI. Reserved tokens cannot be transferred.
             </p>}

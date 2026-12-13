@@ -25,7 +25,7 @@ function OpenLoginModal({ onClose }: Pick<LoginModalProps, "onClose">) {
   const [agreed, setAgreed] = useState(false);
 
   return (
-    <AppModal open onClose={onClose} title="Welcome to GPTiti ">
+    <AppModal open onClose={onClose} title="Welcome to GPTiTi ">
       <div className={styles.root}>
         <p className={styles.lead}>
           Premium AI models. No subscriptions. Just access.

@@ -781,7 +781,7 @@ const flows: Record<string, ModelFlow> = {
     modelId: "Voice → Text",
     header: "What AI tool do you want to use?",
     subtitle:
-      "Speak, record, and turn audio into clear text with GPTiti tools.",
+      "Speak, record, and turn audio into clear text with GPTiTi tools.",
     buttons: [
       {
         label: "Transcribe recording",
@@ -834,7 +834,7 @@ const flows: Record<string, ModelFlow> = {
     modelId: "Text → Voice",
     header: "What AI tool do you want to use?",
     subtitle:
-      "Write, customize, and turn text into natural voice with GPTiti tools.",
+      "Write, customize, and turn text into natural voice with GPTiTi tools.",
     buttons: [
       {
         label: "Narrate article",
@@ -888,7 +888,7 @@ const flows: Record<string, ModelFlow> = {
     modelId: "Image → Create HD",
     header: "What do you want to create in HD?",
     subtitle:
-      "Generate detailed, high-quality visuals with GPTiti Image → Create HD.",
+      "Generate detailed, high-quality visuals with GPTiTi Image → Create HD.",
     buttons: [
       {
         label: "Marketing image",
@@ -940,7 +940,7 @@ const flows: Record<string, ModelFlow> = {
     modelId: "Image → Create Fast",
     header: "What do you want to create fast?",
     subtitle:
-      "Generate quick, affordable image drafts with GPTiti Image → Create Fast.",
+      "Generate quick, affordable image drafts with GPTiTi Image → Create Fast.",
     buttons: [
       {
         label: "Quick concept",

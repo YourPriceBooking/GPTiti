@@ -658,7 +658,7 @@ export default function InputBar({
     const url = URL.createObjectURL(audio);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `gptiti-dictation.${extension}`;
+    link.download = `GPTiTi-dictation.${extension}`;
     document.body.append(link);
     link.click();
     link.remove();

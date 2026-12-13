@@ -32,7 +32,7 @@ export default function AIModelGuide() {
       <header>
         <h1 id="guide-heading">AI Models Guide</h1>
         <p className={styles.lead}>
-          Choose a GPTiti chat model for the job you have in mind. Each guide explains
+          Choose a GPTiTi chat model for the job you have in mind. Each guide explains
           where the model works well, where it can fall short, and how to check its answers
           with two worked examples.
         </p>
@@ -59,7 +59,7 @@ export default function AIModelGuide() {
         <ul className={styles.links}>
           <li><Link href={`${guidePath}/best-ai-model-for-chat`}>Which model should I use for everyday chat?</Link></li>
           <li><Link href={`${guidePath}/compare-gpt-5-5-vs-gpt-5-4`}>GPT-5.5 vs GPT-5.4 for coding and analytical work</Link></li>
-          <li><Link href="/">Start a chat in GPTiti</Link></li>
+          <li><Link href="/">Start a chat in GPTiTi</Link></li>
         </ul>
       </section>
     </article>

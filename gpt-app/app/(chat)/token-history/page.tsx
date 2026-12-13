@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import TokenHistoryPage from "@/components/TokenHistoryPage/TokenHistoryPage";
 
 export const metadata: Metadata = {
-  title: "Token history | GPTiti",
-  description: "Your account balance and token activity on GPTiti.",
+  title: "Token history | GPTiTi",
+  description: "Your account balance and token activity on GPTiTi.",
   robots: { index: false, follow: false },
 };
 

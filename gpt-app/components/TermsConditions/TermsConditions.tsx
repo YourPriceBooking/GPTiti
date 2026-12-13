@@ -8,7 +8,7 @@ const TermsConditions = () => {
 
         <div className="space-y-8 leading-relaxed text-lg text-slate-800">
           <p>
-            These Terms and Conditions (&quot;Terms&quot;) govern your use of the GPTiti
+            These Terms and Conditions (&quot;Terms&quot;) govern your use of the GPTiTi
             service (&quot;Service&quot;) operated by Your Price Booking OÜ.
           </p>
 

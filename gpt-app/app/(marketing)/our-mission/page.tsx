@@ -2,8 +2,8 @@ import { buildMetadata } from "@/lib/metadata";
 import OurMission from "@/components/OurMission/OurMission";
 
 export const metadata = buildMetadata(
-  "Our Mission | GPtiti — Free Access to Advanced AI Models",
-  "GPtiti brings all advanced AI models into one place and gives everyone free access without subscriptions. Our mission is global, open AI for every human.",
+  "Our Mission | GPTiTi — Free Access to Advanced AI Models",
+  "GPTiTi brings all advanced AI models into one place and gives everyone free access without subscriptions. Our mission is global, open AI for every human.",
 );
 
 export default function OurMissionPage() {
@@ -15,13 +15,13 @@ export default function OurMissionPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebPage",
-            name: "Our Mission | GPtiti",
+            name: "Our Mission | GPTiTi",
             description:
-              "GPtiti brings all advanced AI models into one place and gives everyone free access without subscriptions.",
+              "GPTiTi brings all advanced AI models into one place and gives everyone free access without subscriptions.",
             url: "https://ypbooking.chost.com.ua/our-mission",
             publisher: {
               "@type": "Organization",
-              name: "GPtiti",
+              name: "GPTiTi",
               url: "https://ypbooking.chost.com.ua",
             },
           }),

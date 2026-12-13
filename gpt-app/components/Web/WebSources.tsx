@@ -29,7 +29,7 @@ export default function WebSources({ sources }: { sources: WebSource[] }) {
           ⓘ About website reading
         </summary>
         <div className={styles.explanation}>
-          Paste a public link into your message and tell GPTiti what to read.
+          Paste a public link into your message and tell GPTiTi what to read.
           When browser access is available, it can read rendered pages and
           follow supported links within the provided site. It does not sign in,
           make purchases or submit arbitrary forms.

@@ -444,7 +444,7 @@ export default function TokenHistoryPage() {
             ← Back to chat
           </button>
           <Link href="/" className={styles.logo}>
-            GPTiti
+            GPTiTi
           </Link>
         </nav>
         <header className={styles.header}>

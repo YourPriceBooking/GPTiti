@@ -24,7 +24,7 @@ export default function AIModelSlugPage({ title, content, model }: Props) {
         <Link href="/ai-models-guide">Compare all chat models</Link>
         {card
           ? <TryGuideModel modelId={card.id} name={card.name} />
-          : <Link href="/">Start a chat in GPTiti</Link>}
+          : <Link href="/">Start a chat in GPTiTi</Link>}
       </footer>
     </article>
   );

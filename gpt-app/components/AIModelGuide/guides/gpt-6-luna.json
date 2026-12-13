@@ -3,12 +3,12 @@
   "name": "GPT-6 Luna",
   "noindex": true,
   "meta": {
-    "title": "GPT-6 Luna for Quick Replies and Translation | GPTiti",
+    "title": "GPT-6 Luna for Quick Replies and Translation | GPTiTi",
     "desc": "Use GPT-6 Luna for short conversations, concise replies, and everyday translation. Rephrase a sentence or find a natural way to say it in another language."
   },
   "headline": "GPT-6 Luna for quick replies, translation and data extraction",
   "lead": "Use GPT-6 Luna when the requested output fits a short, repeatable pattern. A polite reply, a translation with a specified tone or a few fields pulled from a message are good starting points. Its efficiency matters most when you have many similar items and a clear rule for checking each one.",
-  "documented": "OpenAI positions GPT-6 Luna as an efficient model for focused work at volume. Its family announcement discusses how different sizes suit different workloads. Short translations and message extraction are practical ways to apply that focus in GPTiti.",
+  "documented": "OpenAI positions GPT-6 Luna as an efficient model for focused work at volume. Its family announcement discusses how different sizes suit different workloads. Short translations and message extraction are practical ways to apply that focus in GPTiTi.",
   "release": "introducing-gpt-6-sol-and-luna",
   "releaseTitle": "Introducing GPT-6 Sol and Luna",
   "uses": [

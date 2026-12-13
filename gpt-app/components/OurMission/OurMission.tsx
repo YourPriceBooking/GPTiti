@@ -23,7 +23,7 @@ export default function OurMission() {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.7, ease: "easeOut" }}
           >
-            At <span className="font-semibold text-blue-600">GPtiti</span>, we
+            At <span className="font-semibold text-blue-600">GPTiTi</span>, we
             believe that access to intelligence should not be a privilege — it
             should be a right. Our global mission is simple yet bold: to gather
             the world’s most advanced AI models in one place and make them
@@ -77,7 +77,7 @@ export default function OurMission() {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.7, ease: "easeOut" }}
           >
-            GPtiti exists because we believe in a future where advanced AI is
+            GPTiTi exists because we believe in a future where advanced AI is
             not locked behind paywalls, but shared freely for the benefit of
             humanity.
           </motion.p>
