@@ -1,6 +1,7 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 
+import { bidiTextParts } from "./bidiText";
 import { detectLanguage, normalizeLanguage } from "./shiki";
 
 const escapeHtml = (value: string) =>
@@ -17,14 +18,23 @@ marked.use({
   renderer: {
     code({ text, lang }) {
       const requested = normalizeLanguage((lang ?? "").trim().split(/\s+/)[0]);
-      const language = requested === "text" ? detectLanguage(text) : requested;
+      const detected = requested === "text" ? detectLanguage(text) : requested;
+      // Explicit text fences can contain code-like lines in an OCR transcription.
+      const parts = (lang ? requested : detected) === "text" ? bidiTextParts(text) : null;
+      const language = parts ? "text" : detected;
+      const body = parts
+        ? parts.map(({ value, isolate }) => {
+            const escaped = escapeHtml(value);
+            return isolate ? `<span class="ltr-amount">${escaped}</span>` : escaped;
+          }).join("")
+        : escapeHtml(text);
       return (
         `<div class="code-block">` +
         `<div class="code-surface">` +
         `<div class="code-header">` +
         `<span class="code-lang">${escapeHtml(language)}</span>` +
         `</div>` +
-        `<pre><code class="language-${escapeHtml(language)}">${escapeHtml(text)}</code></pre>` +
+        `<pre${parts ? ' class="bidi-text"' : ""}><code class="language-${escapeHtml(language)}">${body}</code></pre>` +
         `</div>` +
         `<button type="button" class="code-copy-btn" aria-label="Copy code">` +
         `<span class="code-copy-icon"></span>` +

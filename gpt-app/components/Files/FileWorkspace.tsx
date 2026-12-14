@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { loadPreview, loadOcr, downloadOcr, downloadFile, fileError, type Preview } from '@/lib/files/api';
 import { extension, fileSize, tablePreview, type ManagedFile, type FileResult, type StructuredPreview, type PreviewCell } from '@/lib/files/types';
 import MarkdownContent from '@/components/common/MarkdownContent/MarkdownContent';
+import { bidiTextParts } from '@/lib/bidiText';
 import styles from './Files.module.css';
 import { readableOcrSections, ocrError, type OcrPreview } from '@/lib/files/ocr';
 
@@ -85,6 +86,12 @@ function OfficePreview({ data }: { data: StructuredPreview }) {
     </>}
   </div>;
 }
+function OcrText({ text }: { text: string }) {
+  const parts = bidiTextParts(text);
+  return <pre dir="auto" className={styles.ocrText}>{parts
+    ? parts.map(({ value, isolate }, index) => isolate ? <bdi dir="ltr" key={index}>{value}</bdi> : value)
+    : text}</pre>;
+}
 function RecognizedText({ file }: { file: ManagedFile }) {
   const [data, setData] = useState<OcrPreview | null>(null);
   const [error, setError] = useState(''); const [retry, setRetry] = useState(0);
@@ -112,13 +119,13 @@ function RecognizedText({ file }: { file: ManagedFile }) {
     <p className={styles.ocrCaption}>Copy and TXT include all recognition notes.</p>
     <div role="status" className={styles.ocrFeedback}>{action}</div>
     {readableOcrSections(data.text).map((section, index) => <section className={styles.ocrPage} key={index}>
-      <h3>{section.label}</h3><pre dir="auto" className={styles.ocrText}>{section.text}</pre>
+      <h3>{section.label}</h3><OcrText text={section.text} />
       {section.alternatives.length > 0 && <details className={styles.readings}>
         <summary>{section.alternatives.some(item => item.conflict) ? 'Conflicting readings' : 'Alternative readings'} · {section.alternatives.length}</summary>
         <p>Independent OCR readings, not corrections. Compare with the original.</p>
         {section.alternatives.map((item, i) => <div key={i} className={styles.reading}>
-          <strong>Primary reading</strong><pre dir="auto" className={styles.ocrText}>{item.original}</pre>
-          {item.readings.map((reading, j) => <div key={j}><strong>Alternative {j + 1}</strong><pre dir="auto" className={styles.ocrText}>{reading}</pre></div>)}
+          <strong>Primary reading</strong><OcrText text={item.original} />
+          {item.readings.map((reading, j) => <div key={j}><strong>Alternative {j + 1}</strong><OcrText text={reading} /></div>)}
           {item.conflict && <p>Recognition methods disagree. Neither reading is confirmed.</p>}
           {item.numericDisagreement && <p>Numbers differ from the primary OCR. Check the original.</p>}
           {item.incomplete && <p>Additional verification is incomplete.</p>}
@@ -128,7 +135,7 @@ function RecognizedText({ file }: { file: ManagedFile }) {
     <details className={styles.technical} onToggle={event => setRaw(event.currentTarget.open)}>
       <summary>Technical details</summary>
       <p>Exact saved extraction, including recognition notes. Opening this view does not run OCR or call a model.</p>
-      {raw && <pre dir="auto" className={styles.ocrText}>{data.text}</pre>}
+      {raw && <OcrText text={data.text} />}
     </details>
   </div>;
 }
