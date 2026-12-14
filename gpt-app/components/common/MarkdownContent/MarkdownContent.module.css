@@ -9,6 +9,7 @@
 .markdown p {
   margin: 0 0 10px;
   white-space: var(--md-white-space);
+  unicode-bidi: plaintext;
 }
 
 .markdown h1,
@@ -253,6 +254,18 @@
 
 .markdown :global(.shiki .line) {
   min-height: 1.65em;
+}
+
+.markdown :global(pre.bidi-text) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.markdown :global(.bidi-text .ltr-amount) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  max-width: 100%;
 }
 
 .noCodeCopy :global(.code-copy-btn) {

@@ -174,7 +174,8 @@ export const fenceBareCodeBlocks = (text: string): string => {
 
 export const highlightCodeBlocks = async (root: ParentNode): Promise<void> => {
   const targets = Array.from(
-    root.querySelectorAll<HTMLPreElement>(".code-block pre:not(.shiki)"),
+    // Plain bidirectional text already has layout spans that Shiki would discard.
+    root.querySelectorAll<HTMLPreElement>(".code-block pre:not(.shiki):not(.bidi-text)"),
   );
   if (targets.length === 0) return;
 
