@@ -440,6 +440,7 @@ export default function SectionGptChats({
                           setOpenMenuProjectId(project.id);
                         }}
                       />
+                      {!expanded && <SidebarChatIndicator projectId={project.id} />}
                     </div>
                   </div>
                   {expanded && (
@@ -611,7 +612,7 @@ export default function SectionGptChats({
                         }}
                       />
                     </div>
-                    <SidebarChatIndicator chatId={chat.id} isActive={isActive} />
+                    <SidebarChatIndicator chatId={chat.id} />
                   </div>
                 </li>
               );

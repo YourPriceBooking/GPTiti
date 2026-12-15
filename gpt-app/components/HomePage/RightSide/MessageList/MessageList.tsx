@@ -1,7 +1,10 @@
 import { ComputationProgress } from "@/components/Computation/Computation";
 import { WebProgress } from "@/components/Web/WebSources";
 import { FileCards } from "@/components/Files/FileWorkspace";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { selectUnreadReplies } from "@/redux/chat/selectors";
+import { markReplyRead } from "@/redux/chat/slice";
 
 import styles from "./MessageList.module.css";
 import TypingPlaceholder from "../../TypingPlaceholder/TypingPlaceholder";
@@ -12,6 +15,7 @@ import MarkdownContent from "@/components/common/MarkdownContent/MarkdownContent
 import type { Message } from "@/types/types";
 
 type MessageListProps = {
+  chatId: string;
   messages: Message[];
   isTyping?: boolean;
   onRetry: () => void;
@@ -173,12 +177,36 @@ function UserMessage({ message }: { message: Message }) {
 }
 
 export default function MessageList({
+  chatId,
   messages,
   isTyping = false,
   onRetry,
   onCancelPending,
   onContinueReading,
 }: MessageListProps) {
+  const dispatch = useAppDispatch();
+  const unreadId = useAppSelector(state => selectUnreadReplies(state)[chatId]);
+  // Opening a folder or loading a chat in a hidden tab does not count as reading.
+  const observeUnread = useCallback((node: HTMLDivElement | null) => {
+    if (!node || !unreadId) return;
+    let inView = false;
+    const markVisible = () => {
+      if (inView && node.isConnected && !document.hidden) {
+        dispatch(markReplyRead({ chatId, messageId: unreadId }));
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      markVisible();
+    });
+    observer.observe(node);
+    document.addEventListener("visibilitychange", markVisible);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", markVisible);
+    };
+  }, [chatId, unreadId, dispatch]);
+
   return (
     <div className={styles.messageList}>
       {messages.map((message, index) => {
@@ -194,7 +222,8 @@ export default function MessageList({
         const alreadyContinued = continuation && messages.some(m => m.role === "user" && m.clientMessageId === continuation);
         const isWaiting = message.streaming && message.content.length === 0;
         return (
-          <div key={key} className={styles.aiMessage}>
+          <div key={key} className={styles.aiMessage}
+            ref={unreadId && message.id === unreadId ? observeUnread : undefined}>
             {isWaiting ? (
               message.computationStatus ? <ComputationProgress status={message.computationStatus} /> : message.webStatus ? <WebProgress status={message.webStatus} /> : <TypingPlaceholder />
             ) : (

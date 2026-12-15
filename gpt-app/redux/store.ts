@@ -60,7 +60,7 @@ const chatPersistConfig = {
   key: "chat",
   version: 2,
   storage,
-  whitelist: ["activeChatId", "pendingTurns"],
+  whitelist: ["activeChatId", "pendingTurns", "unreadReplies"],
 };
 
 const projectsPersistConfig = {
