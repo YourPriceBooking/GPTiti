@@ -216,7 +216,6 @@
   gap: 4px;
 }
 
-.projectsScrollArea,
 .chatsScrollArea,
 .showMoreBtn {
   margin-inline-start: var(--list-indent);
@@ -245,6 +244,7 @@
 }
 
 .projectsScrollArea {
+  margin-inline-start: min(30px, var(--list-indent));
   max-height: 134px;
   overflow: hidden;
   transition: max-height 0.4s ease;
