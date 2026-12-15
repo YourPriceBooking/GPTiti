@@ -244,7 +244,6 @@
 }
 
 .projectsScrollArea {
-  margin-inline-start: min(30px, var(--list-indent));
   max-height: 134px;
   overflow: hidden;
   transition: max-height 0.4s ease;
@@ -272,9 +271,8 @@
   max-width: 288px;
 }
 
-.projectRow {
-  padding-right: 12px;
-  padding-left: 12px;
+.chatsListItem.projectRow {
+  padding-inline-start: 12px;
 }
 
 .projectToggle {
@@ -336,7 +334,7 @@
 
 .projectChats {
   padding-block: 3px 6px;
-  padding-inline-start: 48px;
+  padding-inline-start: 44px;
 }
 
 .projectChatList {
