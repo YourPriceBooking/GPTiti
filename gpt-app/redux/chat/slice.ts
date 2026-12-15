@@ -35,6 +35,7 @@ interface ChatState {
   chatList: Chat[];
   activeChatId: string | null;
   pendingTurns: Record<string, PendingChatTurn>;
+  unreadReplies: Record<string, string>;
   isTyping: boolean;
   inputSent: boolean;
   hasInput: boolean;
@@ -112,8 +113,13 @@ const reconcileSnapshot = (state: ChatState, snapshot: ChatTurnSnapshot) => {
   turn.errorCode = snapshot.error?.code;
   turn.errorMessage = snapshot.error?.message;
 
+  // A reconnect can deliver the final reply before the conversation list loads.
+  if (snapshot.status === "completed" && snapshot.assistantMessage) {
+    state.unreadReplies[snapshot.conversationId] = snapshot.assistantMessage.id;
+  }
   const chat = findChat(state, snapshot.conversationId);
   if (!chat) {
+    if (snapshot.status === "completed") delete state.pendingTurns[snapshot.clientMessageId];
     refreshIsTyping(state);
     return;
   }
@@ -173,6 +179,7 @@ const reconcileSnapshot = (state: ChatState, snapshot: ChatTurnSnapshot) => {
 };
 
 const removeChatById = (state: ChatState, id: string) => {
+  delete state.unreadReplies[id];
   state.chatList = state.chatList.filter((chat) => chat.id !== id);
   for (const [clientMessageId, turn] of Object.entries(state.pendingTurns)) {
     if (turn.conversationId === id) delete state.pendingTurns[clientMessageId];
@@ -198,6 +205,7 @@ const initialState: ChatState = {
   chatList: [initialDraft],
   activeChatId: initialDraft.id,
   pendingTurns: {},
+  unreadReplies: {},
   isTyping: false,
   inputSent: false,
   hasInput: false,
@@ -213,6 +221,13 @@ const chatSlice = createSlice({
   reducers: {
     setActiveChatId(state, { payload }: PayloadAction<string | null>) {
       state.activeChatId = payload;
+    },
+
+    markReplyRead(state, { payload }: PayloadAction<{ chatId: string; messageId: string }>) {
+      // A delayed visibility event must not clear a newer reply.
+      if (state.unreadReplies[payload.chatId] === payload.messageId) {
+        delete state.unreadReplies[payload.chatId];
+      }
     },
 
     handleNewChat(state) {
@@ -375,6 +390,7 @@ const chatSlice = createSlice({
         if (turn.conversationId !== payload.conversationId) return;
         if (turn.turnId && turn.turnId !== payload.turnId) return;
         if (turn.attempt !== payload.attempt) return;
+        state.unreadReplies[payload.conversationId] = payload.payload.assistantMessage.id;
       }
       const chat = findChat(state, payload.conversationId);
       if (chat) {
@@ -573,6 +589,10 @@ const chatSlice = createSlice({
           };
         });
         state.chatList = [...drafts, ...serverChats];
+        const chatIds = new Set(serverChats.map(chat => chat.id));
+        for (const id of Object.keys(state.unreadReplies)) {
+          if (!chatIds.has(id)) delete state.unreadReplies[id];
+        }
         if (!state.chatList.some((chat) => chat.id === state.activeChatId)) {
           state.activeChatId = state.chatList[0]?.id ?? null;
         }
@@ -699,6 +719,7 @@ const chatSlice = createSlice({
           state.chatList = [draft];
           state.activeChatId = draft.id;
           state.pendingTurns = {};
+          state.unreadReplies = {};
           state.isTyping = false;
           state.inputSent = false;
           state.hasInput = false;
@@ -711,6 +732,7 @@ const chatSlice = createSlice({
 
 export const {
   setActiveChatId,
+  markReplyRead,
   handleNewChat,
   addConversation,
   promoteDraft,

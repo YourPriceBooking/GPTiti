@@ -181,6 +181,7 @@ export default function ChatView({
           activeChat &&
           activeChat.messages.length > 0 && (
             <MessageList
+              chatId={activeChat.id}
               messages={activeChat.messages}
               isTyping={ctrl.isTyping}
               onContinueReading={ctrl.continueReading}

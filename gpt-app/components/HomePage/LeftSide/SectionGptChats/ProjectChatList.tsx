@@ -95,7 +95,7 @@ export default function ProjectChatList({
                   cancelledRename.current = false;
                   setRenaming({ id: chat._id, title });
                 }} />
-                <SidebarChatIndicator chatId={chat._id} isActive={isActive} />
+                <SidebarChatIndicator chatId={chat._id} />
               </li>
             );
           })}
