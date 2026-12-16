@@ -1,5 +1,5 @@
 .gptChats {
-  --list-indent: min(40px, 14%);
+  --list-indent: min(30px, 14%);
   margin-top: 24px;
   display: flex;
   flex-direction: column;
@@ -334,7 +334,8 @@
 
 .projectChats {
   padding-block: 3px 6px;
-  padding-inline-start: 44px;
+  /* Project chat buttons have 12px of padding, and My Chats rows have 16px. */
+  padding-inline-start: calc(var(--list-indent) + 4px);
 }
 
 .projectChatList {
