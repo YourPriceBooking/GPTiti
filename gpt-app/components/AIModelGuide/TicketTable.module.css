@@ -1,0 +1,32 @@
+.table {
+  width: 100%;
+  margin: 0.8rem 0 0.5rem;
+  border-spacing: 0;
+  border-collapse: separate;
+  table-layout: fixed;
+  text-align: center;
+  font-size: clamp(0.78rem, 3.8vw, 0.96rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  color: #183451;
+}
+.table caption {
+  text-align: start;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+}
+.table th, .table td {
+  padding: 0.65rem 0.1rem;
+  text-align: center;
+}
+.table th { font-weight: 600; }
+.table thead tr:first-child { background: #254b75; color: white; }
+.table thead tr:first-child th:first-child { background: #193754; border-top-left-radius: 0.6rem; }
+.table thead tr:first-child th:last-child { background: #16635e; border-top-right-radius: 0.6rem; }
+.table thead tr:last-child { background: #e8f0f9; }
+.table thead tr:last-child th:nth-child(n + 3) { background: #e2f3f0; }
+.table tbody tr:nth-child(even) { background: #f6f9fc; }
+.table tbody :is(th, td) { border-bottom: 1px solid #d8e1ea; }
+.table tbody :is(th, td:nth-child(3)) { border-inline-end: 1px solid #d8e1ea; }
+.instruction { font-size: 0.92rem; color: #475c73; }
+.instruction a { font-weight: 600; }

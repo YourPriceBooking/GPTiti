@@ -4,7 +4,7 @@ import { modelCards } from "@/config/modelDiscovery";
 import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import GuideCost from "./GuideCost";
-import { comparisons } from "./comparisons";
+import { comparisonGroups } from "./comparisons";
 import styles from "./ModelArticle.module.css";
 
 const guidePath = "/ai-models-guide";
@@ -57,10 +57,18 @@ export default function AIModelGuide() {
       </section>
       <section aria-labelledby="compare-guides">
         <h2 id="compare-guides">Compare two models</h2>
+        {comparisonGroups.map(({ heading, links }) => (
+          <div key={heading}>
+            <h3>{heading}</h3>
+            <ul className={styles.links}>
+              {links.map(({ slug, label }) => (
+                <li key={slug}><Link href={`${guidePath}/${slug}`}>{label}</Link></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <h3>Earlier GPT-5 models</h3>
         <ul className={styles.links}>
-          {[...comparisons].map(([slug, article]) => (
-            <li key={slug}><Link href={`${guidePath}/${slug}`}>{article.headline}</Link></li>
-          ))}
           <li><Link href={`${guidePath}/compare-gpt-5-5-vs-gpt-5-4`}>GPT-5.5 vs GPT-5.4 for coding and analytical work</Link></li>
         </ul>
         <h2 id="more-help" className={styles.moreHelp}>More help choosing</h2>

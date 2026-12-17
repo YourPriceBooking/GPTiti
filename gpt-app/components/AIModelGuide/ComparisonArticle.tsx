@@ -5,10 +5,11 @@ import { getModelLimits } from "@/config/modelLimits.config";
 import { REQUEST_COST_DETAIL, requestCostLabel, requestExampleTiti } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import { ModelGlyph } from "@/components/HomePage/RightSide/NewChatModels/ModelGlyph";
-import { comparisonDate, comparisonName, comparisons, type Comparison } from "./comparisons";
+import { comparisonDate, comparisonName, comparisons, comparisonSources, modelReference, type Comparison } from "./comparisons";
 import { modelGuides } from "./modelGuides";
 import { CopyPrompt, CostExamples } from "./ComparisonTools";
 import TryGuideModel from "./TryGuideModel";
+import TicketTable from "./TicketTable";
 import styles from "./ModelArticle.module.css";
 import css from "./Comparison.module.css";
 
@@ -27,17 +28,10 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
     return {
       key, guide, card,
       limit: getModelLimits(guide.modelId).maxTextChars,
-      reference: `https://developers.openai.com/api/docs/models/${guide.modelId}`,
+      reference: modelReference(guide.modelId),
     };
   });
-  const sources = [
-    ...models.map(({ guide }) => ({
-      label: guide.releaseTitle, url: `https://openai.com/index/${guide.release}/`,
-    })),
-    ...models.map(({ guide, reference }) => ({ label: guide.name + " model reference", url: reference })),
-    { label: "Choosing a model and reasoning effort", url: "https://developers.openai.com/api/docs/guides/model-selection" },
-    { label: "Standard API pricing", url: "https://developers.openai.com/api/docs/pricing/" },
-  ];
+  const sources = comparisonSources(article);
   const related = [...comparisons].filter(([key, other]) =>
     key !== slug && other.models.some(model => article.models.includes(model)),
   );
@@ -142,6 +136,7 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
         {article.examples.map(example => (
           <div key={example.title} className={css.example}>
             <h3>{example.title}</h3>
+            {example.ticketTable && <TicketTable />}
             <div className={css.prompt}>
               <p>{example.prompt}</p>
               <CopyPrompt prompt={example.prompt} />
