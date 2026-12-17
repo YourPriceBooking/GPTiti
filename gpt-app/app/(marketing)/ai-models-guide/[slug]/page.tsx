@@ -10,6 +10,7 @@ import ModelArticle from "@/components/AIModelGuide/ModelArticle";
 import ComparisonArticle from "@/components/AIModelGuide/ComparisonArticle";
 import { comparisons, comparisonDate, comparisonName } from "@/components/AIModelGuide/comparisons";
 import { modelGuides } from "@/components/AIModelGuide/modelGuides";
+import { taskGuides } from "@/components/AIModelGuide/taskGuides";
 import { blockIndexing, frontendUrl } from "@/config/publicSite.json";
 import { buildMetadata } from "@/lib/metadata";
 
@@ -45,13 +46,14 @@ const otherGuides: Record<string, ModelEntry> = {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [...modelGuides.keys(), ...comparisons.keys(), ...Object.keys(otherGuides)].map((slug) => ({ slug }));
+  return [...modelGuides.keys(), ...comparisons.keys(), ...taskGuides.keys(), ...Object.keys(otherGuides)]
+    .map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const model = modelGuides.get(slug);
-  const comparison = comparisons.get(slug);
+  const comparison = comparisons.get(slug) ?? taskGuides.get(slug);
   const data = model ?? comparison ?? (Object.hasOwn(otherGuides, slug) ? otherGuides[slug] : undefined);
   if (!data) notFound();
   const metadata = buildMetadata(data.meta.title, data.meta.desc, `/ai-models-guide/${slug}`);
@@ -59,7 +61,8 @@ export async function generateMetadata({ params }: Props) {
   if (comparison) {
     const image = {
       url: `${frontendUrl}/ai-models-guide/${slug}/preview.png`,
-      width: 1200, height: 630, alt: `${comparisonName(comparison)} — ${comparison.topic}`,
+      width: 1200, height: 630,
+      alt: "picks" in comparison ? comparison.headline : `${comparisonName(comparison)} — ${comparison.topic}`,
     };
     metadata.openGraph = {
       ...metadata.openGraph, type: "article", images: [image], modifiedTime: comparisonDate,
@@ -79,7 +82,7 @@ export default async function SlugPage({ params }: Props) {
   const { slug } = await params;
   const model = modelGuides.get(slug);
   if (model) return <ModelArticle guide={model} slug={slug} />;
-  const comparison = comparisons.get(slug);
+  const comparison = comparisons.get(slug) ?? taskGuides.get(slug);
   if (comparison) return <ComparisonArticle article={comparison} slug={slug} />;
   if (!Object.hasOwn(otherGuides, slug)) notFound();
   const data = otherGuides[slug];

@@ -70,6 +70,19 @@
 .amount span { display: inline-flex; align-items: center; gap: 0.55rem; }
 .amount i { height: 0.6rem; width: 0.6rem; border-radius: 50%; }
 .gap { margin-top: 0.4rem; font-size: 0.93rem; color: #475c73; }
+.calculator .budgetHeading { margin: 0 0 0.9rem; }
+.budget {
+  width: 10rem;
+  max-width: 100%;
+  padding: 0.55rem 0.7rem;
+  background: white;
+  border: 1px solid #96aec5;
+  border-radius: 0.55rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+.budget:focus-visible { outline: 2px solid #3169a4; outline-offset: 2px; }
+.budget[aria-invalid="true"] { border-color: #95394e; }
 .example + .example { border-top: 1px solid #dce5ee; margin-top: 1.4rem; }
 .prompt {
   border-radius: 0.8rem;
@@ -77,7 +90,7 @@
   padding: 1rem 1.2rem 0.65rem;
   background: #f0f5fa;
 }
-.prompt p { user-select: all; }
+.prompt p { user-select: all; white-space: pre-line; }
 .copy {
   display: inline-flex;
   gap: 0.4rem;
@@ -104,6 +117,7 @@
 }
 .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
 .actions button { flex: 1 1 15rem; margin-top: 0; }
+.actions button:last-child:nth-child(3) { flex-basis: 100%; }
 .question { border-top: 1px solid #d5dfe9; }
 .question:last-child { border-bottom: 1px solid #d5dfe9; }
 .question summary {

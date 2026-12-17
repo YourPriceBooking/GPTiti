@@ -1,4 +1,5 @@
 import { modelGuides } from "./modelGuides";
+import type { TaskGuide } from "./tasks/types";
 import lunaMini from "./comparisons/lunaMini";
 import astraVersions from "./comparisons/astraVersions";
 import astraSol from "./comparisons/astraSol";
@@ -20,14 +21,7 @@ export type Comparison = {
   decisions: { title: string; body: string }[];
   evidence: string;
   costNote: string;
-  examples: {
-    title: string;
-    prompt: string;
-    expected: string;
-    code?: string;
-    ticketTable?: boolean;
-    check: string;
-  }[];
+  examples: TaskGuide["examples"];
   faq: { question: string; answer: string }[];
 };
 
@@ -60,13 +54,18 @@ export function comparisonsFor(modelSlug: string) {
 
 export const modelReference = (id: string) => `https://developers.openai.com/api/docs/models/${id}`;
 
-export function comparisonSources(article: Comparison) {
-  const guides = article.models.map(slug => modelGuides.get(slug)!);
+export function comparisonModels(article: Comparison | TaskGuide) {
+  return "picks" in article ? article.picks.map(pick => pick.model) : article.models;
+}
+
+export function comparisonSources(article: Comparison | TaskGuide) {
+  const guides = comparisonModels(article).map(slug => modelGuides.get(slug)!);
   // Some models, including 6.2 Sol and Astra, share one announcement.
   const releases = new Map(guides.map(guide => [guide.release, guide.releaseTitle]));
   return [
     ...Array.from(releases, ([release, label]) => ({ label, url: `https://openai.com/index/${release}/` })),
     ...guides.map(guide => ({ label: guide.name + " model reference", url: modelReference(guide.modelId) })),
     { label: "Choosing a model and reasoning effort", url: "https://developers.openai.com/api/docs/guides/model-selection" },
+    ...("extraSources" in article ? article.extraSources ?? [] : []),
   ];
 }

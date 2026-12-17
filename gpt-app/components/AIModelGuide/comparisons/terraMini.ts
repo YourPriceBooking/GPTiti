@@ -33,7 +33,7 @@ const terraMini: Comparison = {
   examples: [
     {
       title: "Find the team that improved but missed its target",
-      ticketTable: true,
+      sample: "tickets",
       prompt: "Read the attached table of open tickets. Which team reduced its actual backlog from May to June but still exceeded its June limit? Write a one-sentence report caption with both actual counts, the June limit and the amount over it.",
       expected: "North cut its backlog from 17 open tickets in May to 12 in June, still 2 above its June limit of 10.",
       check: "South also reduced its backlog, but finished below its limit. West exceeded its June limit, but its backlog grew. A result of 15 for North’s limit means the answer used May’s column.",
