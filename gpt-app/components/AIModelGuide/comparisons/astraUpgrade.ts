@@ -8,7 +8,7 @@ const astraUpgrade: Comparison = {
     title: "GPT-6 Astra vs GPT-6.3 Astra — Should You Switch? | GPTiTi",
     desc: "Compare GPT-6 Astra and GPT-6.3 Astra on reasoning, code and cost. Check a purchasing decision and a Python inventory update against worked answers.",
   },
-  answer: "Start with GPT-6.3 Astra for a new project. Its example cost is 20% lower, and it can help turn a rule into working code and tests. Keep GPT-6 Astra as a reference if you already use it to solve problems with competing constraints. Before switching, check whether the new model can explain why a tempting alternative fails.",
+  answer: "Start with GPT-6.3 Astra for a new project. Its example cost is about 20% lower, and it can help turn a rule into working code and tests. Keep GPT-6 Astra as a reference if you already use it to solve problems with competing constraints. Before switching, check whether the new model can explain why a tempting alternative fails.",
   rows: [
     ["When to try it", "Recheck a difficult decision with a familiar method", "Implement a rule and test what happens if a step fails"],
     ["What to provide", "Allowed choices, fixed costs and exceptions", "The rule, an input sample and the required failure behavior"],
@@ -29,7 +29,7 @@ const astraUpgrade: Comparison = {
     },
   ],
   evidence: "OpenAI reports 97.6% for GPT-6 Astra on FrontierMath Tier 4 (v2), using the best score across the effort settings it tested. That result measures advanced mathematics. The GPT-6.3 Astra model reference highlights following project conventions, checking work and changing approach after a failed check. Neither source establishes which model will handle your particular business rules more accurately.",
-  costNote: "The example drops from 6,660 to 5,328 TITI, a saving of 1,332 TITI per request. Five requests with GPT-6.3 Astra would cost the same as four with GPT-6 Astra at those fixed lengths. GPTiTi currently uses medium reasoning effort for GPT-6 Astra and low for GPT-6.3 Astra. Count every follow-up when comparing the cost of a completed task.",
+  costNote: "The catalog rounds the GPT-6 Astra example to the nearest hundred TITI. GPTiTi currently uses medium reasoning effort for GPT-6 Astra and low for GPT-6.3 Astra. Count every follow-up when comparing the cost of a completed task.",
   examples: [
     {
       title: "Find the cheapest mix of full packs",
