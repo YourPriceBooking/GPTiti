@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { comparisonName, comparisons, comparisonsFor } from "../components/AIModelGuide/comparisons";
+import {
+  comparisonGroups, comparisonName, comparisons, comparisonsFor, comparisonSources,
+} from "../components/AIModelGuide/comparisons";
 import { modelGuides } from "../components/AIModelGuide/modelGuides";
 import { findModelCard } from "../config/modelDiscovery";
 import { requestCostLabel, requestExampleTiti } from "../config/modelPricing.config";
@@ -14,6 +16,11 @@ test("comparison URLs resolve in both directions through the correct chat guides
     "compare-gpt-6-3-astra-vs-gpt-6-2-sol",
     "compare-gpt-6-3-astra-vs-gpt-5-5",
     "compare-gpt-5-4-mini-vs-gpt-5-4",
+    "compare-gpt-6-1-terra-vs-gpt-5-4-mini",
+    "compare-gpt-6-2-sol-vs-gpt-6-2-astra",
+    "compare-gpt-6-1-sol-vs-gpt-6-2-sol",
+    "compare-gpt-6-luna-vs-gpt-6-1-terra",
+    "compare-gpt-6-astra-vs-gpt-6-3-astra",
   ]) assert.ok(comparisons.has(slug), slug);
 
   const pairs = new Set<string>();
@@ -30,6 +37,25 @@ test("comparison URLs resolve in both directions through the correct chat guides
       assert.equal(card?.guide, model);
       assert.equal(card?.name, guide.name);
       assert.ok(comparisonsFor(model).some(([key]) => key === slug));
+    }
+  }
+});
+
+test("the guide groups link each comparison once with the matching heading", () => {
+  const links = comparisonGroups.flatMap(group => group.links);
+  assert.deepEqual(links.map(link => link.slug).sort(), [...comparisons.keys()].sort());
+  for (const { slug, label } of links) assert.equal(label, comparisons.get(slug)?.headline);
+});
+
+test("sources and article citations use distinct release, model and selection pages", () => {
+  for (const article of comparisons.values()) {
+    const urls = comparisonSources(article).map(source => source.url);
+    assert.equal(new Set(urls).size, urls.length);
+    assert.ok(urls.every(url => !url.includes("/pricing")));
+    for (const slug of article.models) {
+      const guide = modelGuides.get(slug)!;
+      assert.ok(urls.includes("https://openai.com/index/" + guide.release + "/"));
+      assert.ok(urls.includes("https://developers.openai.com/api/docs/models/" + guide.modelId));
     }
   }
 });

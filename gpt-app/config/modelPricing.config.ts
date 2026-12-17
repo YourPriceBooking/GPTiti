@@ -1,5 +1,5 @@
 // OpenAI Standard, short context, USD per million uncached tokens (2026-12-17).
-// https://developers.openai.com/api/docs/pricing/ and /api/docs/models/<modelId>
+// See the individual model references at https://developers.openai.com/api/docs/models/<modelId>
 // The public GPTiTi catalog exposes enabled IDs, not the billing rates. Its
 // legacy "tokens" values are display samples, not input/output prices.
 type Rates = { input: number; output: number };

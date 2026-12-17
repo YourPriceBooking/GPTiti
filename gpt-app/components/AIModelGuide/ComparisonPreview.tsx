@@ -4,6 +4,7 @@ import { modelGuides } from "./modelGuides";
 // next/og requires flat SVG children, so the picker icons with React fragments
 // are represented as single paths here.
 const glyphs: Record<string, string> = {
+  terra: "M20.6 12a8.6 8.6 0 1 1-17.2 0 8.6 8.6 0 1 1 17.2 0 M4 10.5c4 1.5 6-.2 8.5-2.2s4-2.1 6.4-1.5M4.6 15c4.3 1.3 8.2-.5 10.4-2.8 1.8-1.9 3.9-2.8 5.6-2.1",
   astra: "M12 3l1.8 6.7 6.7 2.3-6.7 2.1L12 21l-2.2-6.9L3 12l6.8-2.3Z M19.5 3l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5L17.5 5l1.5-.5Z",
   sol: "M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2.7m0 14.6V22M2 12h2.7m14.6 0H22M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2",
   luna: "M17.8 15.7a7.9 7.9 0 0 1-9.6-10 8.1 8.1 0 1 0 9.6 10Z M16.5 4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z",
