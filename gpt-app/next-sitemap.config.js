@@ -1,10 +1,11 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- next-sitemap loads this config as CommonJS.
 const { frontendUrl } = require("./config/publicSite.json");
 
 module.exports = {
   siteUrl: frontendUrl,
   generateRobotsTxt: false,
   generateIndexSitemap: true,
-  exclude: ['/token-history', '/files', '/icon.svg'],
+  exclude: ['/token-history', '/files', '/icon.svg', '/ai-models-guide/*/preview.png'],
   changefreq: 'weekly',
   priority: 0.7,
   sitemapSize: 5000,

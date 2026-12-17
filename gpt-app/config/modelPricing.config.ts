@@ -47,12 +47,16 @@ function estimateTiti(model: string, inputTokens: number): number | null {
   return Math.ceil((cost * TITI_PER_USD) / 1_000_000);
 }
 
-export function requestCostLabel(model: string): string {
+export function requestExampleTiti(model: string): number | null {
   const cost = estimateTiti(model, EXAMPLE_INPUT);
-  if (cost === null) return "Estimate unavailable";
+  if (cost === null) return null;
   // Round only Terra's catalog example. Draft estimates keep their full precision.
-  const displayCost = model === "gpt-6.1-terra" ? Math.round(cost / 100) * 100 : cost;
-  return `≈ ${displayCost.toLocaleString("en-US")} TITI`;
+  return model === "gpt-6.1-terra" ? Math.round(cost / 100) * 100 : cost;
+}
+
+export function requestCostLabel(model: string): string {
+  const cost = requestExampleTiti(model);
+  return cost === null ? "Estimate unavailable" : `≈ ${cost.toLocaleString("en-US")} TITI`;
 }
 
 export function getEstimatedTokens(
