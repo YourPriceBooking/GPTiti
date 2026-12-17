@@ -51,8 +51,8 @@ export const modelConfig: Record<ModelType, ModelConfig> = {
   },
 };
 
-export const DEFAULT_MODEL = "gpt-5.4-mini";
-export const DEFAULT_MODEL_GROUP: ModelType = "gpt-5.4";
+export const DEFAULT_MODEL = "gpt-6-luna";
+export const DEFAULT_MODEL_GROUP: ModelType = "gpt-6";
 
 export const isSelectableModel = (model: string): boolean =>
   Object.values(modelConfig).some(({ list }) =>

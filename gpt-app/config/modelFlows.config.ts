@@ -1,3 +1,5 @@
+import { DEFAULT_MODEL, isSelectableModel } from "./models.config";
+
 export type FlowButton = {
   label: string;
   desc: string;
@@ -19,6 +21,56 @@ export type ModelFlow = {
 };
 
 const flows: Record<string, ModelFlow> = {
+  "gpt-6-luna": {
+    type: "gpt-6",
+    modelId: "gpt-6-luna",
+    header: "What can I help you with?",
+    subtitle: "Draft a quick reply, translate a message, or pull out key details.",
+    buttons: [
+      {
+        label: "Draft a reply",
+        desc: "Keep it short and friendly.",
+        template: "Write a friendly two-sentence reply to this message. Leave unconfirmed details open. ",
+        icon: "improve-email",
+      },
+      {
+        label: "Translate",
+        desc: "Preserve names and numbers.",
+        template: "Translate this message into [language]. Keep names, numbers and codes unchanged. ",
+        icon: "translate",
+      },
+      {
+        label: "Shorten text",
+        desc: "Keep the main point.",
+        template: "Shorten this to one paragraph. Keep the key facts and the original tone. ",
+        icon: "summarize",
+      },
+      {
+        label: "Extract details",
+        desc: "Find names, dates and amounts.",
+        template: "List the names, dates and amounts exactly as written in this message. ",
+        icon: "analyze-document",
+      },
+      {
+        label: "Polish a message",
+        desc: "Make the wording clearer.",
+        template: "Make this message clearer while keeping its meaning and level of formality. ",
+        icon: "write-improve",
+      },
+      {
+        label: "Explain a term",
+        desc: "Give one everyday example.",
+        template: "Explain this term in plain language and give one everyday example. ",
+        icon: "explain-simply",
+      },
+    ],
+    examples: [
+      "Reply to this invitation…",
+      "Translate this note into English…",
+      "Summarize this message in one sentence…",
+      "List the deadlines in this email…",
+    ],
+  },
   "gpt-6.3-astra": {
     type: "gpt-6",
     modelId: "gpt-6.3-astra",
@@ -988,14 +1040,14 @@ const flows: Record<string, ModelFlow> = {
   },
 };
 
-const DEFAULT_FLOW_MODEL = "gpt-5.4-mini";
-
 export function getAllModelFlows(): ModelFlow[] {
   return Object.values(flows);
 }
 
 export function getModelFlow(selectedModel: string): ModelFlow {
-  return flows[selectedModel] ?? flows[DEFAULT_FLOW_MODEL];
+  if (Object.hasOwn(flows, selectedModel)) return flows[selectedModel];
+  // Keep the existing presets for other selectable models without a dedicated flow.
+  return flows[isSelectableModel(selectedModel) ? "gpt-5.4-mini" : DEFAULT_MODEL];
 }
 
 /** Used for per-model CSS theme via data-flow attribute. */

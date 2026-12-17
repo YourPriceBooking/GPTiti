@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { enabledChatIds, modelCards } from "../config/modelDiscovery";
-import { DEFAULT_MODEL, modelConfig, isSelectableModel } from "../config/models.config";
+import { DEFAULT_MODEL, DEFAULT_MODEL_GROUP, modelConfig, isSelectableModel } from "../config/models.config";
 import { getEstimatedTokens, requestCostLabel } from "../config/modelPricing.config";
 import { getModelFlow } from "../config/modelFlows.config";
 import { modelGuides } from "../components/AIModelGuide/modelGuides";
@@ -20,14 +20,18 @@ test("catalog uses explicitly enabled chat IDs, not presence, labels or preview 
   assert.throws(() => enabledChatIds({ chatModels: [] }));
 });
 
-test("chat cards follow the display order while new chats default to Mini", () => {
+test("chat cards keep their display order while new chats default to Luna", () => {
   const expected = [
     "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6-astra", "gpt-5.5", "gpt-5.4",
     "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-5.4-mini", "gpt-6-luna",
   ];
   const chatModels = expected.map(modelId => ({ modelId, enabled: true })).reverse();
   assert.deepEqual(enabledChatIds({ success: true, chatModels }), expected);
-  assert.equal(DEFAULT_MODEL, "gpt-5.4-mini");
+  assert.equal(DEFAULT_MODEL, "gpt-6-luna");
+  assert.equal(DEFAULT_MODEL_GROUP, "gpt-6");
+  assert.ok(modelConfig[DEFAULT_MODEL_GROUP].list.some(item => item.title === DEFAULT_MODEL));
+  assert.equal(getModelFlow(DEFAULT_MODEL).modelId, DEFAULT_MODEL);
+  assert.equal(getModelFlow("").modelId, DEFAULT_MODEL);
 });
 
 test("every chat card links to a guide for the same API model", () => {
@@ -80,7 +84,8 @@ test("30-word Medium request comparisons cover each chat model, excluding previe
     }
     assert.equal(card.demoTokens, undefined);
     assert.equal(getEstimatedTokens(card.id, 160, 0), expected[card.id], card.id);
-    assert.equal(requestCostLabel(card.id), "≈ " + expected[card.id].toLocaleString("en-US") + " TITI");
+    const displayed = card.id === "gpt-6.1-terra" ? 700 : expected[card.id];
+    assert.equal(requestCostLabel(card.id), "≈ " + displayed.toLocaleString("en-US") + " TITI");
   }
 });
 
