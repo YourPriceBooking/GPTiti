@@ -15,7 +15,7 @@ export default function BestAiModelForChat() {
       <section>
         <h2>GPT-5.4 Mini for quick edits and summaries</h2>
         <p>
-          Mini is the default for a new chat. Give it a paragraph to shorten, a small function
+          Give Mini a paragraph to shorten, a small function
           to fix or a short set of notes to summarize. Tell it which details must survive.
           A two-bullet handoff is easy to check against the notes for names, times and
           unresolved questions.
@@ -26,6 +26,7 @@ export default function BestAiModelForChat() {
       <section>
         <h2>GPT-6 Luna for a brief reply or translation</h2>
         <p>
+          GPTiTi starts with Luna unless you have a saved model choice.
           Give Luna the message, the intended audience and the language you want back.
           For a delivery question, ask for one polite sentence that preserves the order
           number and leaves any unconfirmed date open. This works especially well when
