@@ -5,6 +5,8 @@ import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import GuideCost from "./GuideCost";
 import { comparisonGroups } from "./comparisons";
+import { taskGuides } from "./taskGuides";
+import taskStyles from "./TaskGuide.module.css";
 import styles from "./ModelArticle.module.css";
 
 const guidePath = "/ai-models-guide";
@@ -13,12 +15,16 @@ const directory = modelCards.flatMap(card =>
 );
 
 export default function AIModelGuide() {
+  const tasks = [...taskGuides.values()];
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "AI Models Guide",
     url: frontendUrl + guidePath,
     inLanguage: "en",
+    hasPart: tasks.map(({ headline, slug }) => ({
+      "@type": "Article", headline, url: `${frontendUrl}${guidePath}/${slug}`,
+    })),
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: directory.length,
@@ -38,8 +44,22 @@ export default function AIModelGuide() {
           where the model works well, where it can fall short, and how to check its answers
           with two worked examples.
         </p>
-        <p className={styles.inputNote}><a href="#compare-guides">Jump to model comparisons</a></p>
+        <nav className={styles.contents} aria-label="On this page">
+          <a href="#by-task">Choose by task</a>
+          <a href="#compare-models">All models</a>
+          <a href="#compare-guides">Compare two models</a>
+        </nav>
       </header>
+      <section aria-labelledby="by-task">
+        <h2 id="by-task">Choose a model by task</h2>
+        <ul className={taskStyles.directory}>
+          {tasks.map(({ slug, headline }) => (
+            <li key={slug}>
+              <Link href={`${guidePath}/${slug}`}>{headline}<span aria-hidden="true">→</span></Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section aria-labelledby="compare-models">
         <h2 id="compare-models">Compare chat models by task and cost</h2>
         <p>

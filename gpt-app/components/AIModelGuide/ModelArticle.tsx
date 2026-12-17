@@ -5,6 +5,7 @@ import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import type { ModelGuide } from "./modelGuides";
 import { comparisonsFor } from "./comparisons";
+import { tasksForModels } from "./taskGuides";
 import GuideCost from "./GuideCost";
 import TryGuideModel from "./TryGuideModel";
 import styles from "./ModelArticle.module.css";
@@ -20,6 +21,7 @@ const contents = [
 ];
 
 export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug: string }) {
+  const tasks = tasksForModels(slug);
   const canonical = `${frontendUrl}${guidePath}/${slug}`;
   const reference = `https://developers.openai.com/api/docs/models/${guide.modelId}`;
   const release = `https://openai.com/index/${guide.release}/`;
@@ -113,6 +115,16 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
           <li><a href={release}>{guide.releaseTitle}</a></li>
         </ul>
       </section>
+      {tasks.length > 0 && (
+        <section aria-labelledby="tasks">
+          <h2 id="tasks">When to use {guide.name}</h2>
+          <ul className={styles.links}>
+            {tasks.map(task => (
+              <li key={task.slug}><Link href={`${guidePath}/${task.slug}`}>{task.headline}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section aria-labelledby="related">
         <h2 id="related">Compare related guides</h2>
         <ul className={styles.links}>

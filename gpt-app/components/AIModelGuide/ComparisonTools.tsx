@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import css from "./Comparison.module.css";
 
-export function CostExamples({ models }: {
+type EstimateProps = {
   models: { name: string; cost: number; accent: string }[];
-}) {
+};
+
+export function CostExamples({ models }: EstimateProps) {
   const [count, setCount] = useState(10);
-  const difference = Math.abs(models[0].cost - models[1].cost) * count;
+  const prices = models.map(model => model.cost);
+  const difference = (Math.max(...prices) - Math.min(...prices)) * count;
   return (
     <div className={css.calculator}>
       <div className={css.control}>
@@ -26,8 +29,40 @@ export function CostExamples({ models }: {
           </div>
         ))}
         <p className={css.gap}>{difference
-          ? `Estimated difference of ${difference.toLocaleString("en-US")} TITI`
+          ? `${models.length > 2 ? "Highest minus lowest estimate" : "Estimated difference of"} ${difference.toLocaleString("en-US")} TITI`
           : "Same total for the example token counts"}</p>
+      </div>
+    </div>
+  );
+}
+
+export function BudgetExamples({ models }: EstimateProps) {
+  const [value, setValue] = useState("10000");
+  const input = value.trim();
+  const budget = Number(input.replace(/[,\s]/g, ""));
+  const valid = /^(?:\d+|\d{1,3}(?:[,\s]\d{3})+)$/.test(input) && Number.isSafeInteger(budget);
+  return (
+    <div className={css.calculator}>
+      <h3 className={css.budgetHeading}>How many requests fit your budget?</h3>
+      <label className={css.control}>
+        Example budget in TITI
+        <input className={css.budget} type="text" inputMode="numeric" value={value}
+          onChange={event => setValue(event.target.value)}
+          aria-invalid={!valid} aria-describedby="budget-note" />
+      </label>
+      <div aria-live="polite" aria-atomic="true">
+        {valid && models.map(({ name, cost, accent }) => {
+          const count = Math.floor(budget / cost);
+          return (
+            <div className={css.amount} key={name}>
+              <span><i style={{ backgroundColor: accent }} />{name}</span>
+              <strong>{count.toLocaleString("en-US")} {count === 1 ? "request" : "requests"}</strong>
+            </div>
+          );
+        })}
+        <p className={css.gap} id="budget-note">{valid
+          ? "Estimates use whole requests at the sample cost. Changing this example leaves your actual balance unchanged."
+          : "Enter a whole number of TITI, such as 10,000."}</p>
       </div>
     </div>
   );

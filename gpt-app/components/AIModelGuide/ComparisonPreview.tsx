@@ -12,21 +12,34 @@ const glyphs: Record<string, string> = {
   base: "M12 3.5l8.3 4.7v8.4L12 21l-8.3-4.4V8.2Z M4 8.4l8 4.4 8-4.4m-8 4.4v7.7",
 };
 
-function ModelLabel({ slug }: { slug: string }) {
+export function PreviewHeader() {
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <div style={{ display: "flex", fontSize: 44, fontWeight: 700, letterSpacing: -1.5 }}>
+        GPT<span style={{ color: "#2563cb" }}>iTi</span>
+      </div>
+      <span style={{ fontSize: 30, color: "#536884" }}>AI Models Guide</span>
+    </div>
+  );
+}
+
+export function ModelLabel({ slug, compact = false }: { slug: string; compact?: boolean }) {
   const guide = modelGuides.get(slug)!;
   const card = findModelCard(guide.modelId)!;
+  const size = compact ? 92 : 140;
+  const iconSize = compact ? "62" : "94";
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 490 }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: compact ? 265 : 490 }}>
       <div style={{
         display: "flex", alignItems: "center", justifyContent: "center",
-        width: 140, height: 140, borderRadius: 38, backgroundColor: card.accent + "12",
+        width: size, height: size, borderRadius: compact ? 25 : 38, backgroundColor: card.accent + "12",
       }}>
-        <svg viewBox="0 0 24 24" width="94" height="94" fill="none" stroke={card.accent}
+        <svg viewBox="0 0 24 24" width={iconSize} height={iconSize} fill="none" stroke={card.accent}
           strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
           <path d={glyphs[card.icon] ?? glyphs.base} />
         </svg>
       </div>
-      <span style={{ marginTop: 22, fontSize: 64, fontWeight: 700, letterSpacing: -2 }}>
+      <span style={{ marginTop: compact ? 14 : 22, fontSize: compact ? 36 : 64, fontWeight: 700, letterSpacing: compact ? -1 : -2 }}>
         {guide.name}
       </span>
     </div>
@@ -41,12 +54,7 @@ export default function ComparisonPreview({ models, topic }: Props) {
       display: "flex", flexDirection: "column", width: "100%", height: "100%",
       padding: "52px 70px", color: "#10203d", backgroundColor: "#ffffff",
     }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", fontSize: 44, fontWeight: 700, letterSpacing: -1.5 }}>
-          GPT<span style={{ color: "#2563cb" }}>iTi</span>
-        </div>
-        <span style={{ fontSize: 30, color: "#536884" }}>AI Models Guide</span>
-      </div>
+      <PreviewHeader />
       <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "space-between" }}>
         <ModelLabel slug={models[0]} />
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", color: "#64748b" }}>
