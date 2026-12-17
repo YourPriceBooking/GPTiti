@@ -1,12 +1,10 @@
 import type { ModelType, ModelConfig } from "@/types/types";
 import { modelCards } from "./modelDiscovery";
-export const TOKENS_SUFFIX = "tokens*";
 export const modelConfig: Record<ModelType, ModelConfig> = {
   "gpt-5.4": {
     list: [
       {
         title: "gpt-5.4",
-        tokens: 1000,
         desc: "Most. Powerful.",
         tooltip: {
           title: "GPT-5.4",
@@ -17,7 +15,6 @@ export const modelConfig: Record<ModelType, ModelConfig> = {
       },
       {
         title: "gpt-5.4-mini",
-        tokens: 200,
         desc: "Best. Balance.",
         tooltip: {
           title: "GPT-5.4 mini",
@@ -33,7 +30,6 @@ export const modelConfig: Record<ModelType, ModelConfig> = {
     list: [
       {
         title: "gpt-5.5",
-        tokens: 3000,
         desc: "Sharper answers. Better coding. More consistent outputs. Great for advanced work, long prompts and high-value tasks.",
         tooltip: {
           title: "GPT-5.5",
@@ -50,7 +46,7 @@ export const modelConfig: Record<ModelType, ModelConfig> = {
   },
   "gpt-6": {
     list: modelCards.filter(card => card.group === "Chat" && /^gpt-6[.-]/.test(card.id))
-      .map(card => ({ title: card.id, tokens: card.demoTokens, desc: card.subtitle,
+      .map(card => ({ title: card.id, desc: card.subtitle,
         tooltip: { title: card.name, intro: card.detail, pros: [], cons: [] } })),
   },
 };

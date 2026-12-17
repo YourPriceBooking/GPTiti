@@ -7,8 +7,8 @@ import ChooseModelColumn from "../ChooseModelColumn/ChooseModelColumn";
 
 import styles from "./InputComposer.module.css";
 import { isSelectableModel } from "@/config/models.config";
-
-import { findModelCard } from "@/config/modelDiscovery";
+import { REQUEST_COST_DETAIL } from "@/config/modelPricing.config";
+import { useChatCatalog } from "@/hooks/useChatCatalog";
 
 type InputComposerProps = React.ComponentProps<typeof InputBar> & {
   feedback?: React.ReactNode;
@@ -35,10 +35,9 @@ export default function InputComposer({
   const isProject = inputBarProps.variant === "project";
   const modelAvailable = isSelectableModel(inputBarProps.selectedModel);
 
-  const demo = !estimateSupported ? findModelCard(inputBarProps.selectedModel)?.demoTokens : undefined;
-  const estimate = estimateSupported ? estimatedTokens ?? 0 : demo;
-  // Illustrative amounts belong only in discovery. Pending prices have no number.
-  const showCost = modelAvailable && (discovery || demo === undefined);
+  const catalog = useChatCatalog();
+  const showCost = showEstimate && estimateSupported && estimatedTokens != null
+    && catalog.ids.includes(inputBarProps.selectedModel);
 
   const [animReady, setAnimReady] = useState(false);
   useEffect(() => {
@@ -72,16 +71,15 @@ export default function InputComposer({
       <div
         className={`${styles.metaWrap} ${isProject ? styles.metaWrapPlain : ""}`}
       >
-        {showCost ? (
+        {modelAvailable ? (
           <div className={styles.metaRow}>
             <span
+              title={REQUEST_COST_DETAIL}
               className={`${styles.estimate} ${
                 isProject ? styles.estimateProject : ""
-              } ${showEstimate ? "" : styles.estimateHidden}`}
+              } ${showCost ? "" : styles.estimateHidden}`}
             >
-              {estimate === undefined ? "Estimated cost · Demo" : <>
-                ≈ Estimated cost: ~{estimate.toLocaleString("en-US")} tokens{demo !== undefined && " · Demo"}
-              </>}
+              {showCost && <>Estimated cost (Medium): ≈ {estimatedTokens.toLocaleString("en-US")} TITI</>}
             </span>
             {showModelSelection && !discovery && (
               <ChooseModelColumn
