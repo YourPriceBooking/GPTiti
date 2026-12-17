@@ -50,8 +50,11 @@ function estimateTiti(model: string, inputTokens: number): number | null {
 export function requestExampleTiti(model: string): number | null {
   const cost = estimateTiti(model, EXAMPLE_INPUT);
   if (cost === null) return null;
-  // Round only Terra's catalog example. Draft estimates keep their full precision.
-  return model === "gpt-6.1-terra" ? Math.round(cost / 100) * 100 : cost;
+  // Round these catalog examples only. Draft estimates keep their full precision.
+  if (model === "gpt-6.1-terra" || model === "gpt-6-astra") {
+    return Math.round(cost / 100) * 100;
+  }
+  return cost;
 }
 
 export function requestCostLabel(model: string): string {

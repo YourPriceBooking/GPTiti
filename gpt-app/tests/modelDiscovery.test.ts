@@ -76,6 +76,7 @@ test("30-word Medium request comparisons cover each chat model, excluding previe
     "gpt-5.5": 3992, "gpt-5.4": 1996, "gpt-6.2-sol": 1332, "gpt-6.1-sol": 1332,
     "gpt-6.1-terra": 666, "gpt-5.4-mini": 599, "gpt-6-luna": 67,
   };
+  const catalog: Record<string, number> = { ...expected, "gpt-6.1-terra": 700, "gpt-6-astra": 6700 };
   for (const card of modelCards) {
     if (card.group !== "Chat") {
       assert.equal(getEstimatedTokens(card.id, 160, 0), null);
@@ -84,8 +85,7 @@ test("30-word Medium request comparisons cover each chat model, excluding previe
     }
     assert.equal(card.demoTokens, undefined);
     assert.equal(getEstimatedTokens(card.id, 160, 0), expected[card.id], card.id);
-    const displayed = card.id === "gpt-6.1-terra" ? 700 : expected[card.id];
-    assert.equal(requestCostLabel(card.id), "≈ " + displayed.toLocaleString("en-US") + " TITI");
+    assert.equal(requestCostLabel(card.id), "≈ " + catalog[card.id].toLocaleString("en-US") + " TITI");
   }
 });
 
