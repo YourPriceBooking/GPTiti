@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { discoveryGroups, modelCards, type ModelCard, type DiscoveryGroup } from "@/config/modelDiscovery";
-import { getModelGroupAndItem } from "@/functions/getModelGroupAndItem";
+import { requestCostLabel, REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useComposerControls } from "./ComposerControls";
 import { ModelGlyph } from "./ModelGlyph";
@@ -50,7 +50,6 @@ function Choice({ card, selected, onPick, busy }: {
     return () => { cancelled = true; };
   }, [phase]);
   const planned = card.group !== "Chat" && card.id !== "dictation";
-  const average = card.demoTokens ?? getModelGroupAndItem(card.id)?.model.tokens;
   useEffect(() => {
     if (!mounted) return;
     const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) close(); };
@@ -74,9 +73,9 @@ function Choice({ card, selected, onPick, busy }: {
       aria-pressed={card.group === "Chat" ? selected === card.id : undefined} onClick={() => onPick(card)}>
       <span className={styles.mark}><ModelGlyph icon={card.icon} /></span>
       <span className={styles.copy}><strong>{card.name}</strong><span>{card.subtitle}</span>
-        <small>{average === undefined ? "Cost · Demo" : <>
-          ≈ {average.toLocaleString("en-US")} tokens{card.demoTokens !== undefined && " · Demo"}
-        </>}</small>
+        {isChat && <small>{requestCostLabel(card.id)}</small>}
+        {card.id === "dictation" && <small>No separate charge</small>}
+        {card.demoTokens !== undefined && <small>≈ {card.demoTokens.toLocaleString("en-US")} tokens · Demo</small>}
       </span>
       {selected === card.id && <span className={styles.tick} aria-hidden="true">✓</span>}
       {planned && <small className={styles.planned}>Planned</small>}
@@ -116,7 +115,6 @@ function Choice({ card, selected, onPick, busy }: {
           <span key={sentence} style={{ "--phrase-index": index } as CSSProperties}>{index > 0 && " "}{sentence}</span>
         )) : card.detail}</p>
         {card.demoTokens !== undefined && <small>Demo amount for a typical request.</small>}
-        {average === undefined && <small>Typical request estimate pending.</small>}
         {card.guide && <Link href={`/ai-models-guide/${card.guide}`} target="_blank" rel="noopener noreferrer"
           aria-label={guideLabel}>
           {Array.from(guideLabel, (letter, index) => (
@@ -162,6 +160,7 @@ function ModelGroups({ catalog, chat, choices, query = "", category = "All" }:
     if (!cards.length && (term || group !== "Chat")) return [];
     return [<section key={group} aria-label={group} className={styles.group}>
       <h3>{group}</h3>
+      {group === "Chat" && cards.length > 0 && <p className={styles.basis}>{REQUEST_COST_NOTE}</p>}
       {group === "Chat" && catalog.status === "error" && <p role="status">Couldn’t refresh the model list. <button type="button" onClick={catalog.retry}>Retry</button></p>}
       {group === "Chat" && !chat.length && catalog.status !== "error" && <p role="status">{catalog.status === "loading" ? "Loading models…" : "No chat models are available."}</p>}
       <div className={styles.grid}>{choices(cards)}</div>
@@ -176,7 +175,7 @@ export default function NewChatModels({ selected, onSelect, openPicker, children
   return <>
     {children}
     <div className={styles.library}>
-      <div className={styles.heading}><div><h2>Explore models</h2><p>Average request cost in TITI. Demo marks sample amounts.</p></div><button type="button" onClick={openPicker}>All models</button></div>
+      <div className={styles.heading}><h2>Explore models</h2><button type="button" onClick={openPicker}>All models</button></div>
       <ModelGroups {...list} />
     </div>
   </>;

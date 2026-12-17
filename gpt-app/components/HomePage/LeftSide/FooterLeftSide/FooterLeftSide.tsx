@@ -1,4 +1,5 @@
 import React from "react";
+import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import styles from "./FooterLeftSide.module.css";
 import Link from "next/link";
 
@@ -31,9 +32,7 @@ export default function FooterLeftSide() {
 
       <section className={styles.footerSection}>
         <span className={styles.footerSpan}>
-          * We show an approximate price based on a typical 30-word message.
-          Real token usage depends on how much you write — shorter prompts cost
-          less, longer ones cost more.
+          * {REQUEST_COST_NOTE}
         </span>
         <p className={styles.footerParagraph}>
           © {new Date().getFullYear()} Your Price Booking OÜ. All rights

@@ -1,9 +1,10 @@
 import Link from "next/link";
 
 import { getModelLimits } from "@/config/modelLimits.config";
+import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import type { ModelGuide } from "./modelGuides";
-import { guideCostLabel } from "./guideCost";
+import GuideCost from "./GuideCost";
 import TryGuideModel from "./TryGuideModel";
 import styles from "./ModelArticle.module.css";
 
@@ -22,7 +23,6 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
   const reference = `https://developers.openai.com/api/docs/models/${guide.modelId}`;
   const release = `https://openai.com/index/${guide.release}/`;
   const { maxTextChars } = getModelLimits(guide.modelId);
-  const costLabel = guideCostLabel(guide.modelId);
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -90,12 +90,9 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
       </section>
       <section aria-labelledby="request-cost">
         <h2 id="request-cost">What does {guide.name} cost in GPTiTi?</h2>
-        <p className={styles.cost}><span>Typical request estimate</span> <strong>{costLabel}</strong></p>
+        <p className={styles.cost}><span>Request estimate</span> <strong><GuideCost modelId={guide.modelId} /></strong></p>
         <p className={styles.inputNote}>
-          {costLabel === "Demo"
-            ? "A typical request estimate for this model is pending."
-            : "This estimate is based on a typical 30-word message. Your prompt, attachments and the length of the reply can change the total."}
-          {" "}Check the TITI usage beneath the response for the actual charge.
+          {REQUEST_COST_NOTE} Check the TITI shown beneath each reply for the actual charge.
         </p>
       </section>
       <section aria-labelledby="examples">

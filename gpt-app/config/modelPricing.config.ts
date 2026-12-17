@@ -1,121 +1,63 @@
-const USD_TO_TOKENS = 100_000;
-
-type ModelPricingUsd = {
-  per30CharsUsd: number;
-  perImageUsd: number;
-  supportsImage: boolean;
+// OpenAI Standard, short context, USD per million uncached tokens (2026-12-17).
+// https://developers.openai.com/api/docs/pricing/ and /api/docs/models/<modelId>
+// The public GPTiTi catalog exposes enabled IDs, not the billing rates. Its
+// legacy "tokens" values are display samples, not input/output prices.
+type Rates = { input: number; output: number };
+const rates: Record<string, Rates> = {
+  "gpt-6.3-astra": { input: 8, output: 40 },
+  "gpt-6.2-astra": { input: 8, output: 40 },
+  "gpt-6-astra": { input: 10, output: 50 },
+  "gpt-5.5": { input: 5, output: 30 },
+  "gpt-5.4": { input: 2.5, output: 15 },
+  "gpt-6.2-sol": { input: 2, output: 10 },
+  "gpt-6.1-sol": { input: 2, output: 10 },
+  "gpt-6.1-terra": { input: 1, output: 5 },
+  "gpt-5.4-mini": { input: 0.75, output: 4.5 },
+  "gpt-6-luna": { input: 0.1, output: 0.5 },
 };
 
-const PRICING_USD: Record<string, ModelPricingUsd> = {
-  "gpt-4o-mini": {
-    per30CharsUsd: 0.0001815,
-    perImageUsd: 0.0000945,
-    supportsImage: true,
-  },
-  "gpt-4o": {
-    per30CharsUsd: 0.003025,
-    perImageUsd: 0.001575,
-    supportsImage: true,
-  },
-  "gpt-4o-realtime": {
-    per30CharsUsd: 0.00484,
-    perImageUsd: 0.00315,
-    supportsImage: true,
-  },
-  "gpt-5.4-mini": {
-    per30CharsUsd: 0.0013575,
-    perImageUsd: 0.0004725,
-    supportsImage: true,
-  },
-  "gpt-5.1-mini": {
-    per30CharsUsd: 0.0011,
-    perImageUsd: 0.0004725,
-    supportsImage: true,
-  },
-  "gpt-5.1": {
-    per30CharsUsd: 0.006,
-    perImageUsd: 0.0004725,
-    supportsImage: true,
-  },
-  "gpt-5.1-realtime": {
-    per30CharsUsd: 0.00724,
-    perImageUsd: 0.00315,
-    supportsImage: true,
-  },
-  "gpt-5.4": {
-    per30CharsUsd: 0.004525,
-    perImageUsd: 0.001575,
-    supportsImage: true,
-  },
-  "gpt-5.5": {
-    per30CharsUsd: 0.00905,
-    perImageUsd: 0.00315,
-    supportsImage: true,
-  },
-  "o3-mini": {
-    per30CharsUsd: 0.0028,
-    perImageUsd: 0,
-    supportsImage: false,
-  },
-  "o1-mini": {
-    per30CharsUsd: 0.0075,
-    perImageUsd: 0,
-    supportsImage: false,
-  },
-  o1: {
-    per30CharsUsd: 0.038,
-    perImageUsd: 0,
-    supportsImage: false,
-  },
-};
+const TITI_PER_USD = 100_000;
+const EXAMPLE_INPUT = 40; // 30 English words ≈ 40 input tokens.
+// Medium is adaptive, not a price multiplier. Use an explicit comparison
+// scenario, not a measured average or a change to the server's effort.
+// The reasoning allowance is illustrative, from the usage example at
+// https://developers.openai.com/api/docs/guides/reasoning/#managing-the-context-window
+const REPLY_TOKENS = 300;
+const MEDIUM_REASONING_TOKENS = 1_024;
+const EXAMPLE_OUTPUT = REPLY_TOKENS + MEDIUM_REASONING_TOKENS;
+const INPUT_PER_IMAGE = 630; // Retain the composer's rough image allowance.
 
-export type ModelPricing = {
-  per30CharsTokens: number;
-  perImageTokens: number;
-  supportsImage: boolean;
-};
-
-export const MODEL_PRICING: Record<string, ModelPricing> = Object.fromEntries(
-  Object.entries(PRICING_USD).map(([key, val]) => [
-    key,
-    {
-      per30CharsTokens: val.per30CharsUsd * USD_TO_TOKENS,
-      perImageTokens: val.perImageUsd * USD_TO_TOKENS,
-      supportsImage: val.supportsImage,
-    },
-  ])
-);
-
-const ESTIMATE_HIDDEN_FOR: ReadonlySet<string> = new Set([
-  "Smart Search",
-  "Voice → Text",
-  "Text → Voice",
-  "Image → Create HD",
-  "Image → Create Fast",
-]);
+export const REQUEST_COST_DETAIL =
+  "Example: " + REPLY_TOKENS + " reply tokens and " +
+  MEDIUM_REASONING_TOKENS.toLocaleString("en-US") + " reasoning tokens.";
+export const REQUEST_COST_NOTE =
+  "Prices are estimates for a 30-word English prompt at Medium reasoning effort. " +
+  REQUEST_COST_DETAIL + " Actual costs vary with the conversation, files and reply length.";
 
 export function modelSupportsEstimate(model: string): boolean {
-  return !ESTIMATE_HIDDEN_FOR.has(model) && model in MODEL_PRICING;
+  return Object.hasOwn(rates, model);
+}
+
+// This is a comparison, not a reservation or a limit on the actual reply.
+// Add both costs before rounding up to whole TITI, as in finalizeCharge.
+function estimateTiti(model: string, inputTokens: number): number | null {
+  if (!modelSupportsEstimate(model)) return null;
+  const price = rates[model];
+  const cost = inputTokens * price.input + EXAMPLE_OUTPUT * price.output;
+  return Math.ceil((cost * TITI_PER_USD) / 1_000_000);
+}
+
+export function requestCostLabel(model: string): string {
+  const cost = estimateTiti(model, EXAMPLE_INPUT);
+  return cost === null ? "Estimate unavailable" : `≈ ${cost.toLocaleString("en-US")} TITI`;
 }
 
 export function getEstimatedTokens(
   model: string,
   charCount: number,
-  imageCount: number
+  imageCount: number,
 ): number | null {
-  if (ESTIMATE_HIDDEN_FOR.has(model)) return null;
-  const pricing = MODEL_PRICING[model];
-  if (!pricing) return null;
-
-  const safeChars = Math.max(0, charCount);
-  const safeImages = Math.max(0, imageCount);
-  if (safeChars === 0 && safeImages === 0) return null;
-
-  const buckets = safeChars > 0 ? Math.ceil(safeChars / 30) : 0;
-  const textTokens = buckets * pricing.per30CharsTokens;
-  const imageTokens = pricing.supportsImage
-    ? safeImages * pricing.perImageTokens
-    : 0;
-
-  return Math.max(1, Math.round(textTokens + imageTokens));
+  // Match the backend's rough text count; charge the example reply only once.
+  const input = Math.ceil(Math.max(0, charCount) / 4) + Math.max(0, imageCount) * INPUT_PER_IMAGE;
+  return input > 0 && Number.isFinite(input) ? estimateTiti(model, input) : null;
 }

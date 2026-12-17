@@ -1,8 +1,9 @@
 import Link from "next/link";
 
 import { modelCards } from "@/config/modelDiscovery";
+import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
-import { guideCostLabel } from "./guideCost";
+import GuideCost from "./GuideCost";
 import styles from "./ModelArticle.module.css";
 
 const guidePath = "/ai-models-guide";
@@ -40,16 +41,14 @@ export default function AIModelGuide() {
       <section aria-labelledby="compare-models">
         <h2 id="compare-models">Compare chat models by task and cost</h2>
         <p>
-          The request estimate is a guide for a typical 30-word message. Demo means an
-          estimate is pending. You can see the actual TITI used for the request and reply
-          beneath the response.
+          {REQUEST_COST_NOTE} Check the TITI shown beneath each reply for the actual charge.
         </p>
         <ul className={styles.directory} aria-label="Chat model guides">
           {directory.map(card => (
             <li key={card.id}>
               <h3><Link href={card.path}>{card.name}</Link></h3>
               <p>{card.detail}</p>
-              <p className={styles.cost}><span>Request estimate</span> {guideCostLabel(card.id)}</p>
+              <p className={styles.cost}><span>Request estimate</span> <GuideCost modelId={card.id} /></p>
             </li>
           ))}
         </ul>

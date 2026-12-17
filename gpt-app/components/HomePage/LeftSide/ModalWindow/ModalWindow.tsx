@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
-import { findModelCard } from "@/config/modelDiscovery";
+import { requestCostLabel, REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
-import { DEFAULT_MODEL_GROUP, modelConfig, TOKENS_SUFFIX } from "@/config/models.config";
+import { DEFAULT_MODEL_GROUP, modelConfig } from "@/config/models.config";
 import { getModelGroupAndItem } from "@/functions/getModelGroupAndItem";
 import { useAppSelector } from "@/redux/hooks";
 import { selectBalance } from "@/redux/tokens/selectors";
@@ -170,10 +170,7 @@ export default function ModalWindow({
                   <span className={styles.mainContainerbtn2}>
                     <span className={styles.btn2Paragraph}>{item.title}</span>
                     <span className={styles.btn2Span1}>
-                      {item.amount ? `${item.amount} ≈ ` : ""}
-                      {item.tokens === undefined ? "Cost · Demo" : <>
-                        {item.tokens.toLocaleString()} {TOKENS_SUFFIX}{findModelCard(item.title)?.demoTokens !== undefined && " · Demo"}
-                      </>}
+                      {requestCostLabel(item.title)}*
                     </span>
                   </span>
                   <span className={styles.btn2Span2}>{item.desc}</span>
@@ -237,8 +234,7 @@ export default function ModalWindow({
           No subscriptions • Tokens never expire
         </p>
         <p className={styles.footerSpan}>
-          * Approximate price for a typical 30-word message. Actual usage
-          depends on prompt and response length.
+          * {REQUEST_COST_NOTE}
         </p>
       </footer>
     </div>

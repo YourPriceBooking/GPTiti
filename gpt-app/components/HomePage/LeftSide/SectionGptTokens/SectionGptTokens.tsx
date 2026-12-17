@@ -9,10 +9,8 @@ import { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/Acti
 import TokenBalanceLink from "@/components/common/TokenBalanceLink/TokenBalanceLink";
 import SendTokensButton from "@/components/SendTokensButton/SendTokensButton";
 
-import { findModelCard } from "@/config/modelDiscovery";
-import { TOKENS_SUFFIX } from "@/config/models.config";
-
-import { getModelGroupAndItem } from "@/functions/getModelGroupAndItem";
+import { requestCostLabel } from "@/config/modelPricing.config";
+import { useChatCatalog } from "@/hooks/useChatCatalog";
 
 import { useAppSelector } from "@/redux/hooks";
 import { selectBalance } from "@/redux/tokens/selectors";
@@ -28,7 +26,7 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
   const balance = useAppSelector(selectBalance);
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
-  const result = getModelGroupAndItem(selectedModel);
+  const catalog = useChatCatalog();
   return (
     <section className={styles.gptTokens}>
       <article>
@@ -39,11 +37,11 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
             setIsModalOpen={setIsModalOpen}
           />
         </div>
-        <p className={styles.paragraph}>
-          {result && (result.model.tokens === undefined
-            ? "Request cost · Demo"
-            : `approximate asking price ${result.model.tokens} ${TOKENS_SUFFIX}${findModelCard(selectedModel)?.demoTokens !== undefined ? " · Demo" : ""}`)}
-        </p>
+        {catalog.ids.includes(selectedModel) && (
+          <p className={styles.paragraph}>
+            {requestCostLabel(selectedModel)} per request*
+          </p>
+        )}
       </article>
 
       {isLoggedIn ? (

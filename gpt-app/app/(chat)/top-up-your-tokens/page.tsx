@@ -1,5 +1,7 @@
 "use client";
 
+import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
+
 import { useEffect, useState } from "react";
 
 import dynamic from "next/dynamic";
@@ -375,12 +377,11 @@ export default function TokensPage() {
 
       <footer className={styles.footer}>
         <span className={styles.footerSpan}>
-          * We show an approximate request cost based on a typical 30-word
-          message. Actual token usage depends on how much you write.
+          * {REQUEST_COST_NOTE}
         </span>
 
         <span className={styles.adaptiveFooterSpan}>
-          * Approximate request price is based on a typical 30-word message.
+          * {REQUEST_COST_NOTE}
         </span>
 
         <span className={styles.footerSpan}>

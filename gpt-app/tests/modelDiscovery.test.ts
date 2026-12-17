@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { enabledChatIds, modelCards, findModelCard } from "../config/modelDiscovery";
+import { enabledChatIds, modelCards } from "../config/modelDiscovery";
 import { DEFAULT_MODEL, modelConfig, isSelectableModel } from "../config/models.config";
-import { getEstimatedTokens } from "../config/modelPricing.config";
+import { getEstimatedTokens, requestCostLabel } from "../config/modelPricing.config";
 import { getModelFlow } from "../config/modelFlows.config";
 import { modelGuides } from "../components/AIModelGuide/modelGuides";
 
@@ -43,13 +43,13 @@ test("every chat card links to a guide for the same API model", () => {
   }
 });
 
-test("GPT-6.3 Astra is selectable without a made-up token estimate", () => {
+test("GPT-6.3 Astra uses the API identifier for selection and estimates", () => {
   const id = "gpt-6.3-astra";
   const model = modelConfig["gpt-6"].list.find(item => item.title === id);
   assert.ok(model);
   assert.equal(model.tooltip.title, "GPT-6.3 Astra");
-  assert.equal(model.tokens, undefined);
-  assert.equal(getEstimatedTokens(id, 500, 1), null);
+  assert.equal(getEstimatedTokens(id, 500, 1), 5900);
+  assert.equal(getEstimatedTokens("gpt-6-3-astra", 500, 1), null);
   assert.equal(getModelFlow(id).modelId, id);
   assert.equal(isSelectableModel("gpt-6-3-astra"), false);
 });
@@ -65,11 +65,32 @@ test("every model has a distinct accent visible against a light composer and whi
   }
 });
 
-test("illustrative averages never replace the actual draft estimate", () => {
-  assert.equal(getEstimatedTokens("gpt-5.4-mini", 4, 0), 136);
-  assert.equal(getEstimatedTokens("gpt-5.4-mini", 4, 1), 183);
-  assert.equal(getEstimatedTokens("gpt-5.4-mini", 0, 0), null);
-  assert.equal(getEstimatedTokens("gpt-6.2-sol", 4, 1), null);
-  assert.equal(findModelCard("gpt-6.2-sol")?.demoTokens, 750);
-  assert.equal(modelConfig["gpt-5.4"].list.find(m => m.title === "gpt-5.4-mini")?.tokens, 200);
+test("30-word Medium request comparisons cover each chat model, excluding previews and dictation", () => {
+  // 40 input + 300 visible reply + 1,024 reasoning tokens at Standard rates; $1 = 100,000 TITI.
+  const expected: Record<string, number> = {
+    "gpt-6.3-astra": 5328, "gpt-6.2-astra": 5328, "gpt-6-astra": 6660,
+    "gpt-5.5": 3992, "gpt-5.4": 1996, "gpt-6.2-sol": 1332, "gpt-6.1-sol": 1332,
+    "gpt-6.1-terra": 666, "gpt-5.4-mini": 599, "gpt-6-luna": 67,
+  };
+  for (const card of modelCards) {
+    if (card.group !== "Chat") {
+      assert.equal(getEstimatedTokens(card.id, 160, 0), null);
+      assert.equal(requestCostLabel(card.id), "Estimate unavailable");
+      continue;
+    }
+    assert.equal(card.demoTokens, undefined);
+    assert.equal(getEstimatedTokens(card.id, 160, 0), expected[card.id], card.id);
+    assert.equal(requestCostLabel(card.id), "≈ " + expected[card.id].toLocaleString("en-US") + " TITI");
+  }
+});
+
+test("a longer draft changes input cost without multiplying the reply cost", () => {
+  assert.equal(getEstimatedTokens("gpt-5.4", 30, 0), 1988);
+  assert.equal(getEstimatedTokens("gpt-5.4", 31, 0), 1988);
+  assert.equal(getEstimatedTokens("gpt-5.4", 320, 0), 2006);
+  assert.equal(getEstimatedTokens("gpt-5.4-mini", 4, 1), 644);
+  assert.equal(getEstimatedTokens("gpt-6.2-sol", 0, 1), 1450);
+  assert.equal(getEstimatedTokens("gpt-6-luna", 0, 0), null);
+  assert.equal(getEstimatedTokens("gpt-4o", 4, 0), null);
+  assert.equal(getEstimatedTokens("constructor", 4, 0), null);
 });
