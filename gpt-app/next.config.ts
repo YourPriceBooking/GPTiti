@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { resolveBackendConfig } from "./config/backend.config";
+import { blockIndexing } from "./config/publicSite.json";
 
 const toOrigin = (url: string | undefined): string => {
   if (!url) return "";
@@ -75,6 +76,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // The optional path also matches the bare /front entry point.
+      ...(blockIndexing ? [{
+        source: "/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noimageindex" }],
+      }] : []),
       {
         source: "/(.*)",
         headers: [

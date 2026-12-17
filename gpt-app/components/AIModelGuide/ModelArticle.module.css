@@ -28,6 +28,7 @@
   font-size: 1.1rem;
 }
 .article section { margin-top: 2.4rem; }
+.article .moreHelp { margin-top: 2.4rem; }
 .article a { color: #245487; text-decoration: underline; text-underline-offset: 0.19em; }
 .article a:hover { color: #102d50; }
 .breadcrumb, .contents { display: flex; flex-wrap: wrap; align-items: baseline; font-size: 0.9rem; }

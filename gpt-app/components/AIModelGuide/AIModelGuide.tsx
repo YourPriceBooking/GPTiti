@@ -4,6 +4,7 @@ import { modelCards } from "@/config/modelDiscovery";
 import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import GuideCost from "./GuideCost";
+import { comparisons } from "./comparisons";
 import styles from "./ModelArticle.module.css";
 
 const guidePath = "/ai-models-guide";
@@ -37,6 +38,7 @@ export default function AIModelGuide() {
           where the model works well, where it can fall short, and how to check its answers
           with two worked examples.
         </p>
+        <p className={styles.inputNote}><a href="#compare-guides">Jump to model comparisons</a></p>
       </header>
       <section aria-labelledby="compare-models">
         <h2 id="compare-models">Compare chat models by task and cost</h2>
@@ -54,10 +56,16 @@ export default function AIModelGuide() {
         </ul>
       </section>
       <section aria-labelledby="compare-guides">
-        <h2 id="compare-guides">More help choosing</h2>
+        <h2 id="compare-guides">Compare two models</h2>
+        <ul className={styles.links}>
+          {[...comparisons].map(([slug, article]) => (
+            <li key={slug}><Link href={`${guidePath}/${slug}`}>{article.headline}</Link></li>
+          ))}
+          <li><Link href={`${guidePath}/compare-gpt-5-5-vs-gpt-5-4`}>GPT-5.5 vs GPT-5.4 for coding and analytical work</Link></li>
+        </ul>
+        <h2 id="more-help" className={styles.moreHelp}>More help choosing</h2>
         <ul className={styles.links}>
           <li><Link href={`${guidePath}/best-ai-model-for-chat`}>Which model should I use for everyday chat?</Link></li>
-          <li><Link href={`${guidePath}/compare-gpt-5-5-vs-gpt-5-4`}>GPT-5.5 vs GPT-5.4 for coding and analytical work</Link></li>
           <li><Link href="/">Start a chat in GPTiTi</Link></li>
         </ul>
       </section>

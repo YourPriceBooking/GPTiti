@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { frontendUrl } from "@/config/publicSite.json";
+import { blockIndexing, frontendUrl } from "../config/publicSite.json";
 
 export function buildMetadata(title: string, description: string, path?: string): Metadata {
   const canonical = path ? `${frontendUrl}${path}` : undefined;
@@ -8,6 +8,7 @@ export function buildMetadata(title: string, description: string, path?: string)
     metadataBase: new URL(frontendUrl),
     title,
     description,
+    ...(blockIndexing ? { robots: { index: false, follow: false, noimageindex: true } } : {}),
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
       title,

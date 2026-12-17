@@ -4,6 +4,7 @@ import { getModelLimits } from "@/config/modelLimits.config";
 import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import type { ModelGuide } from "./modelGuides";
+import { comparisonsFor } from "./comparisons";
 import GuideCost from "./GuideCost";
 import TryGuideModel from "./TryGuideModel";
 import styles from "./ModelArticle.module.css";
@@ -115,6 +116,9 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
       <section aria-labelledby="related">
         <h2 id="related">Compare related guides</h2>
         <ul className={styles.links}>
+          {comparisonsFor(slug).map(([path, article]) => (
+            <li key={path}><Link href={`${guidePath}/${path}`}>{article.headline}</Link></li>
+          ))}
           {guide.related.map(({ slug, label }) => (
             <li key={slug}><Link href={`${guidePath}/${slug}`}>{label}</Link></li>
           ))}

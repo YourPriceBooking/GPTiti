@@ -1,1 +1,4 @@
-{"frontendUrl": "https://gptiti.com/front"}
+{
+  "frontendUrl": "https://gptiti.com/front",
+  "blockIndexing": true
+}
