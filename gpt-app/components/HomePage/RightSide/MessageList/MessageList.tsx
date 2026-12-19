@@ -10,6 +10,7 @@ import styles from "./MessageList.module.css";
 import TypingPlaceholder from "../../TypingPlaceholder/TypingPlaceholder";
 import AIResponse from "../AIResponse/AIResponse";
 import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
+import { TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import CollapsibleContent from "@/components/common/CollapsibleContent/CollapsibleContent";
 import MarkdownContent from "@/components/common/MarkdownContent/MarkdownContent";
 import type { Message } from "@/types/types";
@@ -167,7 +168,7 @@ function UserMessage({ message }: { message: Message }) {
             {copied ? (
               <span className={styles.copyLabel}>Copied</span>
             ) : (
-              <ActionTooltip label="Copy prompt" />
+              <ActionTooltip label="Copy prompt" hoverDelayMs={TOOLTIP_OPEN_DELAY_MS} />
             )}
           </button>
         )}

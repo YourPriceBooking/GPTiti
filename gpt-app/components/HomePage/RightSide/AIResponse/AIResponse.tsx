@@ -9,6 +9,7 @@ import Image from "next/image";
 import { useCallback, useMemo, useState } from "react";
 import { formatActivity } from "@/lib/formatActivity";
 import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
+import { TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import MarkdownContent from "@/components/common/MarkdownContent/MarkdownContent";
 import styles from "./AIResponse.module.css";
 
@@ -69,7 +70,7 @@ export default function AIResponse({
               width={22}
               height={22}
             />
-            <ActionTooltip label="Continue in a new chat" />
+            <ActionTooltip label="Continue in a new chat" hoverDelayMs={TOOLTIP_OPEN_DELAY_MS} />
           </button>
 
           <button
@@ -87,7 +88,7 @@ export default function AIResponse({
             {copied ? (
               <span className={styles.copyBtnLabel}>Copied</span>
             ) : (
-              <ActionTooltip label="Copy response" />
+              <ActionTooltip label="Copy response" hoverDelayMs={TOOLTIP_OPEN_DELAY_MS} />
             )}
           </button>
         </span>
