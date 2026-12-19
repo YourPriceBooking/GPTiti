@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getModelLimits } from "@/config/modelLimits.config";
 import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
-import type { ModelGuide } from "./modelGuides";
+import { modelCitations, type ModelGuide } from "./modelGuides";
 import { comparisonsFor } from "./comparisons";
 import { tasksForModels } from "./taskGuides";
 import GuideCost from "./GuideCost";
@@ -17,14 +17,11 @@ const contents = [
   ["workflow", "How to use it"],
   ["request-cost", "Request cost"],
   ["examples", "Worked examples"],
-  ["sources", "Sources"],
 ];
 
 export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug: string }) {
   const tasks = tasksForModels(slug);
   const canonical = `${frontendUrl}${guidePath}/${slug}`;
-  const reference = `https://developers.openai.com/api/docs/models/${guide.modelId}`;
-  const release = `https://openai.com/index/${guide.release}/`;
   const { maxTextChars } = getModelLimits(guide.modelId);
   const schema = {
     "@context": "https://schema.org",
@@ -37,9 +34,9 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
         headline: guide.headline,
         description: guide.meta.desc,
         inLanguage: "en",
-        about: { "@type": "Thing", name: guide.name, sameAs: reference },
+        about: { "@type": "Thing", name: guide.name },
         publisher: { "@type": "Organization", name: "GPTiTi", url: frontendUrl },
-        citation: [reference, release],
+        citation: modelCitations([guide]),
       },
       {
         "@type": "BreadcrumbList",
@@ -66,7 +63,7 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
       <nav className={styles.contents} aria-label="On this page">
         {contents.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
       </nav>
-      <section aria-labelledby="use-cases">
+      <section id="sources" aria-labelledby="use-cases">
         <h2 id="use-cases">Where {guide.name} works well</h2>
         <p>{guide.documented}</p>
         {guide.uses.map(({ heading, body }) => (
@@ -107,13 +104,6 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
             <p>{check}</p>
           </div>
         ))}
-      </section>
-      <section aria-labelledby="sources">
-        <h2 id="sources">OpenAI sources</h2>
-        <ul className={styles.links}>
-          <li><a href={reference}>{guide.name} model reference</a></li>
-          <li><a href={release}>{guide.releaseTitle}</a></li>
-        </ul>
       </section>
       {tasks.length > 0 && (
         <section aria-labelledby="tasks">

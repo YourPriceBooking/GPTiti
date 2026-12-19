@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { comparisonModels, comparisonSources, comparisons } from "../components/AIModelGuide/comparisons";
-import { modelGuides } from "../components/AIModelGuide/modelGuides";
+import { modelCitations, modelGuides } from "../components/AIModelGuide/modelGuides";
 import { taskGuides, tasksForModels } from "../components/AIModelGuide/taskGuides";
 import { findModelCard } from "../config/modelDiscovery";
 import { requestExampleTiti } from "../config/modelPricing.config";
@@ -57,17 +57,35 @@ test("task pages have distinct searchable metadata, prompts, and references with
     assert.equal(task.examples.length, 2);
     assert.ok(task.examples.every(example => example.prompt && example.expected && example.check));
     assert.ok(new Set(task.faq.map(item => item.question)).size >= 3);
-    const urls = comparisonSources(task).map(source => source.url);
-    assert.equal(new Set(urls).size, urls.length);
-    assert.ok(urls.every(url => url.startsWith("https://") && !url.includes("/pricing")));
+    const { citations, furtherReading } = comparisonSources(task);
+    assert.match(task.evidence, /OpenAI/);
+    assert.equal(new Set(citations).size, citations.length);
+    assert.doesNotMatch(JSON.stringify({ citations, furtherReading }), /(?:openai|chatgpt)\.com|\/pricing/i);
+    for (const { url } of furtherReading) {
+      assert.equal(new URL(url).protocol, "https:");
+      assert.ok(citations.includes(url));
+    }
     for (const { model } of task.picks) {
       const guide = modelGuides.get(model)!;
-      assert.ok(urls.includes("https://developers.openai.com/api/docs/models/" + guide.modelId));
+      for (const title of modelCitations([guide])) assert.ok(citations.includes(title));
     }
     const path = "/ai-models-guide/" + slug;
     const meta = buildMetadata(task.meta.title, task.meta.desc, path);
     assert.equal(meta.alternates?.canonical, frontendUrl + path);
     if (blockIndexing) assert.deepEqual(meta.robots, { index: false, follow: false, noimageindex: true });
+  }
+});
+
+test("vision guidance stays in text while independent references remain linked", () => {
+  const sources = (topic: string) => comparisonSources(taskGuides.get("best-ai-model-for-" + topic)!);
+  assert.ok(sources("image-analysis").citations.includes("OpenAI. Images and vision"));
+  assert.deepEqual(sources("image-analysis").furtherReading, []);
+  for (const [topic, host] of [
+    ["excel-and-spreadsheets", "support.microsoft.com"],
+    ["translation", "www.unicode.org"],
+    ["writing-and-seo", "developers.google.com"],
+  ]) {
+    assert.ok(sources(topic).furtherReading.some(source => new URL(source.url).hostname === host));
   }
 });
 

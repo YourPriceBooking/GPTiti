@@ -5,7 +5,7 @@ import { getModelLimits } from "@/config/modelLimits.config";
 import { REQUEST_COST_DETAIL, requestCostLabel, requestExampleTiti } from "@/config/modelPricing.config";
 import { frontendUrl } from "@/config/publicSite.json";
 import { ModelGlyph } from "@/components/HomePage/RightSide/NewChatModels/ModelGlyph";
-import { comparisonDate, comparisonModels, comparisonName, comparisons, comparisonSources, modelReference, type Comparison } from "./comparisons";
+import { comparisonDate, comparisonModels, comparisonName, comparisons, comparisonSources, type Comparison } from "./comparisons";
 import { modelGuides } from "./modelGuides";
 import { CopyPrompt, CostExamples, BudgetExamples } from "./ComparisonTools";
 import TryGuideModel from "./TryGuideModel";
@@ -17,8 +17,8 @@ import css from "./Comparison.module.css";
 
 const guidePath = "/ai-models-guide";
 const sections = [
-  ["comparison", "At a glance"], ["decision", "How to choose"], ["cost", "Cost in TITI"],
-  ["examples", "Try two prompts"], ["faq", "FAQ"], ["sources", "Sources"],
+  ["comparison", "At a glance"], ["decision", "How to choose"], ["sources", "Evidence"],
+  ["cost", "Cost in TITI"], ["examples", "Try two prompts"], ["faq", "FAQ"],
 ];
 
 export default function ComparisonArticle({ article, slug }: { article: Comparison | TaskGuide; slug: string }) {
@@ -31,13 +31,12 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
     return {
       key, guide, card,
       limit: getModelLimits(guide.modelId).maxTextChars,
-      reference: modelReference(guide.modelId),
     };
   });
   const estimates = models.map(({ guide, card }) => ({
     name: guide.name, cost: requestExampleTiti(guide.modelId)!, accent: card.accent,
   }));
-  const sources = comparisonSources(article);
+  const { citations, furtherReading } = comparisonSources(article);
   const related = [...comparisons].filter(([key, other]) =>
     key !== slug && ("picks" in article
       ? other.models.every(model => modelKeys.includes(model))
@@ -53,8 +52,8 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
         mainEntityOfPage: canonical, headline: article.headline, description: article.meta.desc,
         image: canonical + "/preview.png", inLanguage: "en", dateModified: comparisonDate,
         author: organization, publisher: organization,
-        about: models.map(({ guide, reference }) => ({ "@type": "Thing", name: guide.name, sameAs: reference })),
-        citation: sources.map(source => source.url),
+        about: models.map(({ guide }) => ({ "@type": "Thing", name: guide.name })),
+        citation: citations,
       },
       {
         "@type": "BreadcrumbList",
@@ -127,9 +126,9 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
             {article.decisions.map(item => <div key={item.title}><h3>{item.title}</h3><p>{item.body}</p></div>)}
           </>
         )}
-        <div className={css.evidence}>
+        <div id="sources" className={css.evidence}>
           <h3>{"picks" in article ? "What the evidence shows" : "What OpenAI reports"}</h3>
-          <p>{article.evidence} <a href="#sources">See the sources</a>.</p>
+          <p>{article.evidence}</p>
         </div>
       </section>
 
@@ -176,12 +175,14 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
           </details>
         ))}
       </section>
-      <section aria-labelledby="sources">
-        <h2 id="sources">Sources and further reading</h2>
-        <ul className={styles.links}>
-          {sources.map(({ label, url }) => <li key={url}><a href={url}>{label}</a></li>)}
-        </ul>
-      </section>
+      {furtherReading.length > 0 && (
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading">Further reading</h2>
+          <ul className={styles.links}>
+            {furtherReading.map(({ label, url }) => <li key={url}><a href={url}>{label}</a></li>)}
+          </ul>
+        </section>
+      )}
       <section aria-labelledby="related">
         <h2 id="related">Related comparisons</h2>
         <ul className={styles.links}>

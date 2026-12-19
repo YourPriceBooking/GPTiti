@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   comparisonGroups, comparisonName, comparisons, comparisonsFor, comparisonSources,
 } from "../components/AIModelGuide/comparisons";
-import { modelGuides } from "../components/AIModelGuide/modelGuides";
+import { modelCitations, modelGuides } from "../components/AIModelGuide/modelGuides";
 import { findModelCard } from "../config/modelDiscovery";
 import { requestCostLabel, requestExampleTiti } from "../config/modelPricing.config";
 import { blockIndexing, frontendUrl } from "../config/publicSite.json";
@@ -47,15 +47,26 @@ test("the guide groups link each comparison once with the matching heading", () 
   for (const { slug, label } of links) assert.equal(label, comparisons.get(slug)?.headline);
 });
 
-test("sources and article citations use distinct release, model and selection pages", () => {
+test("model guides credit OpenAI in the text and cite its publications without URLs", () => {
+  for (const guide of modelGuides.values()) {
+    assert.match(guide.documented, /OpenAI/);
+    const citations = modelCitations([guide]);
+    assert.deepEqual(citations, [`OpenAI. ${guide.releaseTitle}`, `OpenAI. ${guide.name} model reference`]);
+    assert.doesNotMatch(citations.join(" "), /https?:|www\./i);
+  }
+});
+
+test("comparisons retain distinct text citations even when two models share a release", () => {
   for (const article of comparisons.values()) {
-    const urls = comparisonSources(article).map(source => source.url);
-    assert.equal(new Set(urls).size, urls.length);
-    assert.ok(urls.every(url => !url.includes("/pricing")));
+    const { citations, furtherReading } = comparisonSources(article);
+    assert.match(article.evidence, /OpenAI/);
+    assert.equal(new Set(citations).size, citations.length);
+    assert.ok(citations.includes("OpenAI. Model selection"));
+    assert.doesNotMatch(citations.join(" "), /https?:|www\./i);
+    assert.deepEqual(furtherReading, []);
     for (const slug of article.models) {
       const guide = modelGuides.get(slug)!;
-      assert.ok(urls.includes("https://openai.com/index/" + guide.release + "/"));
-      assert.ok(urls.includes("https://developers.openai.com/api/docs/models/" + guide.modelId));
+      for (const title of modelCitations([guide])) assert.ok(citations.includes(title));
     }
   }
 });

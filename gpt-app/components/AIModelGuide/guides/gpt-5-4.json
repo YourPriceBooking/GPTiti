@@ -8,7 +8,6 @@
   "headline": "GPT-5.4 for spreadsheet formulas and reports",
   "lead": "Use GPT-5.4 when a table needs to become a defensible answer. It can help you choose a formula, explain the denominator and draft the paragraph that accompanies the result. It works particularly well when the reader needs to trace a statement back to the figures behind it.",
   "documented": "OpenAI describes GPT-5.4 as a model for professional work and specifically discusses spreadsheet, presentation and document tasks in its release. In GPTiTi you can start with a small table of values or a pasted formula and make the result easy to check by hand.",
-  "release": "introducing-gpt-5-4",
   "releaseTitle": "Introducing GPT-5.4",
   "uses": [
     {

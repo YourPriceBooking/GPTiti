@@ -35,7 +35,7 @@ const coding: TaskGuide = {
       advice: "Give Sol the function signature, one failing input and a behavior that must remain unchanged. Ask for a minimal patch and a regression test. If the proposed edit starts changing callers, pause and check the shared contract before widening the patch.",
     },
   ],
-  evidence: "OpenAI reports that GPT-6.3 Astra scored 89.6% on the Vals AI Code Migration benchmark, which tests whether a rewrite preserves behavior across languages. In a separate evaluation, FrontierCode 2.0, GPT-6.2 Sol came within half a point of GPT-6.2 Astra at maximum reasoning effort. Those tests cover different jobs. Neither score predicts the chance of a particular patch passing your test suite.",
+  evidence: "OpenAI’s GPT-6.3 Astra release reports a score of 89.6% on the Vals AI Code Migration benchmark, which tests whether a rewrite preserves behavior across languages. The GPT-6.2 release reports that Sol came within half a point of Astra on FrontierCode 2.0 at maximum reasoning effort. Those tests cover different jobs. Neither score predicts the chance of a particular patch passing your test suite.",
   costNote: "The fixed example puts four Sol requests at the same cost as one request to either Astra version. A real debug session can include a long trace in every follow-up. Compare the TITI spent until the patch passes, and record how many files you had to review.",
   examples: [
     {

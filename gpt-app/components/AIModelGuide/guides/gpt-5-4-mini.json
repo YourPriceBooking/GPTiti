@@ -8,7 +8,6 @@
   "headline": "GPT-5.4 Mini for quick coding, summaries and focused edits",
   "lead": "GPT-5.4 Mini is a good choice when you can show the whole task in one example and quickly check the answer. A function with a known edge case, a paragraph that needs trimming or a short set of notes all fit that pattern.",
   "documented": "OpenAI describes GPT-5.4 mini as a faster, more efficient member of the GPT-5.4 family and highlights coding and image understanding. Its release evaluations also show places where the full-size model performs better. Use a small representative task to see whether Mini meets your quality bar.",
-  "release": "introducing-gpt-5-4-mini-and-nano",
   "releaseTitle": "Introducing GPT-5.4 mini and nano",
   "uses": [
     {

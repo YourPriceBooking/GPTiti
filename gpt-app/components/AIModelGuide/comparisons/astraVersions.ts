@@ -24,7 +24,7 @@ const astraVersions: Comparison = {
       body: "If your 6.2 Astra workflow already reconciles a weekly report, keep one completed example as a control. Give each model the same new figures and a blank copy of the template. Check which answer keeps the definitions intact and identifies a missing denominator. Changing models is useful if it saves corrections or catches an error you used to find by hand.",
     },
   ],
-  evidence: "OpenAI compared websites produced for 855 prompts. Reviewers preferred the GPT-6.3 Astra version in nearly four out of five comparisons with GPT-6.2 Astra. That finding concerns the sites reviewers saw. It leaves questions about keyboard navigation, calculation accuracy and compliance with your design system for you to test. OpenAI’s 6.2 release also describes its work on documents and spreadsheets that must follow a supplied template.",
+  evidence: "In its GPT-6.3 Astra announcement, OpenAI describes a review of websites generated from 855 prompts. Reviewers preferred the GPT-6.3 Astra version in nearly four out of five comparisons with GPT-6.2 Astra. That finding concerns the sites reviewers saw. It leaves questions about keyboard navigation, calculation accuracy and compliance with your design system for you to test. OpenAI’s 6.2 release also describes its work on documents and spreadsheets that must follow a supplied template.",
   costNote: "The two models have matching standard input and output rates. GPTiTi currently requests low reasoning effort for 6.3 Astra and medium for 6.2 Astra. The shared illustration holds the token counts constant. A different number of reasoning tokens, a longer answer or a second attempt can change the cost of the finished task.",
   examples: [
     {

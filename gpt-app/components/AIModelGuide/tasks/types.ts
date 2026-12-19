@@ -21,5 +21,5 @@ export type TaskGuide = {
     sample?: "tickets" | "workbook" | "document";
   }[];
   faq: { question: string; answer: string }[];
-  extraSources?: { label: string; url: string }[];
+  extraSources?: ({ label: string; url: string } | { citation: string })[];
 };
