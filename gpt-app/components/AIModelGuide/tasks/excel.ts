@@ -35,7 +35,7 @@ const excel: TaskGuide = {
       advice: "Include the axes, legend and nearby units. Ask Terra to identify the series behind each number and flag any label it cannot read. If a bar looks too short, inspect the chart’s source range and any active filters in Excel before changing the underlying figures.",
     },
   ],
-  evidence: "OpenAI reports a mean score of 87.3% for GPT-5.4 on an internal set of spreadsheet modeling tasks. Its GPT-6.2 release describes workbooks that combine multiple sources and follow an existing template. The recommendations for GPT-6.3 Astra and Terra draw on their documented coding and visual reasoning strengths. The four models have no common score in these sources for the workbook below.",
+  evidence: "In its GPT-5.4 release, OpenAI reports a mean score of 87.3% on an internal set of spreadsheet modeling tasks. Its GPT-6.2 release describes workbooks that combine multiple sources and follow an existing template. The recommendations for GPT-6.3 Astra and Terra draw on their documented coding and visual reasoning strengths. The workbook below is a GPTiTi exercise you can use to compare all four models on the same task.",
   costNote: "A pasted formula and a few rows often reveal a reference error. For a multi-sheet total, include the formulas it depends on. Both Astra versions have the same catalog estimate, but longer inputs and follow-up checks can change the final cost.",
   examples: [
     {

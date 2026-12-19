@@ -1,5 +1,5 @@
 // OpenAI Standard, short context, USD per million uncached tokens (2026-12-17).
-// See the individual model references at https://developers.openai.com/api/docs/models/<modelId>
+// Source: OpenAI's individual model references.
 // The public GPTiTi catalog exposes enabled IDs, not the billing rates. Its
 // legacy "tokens" values are display samples, not input/output prices.
 type Rates = { input: number; output: number };
@@ -20,8 +20,7 @@ const TITI_PER_USD = 100_000;
 const EXAMPLE_INPUT = 40; // 30 English words ≈ 40 input tokens.
 // Medium is adaptive, not a price multiplier. Use an explicit comparison
 // scenario, not a measured average or a change to the server's effort.
-// The reasoning allowance is illustrative, from the usage example at
-// https://developers.openai.com/api/docs/guides/reasoning/#managing-the-context-window
+// The sample allowance follows the context window example in OpenAI's reasoning guide.
 const REPLY_TOKENS = 300;
 const MEDIUM_REASONING_TOKENS = 1_024;
 const EXAMPLE_OUTPUT = REPLY_TOKENS + MEDIUM_REASONING_TOKENS;

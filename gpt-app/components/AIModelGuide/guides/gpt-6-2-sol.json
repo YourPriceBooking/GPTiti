@@ -9,7 +9,6 @@
   "headline": "GPT-6.2 Sol for everyday work and project planning",
   "lead": "Choose GPT-6.2 Sol when you know what has to get done and need to coordinate several pieces of it. It can turn rough meeting notes into an action list, use the list to draft an update, and revise both when a deadline moves. Its value here is keeping the deliverables consistent.",
   "documented": "OpenAI presents GPT-6.2 Sol as its everyday model for work that can involve several steps, including coding. The release describes improvements in carrying projects through to completion. A useful chat assignment is a plan with explicit dependencies and a short update for the people doing the work.",
-  "release": "introducing-gpt-6-2-astra-sol",
   "releaseTitle": "Introducing GPT-6.2 Astra and Sol",
   "uses": [
     {

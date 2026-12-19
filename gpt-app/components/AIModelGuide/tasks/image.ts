@@ -52,7 +52,7 @@ const image: TaskGuide = {
     { question: "Should I upload an image or a spreadsheet for a chart?", answer: "Use the image to check appearance, labeling and what a reader might infer. For exact totals or a recalculation, supply the underlying rows and formulas. If you have both, ask the model to find differences between the numbers and the chart." },
   ],
   extraSources: [
-    { label: "OpenAI guidance on image inputs and vision limitations", url: "https://developers.openai.com/api/docs/guides/images-vision" },
+    { citation: "OpenAI. Images and vision" },
   ],
 };
 

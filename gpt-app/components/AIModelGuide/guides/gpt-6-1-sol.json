@@ -9,7 +9,6 @@
   "headline": "GPT-6.1 Sol for writing briefs and rewriting technical material",
   "lead": "Use GPT-6.1 Sol when the hard part of writing is understanding the source. It can turn a specification, change log or set of reviewer notes into a brief for someone who needs to act on it. Give it the exact material and say what the reader must understand by the end.",
   "documented": "OpenAI describes GPT-6.1 Sol as capable of complex coding and professional work. Its release also discusses document comprehension. A useful application of those abilities is explaining a technical change while preserving its scope, exceptions and evidence.",
-  "release": "introducing-gpt-6-1-sol",
   "releaseTitle": "Introducing GPT-6.1 Sol",
   "uses": [
     {

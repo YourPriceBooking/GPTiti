@@ -9,7 +9,6 @@
   "headline": "GPT-6.1 Terra for document editing, charts and screenshots",
   "lead": "Choose GPT-6.1 Terra when an edit depends on both what the page says and what the reader sees. It can help turn a chart into a precise caption, rewrite instructions around a screenshot, or reorganize a dense document. Give it the passage and the image or labels the passage describes.",
   "documented": "OpenAI identifies visual interpretation and natural writing as strengths of GPT-6.1 Terra. Its introduction discusses examples involving technical drawings and written communication. Those capabilities are particularly useful together when the words in a document must agree with its visuals.",
-  "release": "introducing-gpt-6-1-terra",
   "releaseTitle": "Introducing GPT-6.1 Terra",
   "uses": [
     {

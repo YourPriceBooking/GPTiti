@@ -28,7 +28,7 @@ const mini54: Comparison = {
       body: "Mini can explain a single formula if you provide the column meanings. Use the full model when one tab lists orders, another lists returned units and the report labels both as transactions. Ask it to state the unit of each column before calculating. Recalculate the answer in the sheet and check one row by hand.",
     },
   ],
-  evidence: "OpenAI tested both models at xhigh reasoning effort. On SWE-Bench Pro Public, Mini scored 54.4% and GPT-5.4 scored 57.7%. On the MRCR v2 eight-needle retrieval task at 64K–128K tokens, the scores were 47.7% and 86.0%. The much wider gap in the second test matters when you have to find scattered details. These benchmark percentages do not predict the accuracy of an individual document review.",
+  evidence: "OpenAI’s GPT-5.4 mini and nano announcement compares both models at xhigh reasoning effort. On SWE-Bench Pro Public, Mini scored 54.4% and GPT-5.4 scored 57.7%. On the MRCR v2 eight-needle retrieval task at 64K–128K tokens, the scores were 47.7% and 86.0%. The much wider gap in the second test matters when you have to find scattered details. These benchmark percentages do not predict the accuracy of an individual document review.",
   costNote: "At equal token counts GPT-5.4 costs about 3.3 times as much as Mini. Repeating a short edit can still be economical. When each retry needs the same long source, compare the total after every correction. Reducing the input helps only if the omitted passages cannot change the answer.",
   examples: [
     {

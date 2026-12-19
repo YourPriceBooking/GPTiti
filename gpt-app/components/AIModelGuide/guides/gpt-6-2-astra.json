@@ -9,7 +9,6 @@
   "headline": "GPT-6.2 Astra for complex analysis and decisions",
   "lead": "Choose GPT-6.2 Astra when several reasonable answers compete and the recommendation has to survive a change in assumptions. A good assignment is a decision memo that a colleague can challenge. Give Astra the options, the evidence and the conditions under which you would change your mind.",
   "documented": "OpenAI describes GPT-6.2 Astra as a model for demanding projects involving documents and software. Its release notes highlight how closely it follows a supplied template. That makes an existing decision memo or review rubric a useful starting point for your own analysis.",
-  "release": "introducing-gpt-6-2-astra-sol",
   "releaseTitle": "Introducing GPT-6.2 Astra and Sol",
   "uses": [
     {

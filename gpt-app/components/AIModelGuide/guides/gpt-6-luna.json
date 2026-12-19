@@ -9,7 +9,6 @@
   "headline": "GPT-6 Luna for quick replies, translation and data extraction",
   "lead": "GPT-6 Luna is the default chat model in GPTiTi. It works well for short, repeatable tasks like drafting a polite reply, translating a message in a specific tone or extracting names and dates. Give Luna an example of the format you want so you can check each result quickly.",
   "documented": "OpenAI positions GPT-6 Luna as an efficient model for focused work at volume. Its family announcement discusses how different sizes suit different workloads. Short translations and message extraction are practical ways to apply that focus in GPTiTi.",
-  "release": "introducing-gpt-6-sol-and-luna",
   "releaseTitle": "Introducing GPT-6 Sol and Luna",
   "uses": [
     {

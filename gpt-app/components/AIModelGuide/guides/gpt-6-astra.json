@@ -9,8 +9,7 @@
   "headline": "GPT-6 Astra for step-by-step problem solving",
   "lead": "Use GPT-6 Astra when you can describe a difficult problem but several explanations fit what you see. It can help you build a test that distinguishes those explanations. This is particularly valuable when guessing wrong would mean changing the wrong part of a process.",
   "documented": "OpenAI’s model reference identifies complex reasoning and coding as strengths. Its launch article describes work in mathematics, software engineering and professional tasks. In chat, a practical way to use that reasoning is to ask for a testable explanation with observable predictions.",
-  "release": "gpt-6-astra",
-  "releaseTitle": "OpenAI’s introduction to GPT-6 Astra",
+  "releaseTitle": "GPT-6 Astra: A new generation of intelligence",
   "uses": [
     {
       "heading": "Diagnose a process that fails only sometimes",

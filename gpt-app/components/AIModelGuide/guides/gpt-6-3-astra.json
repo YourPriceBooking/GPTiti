@@ -9,7 +9,6 @@
   "headline": "How to use GPT-6.3 Astra for coding, UI design and research",
   "lead": "A checkout records the same purchase twice. A card grid looks right on a laptop but clips the price on a phone. Choose GPT-6.3 Astra when you can show it a failure, explain what should happen and test the proposed fix. A short log or a screenshot with dimensions gives it a useful starting point.",
   "documented": "OpenAI highlights GPT-6.3 Astra’s ability to follow conventions in an existing project, check its work and change course when a check fails. In GPTiTi, you can put that to use by sharing a working example alongside the broken one, then bringing the result of your own test back to the same chat.",
-  "release": "introducing-gpt-6-3-astra",
   "releaseTitle": "Introducing GPT-6.3 Astra",
   "uses": [
     {

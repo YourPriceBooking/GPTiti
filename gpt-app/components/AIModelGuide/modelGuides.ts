@@ -19,7 +19,6 @@ export type ModelGuide = {
   headline: string;
   lead: string;
   documented: string;
-  release: string;
   releaseTitle: string;
   uses: GuidePoint[];
   limits: GuidePoint[];
@@ -35,3 +34,9 @@ const articles: ModelGuide[] = [
 export const modelGuides = new Map(
   articles.map((guide) => [guide.modelId.replaceAll(".", "-"), guide]),
 );
+
+export function modelCitations(guides: ModelGuide[]) {
+  // Several models can share the same announcement.
+  const titles = new Set(guides.flatMap(guide => [guide.releaseTitle, `${guide.name} model reference`]));
+  return Array.from(titles, title => `OpenAI. ${title}`);
+}

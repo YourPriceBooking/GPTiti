@@ -28,7 +28,7 @@ const astraUpgrade: Comparison = {
       body: "Keep a normal case, a case on the boundary and a case that should be rejected. Hide the accepted answers during the comparison. Record whether each model gets the decision right and how many corrections it takes. If the newer model changes a decision, check which rule caused the difference before replacing the old workflow.",
     },
   ],
-  evidence: "OpenAI reports 97.6% for GPT-6 Astra on FrontierMath Tier 4 (v2), using the best score across the effort settings it tested. That result measures advanced mathematics. The GPT-6.3 Astra model reference highlights following project conventions, checking work and changing approach after a failed check. Neither source establishes which model will handle your particular business rules more accurately.",
+  evidence: "In its GPT-6 Astra launch report, OpenAI gives a FrontierMath Tier 4 (v2) score of 97.6%. This was the best result across the reasoning settings tested. That result measures advanced mathematics. The GPT-6.3 Astra model reference highlights following project conventions, checking work and changing approach after a failed check. Neither source establishes which model will handle your particular business rules more accurately.",
   costNote: "The catalog rounds the GPT-6 Astra example to the nearest hundred TITI. GPTiTi currently uses medium reasoning effort for GPT-6 Astra and low for GPT-6.3 Astra. Count every follow-up when comparing the cost of a completed task.",
   examples: [
     {
