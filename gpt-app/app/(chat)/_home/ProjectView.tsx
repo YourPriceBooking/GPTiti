@@ -36,6 +36,12 @@ export default function ProjectView({ ctrl }: { ctrl: HomeController }) {
         onRenameProject={ctrl.handleRenameProject}
         onDeleteProject={ctrl.handleDeleteProject}
         inputProps={{
+          feedback: ctrl.streamError && (
+            <div className={styles.streamNotice} role="alert">
+              <span>{ctrl.streamError}</span>
+              <button type="button" onClick={ctrl.clearStreamError}>Dismiss</button>
+            </div>
+          ),
           hasInput: ctrl.hasInput,
           onChange: ctrl.handleChange,
           onSend: (_message, imageUrls, imageFiles, libraryFiles) =>

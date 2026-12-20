@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { composerIdentity } from "@/lib/chat/composerIdentity";
+import { chatLocale, effortLabel } from "@/lib/chat/reasoning";
 
 import FileWorkspace from "@/components/Files/FileWorkspace";
 import BalanceNoticeModal from "@/components/BalanceNotice/BalanceNoticeModal";
@@ -44,6 +45,28 @@ export default function ChatView({
   const isSectionVisible = focusOnly ? true : ctrl.isSectionVisible;
 
   const dockHidden = focusOnly ? showMainSection : ctrl.dockHidden;
+  const dockRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    const anchor = messagesEndRef.current;
+    const container = scrollContainerRef.current;
+    if (!dock || !anchor || !container || dockHidden || !hasMessages) return;
+    const reserveSpace = () => {
+      // Keep the last message clear of the variable-height composer. Readers
+      // who have scrolled up should stay exactly where they are.
+      const atBottom = container.scrollHeight - container.scrollTop - container.clientHeight <= 32;
+      anchor.style.minHeight = `${dock.offsetHeight + 12}px`;
+      if (atBottom) container.scrollTop = container.scrollHeight;
+    };
+    reserveSpace();
+    const observer = new ResizeObserver(reserveSpace);
+    observer.observe(dock);
+    return () => {
+      observer.disconnect();
+      anchor.style.removeProperty("min-height");
+    };
+  }, [dockHidden, hasMessages, messagesEndRef, scrollContainerRef]);
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -95,7 +118,9 @@ export default function ChatView({
         <div><strong>Continue preparing your files</strong><span className={styles.ocrRecoveryBadge}>Saved in this tab</span></div>
         <p>{ctrl.recoveredPreparation.files.map(f => f.originalName).join(' · ')}</p>
         <blockquote>{ctrl.recoveredPreparation.text}</blockquote>
-        <p>Model: {ctrl.recoveredPreparation.modelId}. We’ll check the saved files, finish preparation and send this message to its original chat only when everything is ready. No new upload is needed.</p>
+        <p><bdi dir="ltr">{ctrl.recoveredPreparation.modelId}</bdi>
+          {ctrl.recoveredPreparation.reasoningEffort && <> · {effortLabel(ctrl.recoveredPreparation.reasoningEffort, chatLocale())}</>}.
+          {" "}We’ll check the saved files, finish preparation and send this message to its original chat only when everything is ready. No new upload is needed.</p>
         <div className={styles.ocrRecoveryActions}>
           <button type="button" onClick={() => void ctrl.resumePreparation()}>Continue and send</button>
           <button type="button" onClick={ctrl.discardPreparation}>Dismiss saved draft</button>
@@ -177,7 +202,7 @@ export default function ChatView({
           />
         )}
 
-        {!ctrl.restoringActiveChat &&
+        {!ctrl.restoringActiveChat && !ctrl.isNewChat &&
           activeChat &&
           activeChat.messages.length > 0 && (
             <MessageList
@@ -262,6 +287,7 @@ export default function ChatView({
       )}
 
       <div
+        ref={dockRef}
         className={styles.inputDock}
         style={ctrl.restoringActiveChat ? { display: "none" } : undefined}
       >

@@ -15,6 +15,7 @@ import storage from "redux-persist/lib/storage";
 import { authReducer } from "./auth/slice";
 import { chatReducer } from "./chat/slice";
 import { modelReducer } from "./model/slice";
+import { draftChoicesReducer } from "./model/draftChoices";
 import { migrateModelSelection } from "./model/migrate";
 import { tokensReducer } from "./tokens/slice";
 import { uiReducer } from "./ui/slice";
@@ -79,6 +80,7 @@ const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
   chat: persistReducer(chatPersistConfig, chatReducer),
   model: persistReducer(modelPersistConfig, modelReducer),
+  draftChoices: draftChoicesReducer,
   tokens: persistReducer(tokensPersistConfig, tokensReducer),
   projects: persistReducer(projectsPersistConfig, projectsReducer),
   ui: persistReducer(uiPersistConfig, uiReducer),

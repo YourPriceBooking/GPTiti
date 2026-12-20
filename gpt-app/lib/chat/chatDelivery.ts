@@ -76,15 +76,13 @@ export const fingerprintLocalFiles = (
 
 export const isSamePendingRequest = (
   turn: PendingChatTurn,
-  candidate: {
-    conversationId: string;
-    modelId: string;
-    message: string;
+  candidate: Pick<PendingChatTurn, "conversationId" | "modelId" | "reasoningEffort" | "message"> & {
     localFileFingerprints: readonly string[];
   },
 ): boolean =>
   turn.conversationId === candidate.conversationId &&
   turn.modelId === candidate.modelId &&
+  turn.reasoningEffort === candidate.reasoningEffort &&
   turn.message === candidate.message &&
   turn.localFileFingerprints.length === candidate.localFileFingerprints.length &&
   turn.localFileFingerprints.every(

@@ -41,6 +41,8 @@ import { isSelectableModel } from "@/config/models.config";
 import { inputKind, validateTextBytes } from "@/lib/files/input";
 
 import { useFileLimits } from "@/hooks/useFileLimits";
+import { useModelSwitch } from "@/hooks/useModelSwitch";
+import { chatLocale } from "@/lib/chat/reasoning";
 import { isFileDrag, droppedFiles } from "@/lib/files/drop";
 import { pastedFiles } from "@/lib/files/paste";
 import { validateServerFiles } from "@/lib/files/limits";
@@ -138,7 +140,7 @@ export default function InputBar({
   const fileLimits = useFileLimits(selectedModel, isLoggedIn ? userId : undefined);
   const activeChatId = useAppSelector(selectActiveChatId);
   const activeProjectId = useAppSelector(selectActiveProjectId);
-  const dictationScope = `${activeChatId ?? "new"}:${activeProjectId ?? "none"}:${selectedModel}`;
+  const dictationScope = `${activeChatId ?? "new"}:${activeProjectId ?? "none"}`;
   const dictation = useDictation(dictationScope, isLoggedIn);
   const { cancel: cancelRecording } = dictation;
   const voiceBusy = !["idle", "error"].includes(dictation.phase);
@@ -258,8 +260,15 @@ export default function InputBar({
 
   const limits = useMemo(() => getModelLimits(selectedModel), [selectedModel]);
   const catalog = useChatCatalog();
+  const choice = useModelSwitch();
+  const uk = chatLocale() === "uk";
   const listed = catalog.ids.includes(selectedModel);
-  const isUnavailable = !isSelectableModel(selectedModel) || (catalog.status === "ready" && !listed);
+  const isUnavailable = !choice.enabled && (!isSelectableModel(selectedModel) || (catalog.status === "ready" && !listed));
+  const textTooLong = limits.maxTextChars !== null && choice.textLength > limits.maxTextChars;
+  const incompatibleFile = fileLimits.status === "ready" && validateServerFiles(
+    [...images.map(item => item.file), ...files.map(item => item.file), ...savedFiles.map(libraryInput)],
+    fileLimits.limits,
+  );
   // Guests always reach the normal login gate, even while the public catalog loads.
   const catalogPending = isLoggedIn && !isUnavailable && !listed;
   const dictateButtonRef = useRegisterComposer(voiceBusy || isSending || isPreparing || isAiResponding);
@@ -494,7 +503,7 @@ export default function InputBar({
   };
 
   const handleSend = async () => {
-    if (isUnavailable || catalogPending || chatPreparing || isSendingRef.current || preparingRef.current || isAiResponding)
+    if (isUnavailable || choice.blocked || catalogPending || chatPreparing || isSendingRef.current || preparingRef.current || isAiResponding)
       return;
     const textarea = inputRef.current;
     if (textarea) {
@@ -710,7 +719,7 @@ export default function InputBar({
           selected={selectedModel}
           label={modelCard?.name ?? selectedModel}
           catalog={catalog}
-          disabled={voiceBusy || isSending || isPreparing || isAiResponding}
+          disabled={voiceBusy || isSending || isPreparing || isAiResponding || choice.rollback}
           onSelect={id => {
             onSelectModel(id);
             inputRef.current?.focus({ preventScroll: true });
@@ -767,7 +776,11 @@ export default function InputBar({
           ))}
         </div>
       )}
-      {attachmentError && <p className={styles.attachmentError} role="alert">{attachmentError}</p>}
+      {textTooLong && <p className={styles.attachmentError} role="status">
+        {uk ? "Скоротіть текст або виберіть іншу модель. Ліміт символів" :
+          "Shorten the text or choose another model. Character limit"} {limits.maxTextChars}.
+      </p>}
+      {(incompatibleFile || attachmentError) && <p className={styles.attachmentError} role="alert">{incompatibleFile || attachmentError}</p>}
       {(isPreparing || (isSending && (images.length > 0 || files.length > 0 || savedFiles.length > 0))) &&
         <p className={styles.attachmentStatus} role="status">{isPreparing ? "Preparing attachments…" : "Preparing attachments before sending…"}</p>}
       {images.length > 0 && (
@@ -1007,7 +1020,7 @@ export default function InputBar({
             <button
               type="button"
               className={`${styles.iconWrapper2} ${styles.controlButton}`}
-              disabled={chatPreparing || catalogPending || voiceBusy || isPreparing || isUnavailable}
+              disabled={chatPreparing || catalogPending || voiceBusy || isPreparing || isUnavailable || choice.blocked || textTooLong || !!incompatibleFile}
               aria-label="Send message"
               onClick={() => void handleSend()}
             >
@@ -1072,10 +1085,27 @@ export default function InputBar({
         </div>
       )}
 
-      {catalogPending && catalog.status === "error" && <p className={styles.attachmentStatus} role="status">
+      {(choice.blocked || (choice.enabled && catalog.status === "error")) && (
+        <div className={styles.choiceNotice} role="status">
+          {choice.rollback ? <>
+            <p>{uk ? "Перемикання тимчасово недоступне. Перевірте модель перед надсиланням." :
+              "Switching is temporarily unavailable. Check the model before sending."}</p>
+            {listed && !isUnavailable && catalog.status === "ready" &&
+              <button type="button" disabled={choice.busy} onClick={choice.acceptLegacy}>
+                {uk ? "Використати" : "Use"} <bdi dir="ltr">{modelCard?.name ?? selectedModel}</bdi>
+              </button>}
+          </> : <p>{catalog.status === "error"
+            ? uk ? "Не вдалося оновити список моделей. Чернетку збережено." : "Couldn’t refresh models. Your draft is safe."
+            : catalog.options[selectedModel]
+              ? uk ? "Виберіть доступний рівень міркування." : "Choose an available reasoning level."
+              : uk ? "Виберіть доступну модель, щоб продовжити цей чат." : "Select an available model to continue this chat."}</p>}
+          <button type="button" onClick={catalog.retry}>{uk ? "Оновити каталог" : "Refresh catalog"}</button>
+        </div>
+      )}
+      {!choice.enabled && !choice.rollback && catalogPending && catalog.status === "error" && <p className={styles.attachmentStatus} role="status">
         Couldn’t verify model availability. <button type="button" onClick={catalog.retry}>Retry</button>
       </p>}
-      {isUnavailable && (
+      {isUnavailable && !choice.rollback && (
         <div className={styles.unavailableModelOverlay}>
           <div className={styles.unavailableModelBadge}>
             <span className={styles.unavailableModelDot} />

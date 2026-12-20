@@ -17,7 +17,6 @@ import {
   setInputSent,
 } from "@/redux/chat/slice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { selectSelectedModel } from "@/redux/model/selectors";
 import { selectIsOverlayOpen } from "@/redux/ui/selectors";
 import { selectUser } from "@/redux/auth/selectors";
 import {
@@ -26,9 +25,8 @@ import {
   takeTokenHistoryDraft,
 } from "@/lib/tokenHistoryDraft";
 
-export function useInputDraft() {
+export function useInputDraft(selectedModel: string) {
   const dispatch = useAppDispatch();
-  const selectedModel = useAppSelector(selectSelectedModel);
   const isOverlayOpen = useAppSelector(selectIsOverlayOpen);
   const ownerId = useAppSelector(selectUser)?.id;
   const pathname = usePathname();
@@ -116,7 +114,7 @@ export function useInputDraft() {
       if (!textarea || textarea.value) return;
       const saved = takeTokenHistoryDraft(ownerId, pathname);
       if (!saved) return;
-      const text = LIBRARY_ENABLED ? saved.text : clipToModelLimit(saved.text);
+      const text = saved.text;
       textarea.value = text;
       textarea.setSelectionRange(
         Math.min(saved.selectionStart, text.length),
@@ -126,18 +124,7 @@ export function useInputDraft() {
       dispatch(bumpTemplateTick());
     });
     return () => cancelAnimationFrame(frame);
-  }, [ownerId, pathname, isOverlayOpen, clipToModelLimit, syncFromValue, dispatch]);
-
-  useEffect(() => {
-    if (LIBRARY_ENABLED) return;
-    const textarea = inputRef.current;
-    if (!textarea) return;
-    const clipped = clipToModelLimit(textarea.value);
-    if (clipped === textarea.value) return;
-    textarea.value = clipped;
-    syncFromValue(clipped);
-    dispatch(bumpTemplateTick());
-  }, [clipToModelLimit, syncFromValue, dispatch]);
+  }, [ownerId, pathname, isOverlayOpen, syncFromValue, dispatch]);
 
   useEffect(() => {
     if (isOverlayOpen) return;
@@ -200,6 +187,7 @@ export function useInputDraft() {
 
   return {
     inputRef,
+    inputCharCount,
     handleChange,
     insertTemplate,
     readDraftText,

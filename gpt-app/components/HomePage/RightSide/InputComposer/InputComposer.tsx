@@ -9,6 +9,8 @@ import styles from "./InputComposer.module.css";
 import { isSelectableModel } from "@/config/models.config";
 import { REQUEST_COST_DETAIL } from "@/config/modelPricing.config";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
+import { useModelSwitch } from "@/hooks/useModelSwitch";
+import { chatLocale } from "@/lib/chat/reasoning";
 
 type InputComposerProps = React.ComponentProps<typeof InputBar> & {
   feedback?: React.ReactNode;
@@ -36,6 +38,7 @@ export default function InputComposer({
   const modelAvailable = isSelectableModel(inputBarProps.selectedModel);
 
   const catalog = useChatCatalog();
+  const modelSwitch = useModelSwitch();
   const showCost = showEstimate && estimateSupported && estimatedTokens != null
     && catalog.ids.includes(inputBarProps.selectedModel);
 
@@ -64,7 +67,8 @@ export default function InputComposer({
         <InputBar
           {...inputBarProps}
           discovery={discovery}
-          onOpenModelPicker={discovery && showModelSelection ? onChooseModel : undefined}
+          onSelectModel={modelSwitch.enabled ? modelSwitch.selectModel : inputBarProps.onSelectModel}
+          onOpenModelPicker={modelSwitch.enabled || (discovery && showModelSelection) ? onChooseModel : undefined}
         />
       </div>
 
@@ -79,9 +83,11 @@ export default function InputComposer({
                 isProject ? styles.estimateProject : ""
               } ${showCost ? "" : styles.estimateHidden}`}
             >
-              {showCost && <>Estimated cost (Medium): ≈ {estimatedTokens.toLocaleString("en-US")} TITI</>}
+              {showCost && <>{modelSwitch.enabled
+                ? chatLocale() === "uk" ? "Приклад для середнього рівня ·" : "Medium example ·"
+                : "Estimated cost (Medium):"} ≈ {estimatedTokens.toLocaleString("en-US")} TITI</>}
             </span>
-            {showModelSelection && !discovery && (
+            {showModelSelection && !discovery && !modelSwitch.enabled && (
               <ChooseModelColumn
                 selectedModel={inputBarProps.selectedModel}
                 showEstimate={showEstimate}

@@ -472,7 +472,7 @@
     pointer-events: none;
   }
   .breadcrumbs {
-    padding-left: 52px;
+    padding-inline-start: 52px;
   }
   .breadcrumbIcon {
     width: 20px;

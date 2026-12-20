@@ -1,3 +1,5 @@
+import { REASONING_EFFORTS, readReasoningEffort, type ReasoningEffort } from "../lib/chat/reasoning";
+
 // Display metadata only. Sending uses the exact API modelId, never a label or a preview ID.
 export type DiscoveryGroup = "Chat" | "Images" | "Realtime" | "Voice to text" | "Custom";
 export type ModelCard = {
@@ -25,9 +27,46 @@ export const modelCards: ModelCard[] = [
   })),
 ];
 export const findModelCard = (id: string) => modelCards.find(card => card.id === id);
-export function enabledChatIds(payload: unknown): string[] {
+
+export type ModelOptions = {
+  reasoningEfforts: readonly ReasoningEffort[];
+  defaultReasoningEffort: ReasoningEffort;
+};
+
+function readModelOptions(row: Record<string, unknown>): ModelOptions | undefined {
+  if (row.enabled !== true || !Array.isArray(row.reasoningEfforts)) return;
+  const supported = new Set(row.reasoningEfforts);
+  const reasoningEfforts = REASONING_EFFORTS.filter(level => supported.has(level));
+  const defaultReasoningEffort = readReasoningEffort(row.defaultReasoningEffort);
+  if (!defaultReasoningEffort || !reasoningEfforts.includes(defaultReasoningEffort)) return;
+  return { reasoningEfforts, defaultReasoningEffort };
+}
+
+export function readChatCatalog(payload: unknown) {
   if (!payload || typeof payload !== "object" || !("success" in payload) || payload.success !== true ||
       !("chatModels" in payload) || !Array.isArray(payload.chatModels)) throw new Error("Invalid chat catalog");
-  const enabled = new Set(payload.chatModels.filter(row => row?.enabled === true).map(row => row.modelId));
-  return modelCards.filter(card => card.group === "Chat" && enabled.has(card.id)).map(card => card.id);
+
+  const modelSwitchEnabled = "modelSwitchEnabled" in payload && payload.modelSwitchEnabled === true;
+  const options: Record<string, ModelOptions> = Object.create(null);
+  const chat: ModelCard[] = [];
+  for (const card of modelCards) {
+    if (card.group !== "Chat") continue;
+    const rows = payload.chatModels.filter(row => row?.modelId === card.id);
+    if (!rows.some(row => row.enabled === true)) continue;
+
+    // Keep a broken enabled card visible for retry, but never allow it to supply a pair.
+    chat.push(card);
+    if (!modelSwitchEnabled) continue;
+    const variants = rows.map(readModelOptions);
+    const first = variants[0];
+    if (first && variants.every(other =>
+      other?.defaultReasoningEffort === first.defaultReasoningEffort &&
+      other.reasoningEfforts.join() === first.reasoningEfforts.join()
+    )) options[card.id] = first;
+  }
+  return { ids: chat.map(card => card.id), chat, modelSwitchEnabled, options };
+}
+
+export function enabledChatIds(payload: unknown): string[] {
+  return readChatCatalog(payload).ids;
 }

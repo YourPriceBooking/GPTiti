@@ -3,22 +3,26 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { discoveryGroups, modelCards, type ModelCard, type DiscoveryGroup } from "@/config/modelDiscovery";
-import { requestCostLabel, REQUEST_COST_NOTE } from "@/config/modelPricing.config";
+import { requestCostLabel } from "@/config/modelPricing.config";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
+import { useModelSwitch } from "@/hooks/useModelSwitch";
+import { chatLocale } from "@/lib/chat/reasoning";
 import { useComposerControls } from "./ComposerControls";
 import { ModelGlyph } from "./ModelGlyph";
+import { modelSubtitle, pickerText } from "./pickerText";
 import { TOOLTIP_CLOSE_DELAY_MS, TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./NewChatModels.module.css";
 
-const guideLabel = "Read model guide ↗";
-
-function Choice({ card, selected, onPick, busy }: {
-  card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean;
+function Choice({ card, selected, onPick, busy, unavailable, active }: {
+  card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean; unavailable: boolean; active: boolean;
 }) {
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const mounted = phase !== "closed";
   const isChat = card.group === "Chat";
+  const checked = selected === card.id && !unavailable;
+  const uk = chatLocale() === "uk";
+  const guideLabel = uk ? "Про модель ↗" : "Read model guide ↗";
   const phrases = mounted && isChat ? card.detail.split(/(?<=[.!?])\s+/) : [];
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
@@ -68,17 +72,20 @@ function Choice({ card, selected, onPick, busy }: {
     };
   }, [mounted, close]);
   return <div className={styles.unit} style={{ "--accent": card.accent } as CSSProperties}
-    data-selected={selected === card.id}>
-    <button className={styles.pick} type="button" disabled={planned || busy}
-      aria-pressed={card.group === "Chat" ? selected === card.id : undefined} onClick={() => onPick(card)}>
+    data-selected={checked} data-unavailable={unavailable}>
+    <button className={styles.pick} type="button" disabled={planned || busy || unavailable}
+      aria-pressed={isChat ? checked : undefined} onClick={() => onPick(card)}>
       <span className={styles.mark}><ModelGlyph icon={card.icon} /></span>
-      <span className={styles.copy}><strong>{card.name}</strong><span>{card.subtitle}</span>
-        {isChat && <small>{requestCostLabel(card.id)}</small>}
-        {card.id === "dictation" && <small>No separate charge</small>}
-        {card.demoTokens !== undefined && <small>≈ {card.demoTokens.toLocaleString("en-US")} tokens · Demo</small>}
+      <span className={styles.copy}><strong><bdi dir="ltr">{card.name}</bdi></strong>
+        <span>{checked && active && <span className={styles.selected}>{uk ? "Обрано" : "Selected"} · </span>}{modelSubtitle(card)}</span>
+        {unavailable ? <small>{uk ? "Недоступна" : "Unavailable"}</small> : isChat && <small>
+          <bdi dir="ltr">{requestCostLabel(card.id)}{active && " · Medium"}</bdi>
+        </small>}
+        {card.id === "dictation" && <small>{uk ? "Без окремої оплати" : "No separate charge"}</small>}
+        {card.demoTokens !== undefined && <small>≈ {card.demoTokens.toLocaleString("en-US")} {uk ? "токенів · Демо" : "tokens · Demo"}</small>}
       </span>
-      {selected === card.id && <span className={styles.tick} aria-hidden="true">✓</span>}
-      {planned && <small className={styles.planned}>Planned</small>}
+      {checked && <span className={styles.tick} aria-hidden="true">✓</span>}
+      {planned && <small className={styles.planned}>{uk ? "У планах" : "Planned"}</small>}
     </button>
     <div className={styles.info} ref={wrap} onPointerEnter={e => {
       if (e.pointerType !== "mouse" || !window.matchMedia("(any-hover: hover)").matches) return;
@@ -97,7 +104,7 @@ function Choice({ card, selected, onPick, busy }: {
     }}
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget) && !hover.current) close(); }}>
       <button type="button" className={styles.eye} ref={trigger} aria-expanded={phase === "open"} aria-controls={mounted ? id : undefined}
-        aria-label={`About ${card.name}`}
+        aria-label={`${uk ? "Про" : "About"} ${card.name}`}
         onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setPhase("open"); }}
         onClick={() => {
           window.clearTimeout(hoverTimer.current);
@@ -106,11 +113,11 @@ function Choice({ card, selected, onPick, busy }: {
         }}>
         <ModelGlyph icon="eye" />
       </button>
-      {mounted && <div ref={detail} className={styles.detail} id={id} role="region" aria-label={`About ${card.name}`}
+      {mounted && <div ref={detail} className={styles.detail} id={id} role="region" aria-label={`${uk ? "Про" : "About"} ${card.name}`}
         data-phrase-reveal={isChat ? phase : undefined}
         style={isChat ? { "--last-phrase": phrases.length - 1 } as CSSProperties : undefined}
         onFocus={() => setPhase("open")}>
-        <strong>{card.name}</strong>
+        <strong><bdi dir="ltr">{card.name}</bdi></strong>
         <p>{isChat ? phrases.map((sentence, index) => (
           <span key={sentence} style={{ "--phrase-index": index } as CSSProperties}>{index > 0 && " "}{sentence}</span>
         )) : card.detail}</p>
@@ -131,8 +138,12 @@ type Selection = { selected: string; onSelect: (id: string) => void };
 function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void) {
   const catalog = useChatCatalog();
   const controls = useComposerControls();
+  const modelSwitch = useModelSwitch();
+  const active = catalog.modelSwitchEnabled;
+  const busy = !!controls?.busy || modelSwitch.rollback || (active && modelSwitch.busy);
+  const unavailable = (card: ModelCard) => active && card.group === "Chat" && !catalog.options[card.id];
   const pick = (card: ModelCard) => {
-    if (controls?.busy) return;
+    if (busy || unavailable(card)) return;
     if (card.id === "dictation") {
       const mic = controls?.mic;
       if (!mic || mic.disabled || mic.getAttribute("aria-label") !== "Dictate") return;
@@ -145,37 +156,45 @@ function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void)
     }
   };
   const choices = (cards: ModelCard[]) => cards.map(card =>
-    <Choice key={card.id} card={card} selected={selected} onPick={pick}
-      busy={!!controls?.busy || (card.id === "dictation" && (!controls || controls.mic.disabled))} />);
-  return { catalog, chat: catalog.chat, choices };
+    <Choice key={card.id} card={card} selected={selected} onPick={pick} unavailable={unavailable(card)} active={active}
+      busy={busy || (card.id === "dictation" && (!controls || controls.mic.disabled))} />);
+  return { catalog, chat: catalog.chat, choices, unavailable };
 }
 
-function ModelGroups({ catalog, chat, choices, query = "", category = "All" }:
+function ModelGroups({ catalog, chat, choices, unavailable, query = "", category = "All" }:
   ReturnType<typeof useModelChoices> & { query?: string; category?: DiscoveryGroup | "All" }) {
   const term = query.trim().toLowerCase();
+  const uk = chatLocale() === "uk";
+  const text = pickerText();
   const regions = discoveryGroups.flatMap(group => {
     if (category !== "All" && category !== group) return [];
     const cards = (group === "Chat" ? chat : modelCards.filter(c => c.group === group))
-      .filter(card => !term || (card.name + " " + card.subtitle).toLowerCase().includes(term));
+      .filter(card => !term || (card.name + " " + modelSubtitle(card)).toLowerCase().includes(term));
     if (!cards.length && (term || group !== "Chat")) return [];
-    return [<section key={group} aria-label={group} className={styles.group}>
-      <h3>{group}</h3>
-      {group === "Chat" && cards.length > 0 && <p className={styles.basis}>{REQUEST_COST_NOTE}</p>}
-      {group === "Chat" && catalog.status === "error" && <p role="status">Couldn’t refresh the model list. <button type="button" onClick={catalog.retry}>Retry</button></p>}
-      {group === "Chat" && !chat.length && catalog.status !== "error" && <p role="status">{catalog.status === "loading" ? "Loading models…" : "No chat models are available."}</p>}
+    return [<section key={group} aria-label={text.group(group)} className={styles.group}>
+      <h3>{text.group(group)}</h3>
+      {group === "Chat" && cards.length > 0 && <p className={styles.basis}>{text.costNote}</p>}
+      {group === "Chat" && (catalog.status === "error" || cards.some(unavailable)) && <p role="status">
+        {catalog.status === "error" && text.error}
+        <button type="button" onClick={catalog.retry}>
+          {catalog.modelSwitchEnabled ? text.refresh : text.retry}
+        </button>
+      </p>}
+      {group === "Chat" && !chat.length && catalog.status !== "error" && <p role="status">{catalog.status === "loading" ? text.loading : text.empty}</p>}
       <div className={styles.grid}>{choices(cards)}</div>
     </section>];
   });
-  return regions.length ? regions : <p role="status">No matching models.</p>;
+  return regions.length ? regions : <p role="status">{uk ? "Моделей не знайдено." : "No matching models."}</p>;
 }
 
 export default function NewChatModels({ selected, onSelect, openPicker, children }:
   Selection & { openPicker: () => void; children: ReactNode }) {
   const list = useModelChoices({ selected, onSelect });
+  const uk = chatLocale() === "uk";
   return <>
     {children}
     <div className={styles.library}>
-      <div className={styles.heading}><h2>Explore models</h2><button type="button" onClick={openPicker}>All models</button></div>
+      <div className={styles.heading}><h2>{uk ? "Огляд моделей" : "Explore models"}</h2><button type="button" onClick={openPicker}>{pickerText().allModels}</button></div>
       <ModelGroups {...list} />
     </div>
   </>;
@@ -187,11 +206,15 @@ export function AllModelsDialog({ selected, onSelect, onClose }: Selection & { o
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<DiscoveryGroup | "All">("All");
   const list = useModelChoices({ selected, onSelect }, onClose);
+  const uk = chatLocale() === "uk";
+  const text = pickerText();
+  const { refreshIfStale } = list.catalog;
   useLayoutEffect(() => {
+    void refreshIfStale();
     const el = dialog.current;
     el?.showModal();
     return () => { el?.close(); };
-  }, []);
+  }, [refreshIfStale]);
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={title} onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => {
       if (e.target === e.currentTarget) {
@@ -199,10 +222,10 @@ export function AllModelsDialog({ selected, onSelect, onClose }: Selection & { o
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) onClose();
       }
     }}>
-      <div className={styles.heading}><h2 id={title}>Choose a model</h2><button type="button" aria-label="Close model picker" onClick={onClose}>✕</button></div>
-      <input type="search" className={styles.search} aria-label="Search models" placeholder="Search models" value={query} onChange={e => setQuery(e.target.value)} />
-      <div className={styles.filters} aria-label="Filter models">{(["All", ...discoveryGroups] as const).map(g =>
-        <button key={g} type="button" aria-pressed={g === category} onClick={() => setCategory(g)}>{g}</button>)}</div>
+      <div className={styles.heading}><h2 id={title}>{uk ? "Вибрати модель" : "Choose a model"}</h2><button type="button" aria-label={uk ? "Закрити вибір моделі" : "Close model picker"} onClick={onClose}>✕</button></div>
+      <input type="search" className={styles.search} aria-label={uk ? "Пошук моделей" : "Search models"} placeholder={uk ? "Пошук моделей" : "Search models"} value={query} onChange={e => setQuery(e.target.value)} />
+      <div className={styles.filters} aria-label={uk ? "Фільтр моделей" : "Filter models"}>{(["All", ...discoveryGroups] as const).map(g =>
+        <button key={g} type="button" aria-pressed={g === category} onClick={() => setCategory(g)}>{text.group(g)}</button>)}</div>
       <ModelGroups {...list} query={query} category={category} />
     </dialog>
   );

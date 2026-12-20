@@ -45,7 +45,30 @@
 .currentModel[aria-expanded="true"] { background: #eaf2f2; }
 .currentModel[aria-expanded="true"] svg { transform: rotate(180deg); }
 .currentModel:disabled { cursor: default; }
-.currentModel ~ .composerBody { padding-top: 0; }
+.currentModel ~ .composerBody,
+[data-model-switch] ~ .composerBody { padding-top: 0; }
+
+.choiceNotice {
+  margin: 6px 16px 10px;
+  padding: 10px 12px;
+  color: #684817;
+  background: #fff7e8;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.choiceNotice button {
+  color: inherit;
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  padding-block: 4px;
+  margin-inline-end: 10px;
+}
+.choiceNotice button:focus-visible { outline: 2px solid currentColor; }
+.choiceNotice button:enabled { cursor: pointer; }
 
 @media (hover: hover) {
   .currentModel:enabled:hover { background: #edf2f7; }

@@ -1,4 +1,5 @@
 import React from "react";
+import type { ReasoningEffort } from "@/lib/chat/reasoning";
 import type { ProjectConversation, UploadedFile } from "@/types/api.types";
 
 export interface CustomScrollBarProps {
@@ -22,7 +23,10 @@ export type PendingChatTurn = {
   clientMessageId: string;
   turnId: string | null;
   conversationId: string;
+  // Redelivery always uses the original pair, even after a duplicate ACK.
   modelId: string;
+  reasoningEffort?: ReasoningEffort;
+  confirmedSelection?: { modelId: string; reasoningEffort?: ReasoningEffort };
   message: string;
   files: UploadedFile[];
   localFileFingerprints: string[];
@@ -50,6 +54,7 @@ export type Message = {
   tokens?: number;
   images?: string[];
   modelId?: string;
+  reasoningEffort?: ReasoningEffort;
   updatedAt?: string;
   streaming?: boolean;
   error?: string;
@@ -79,6 +84,7 @@ export type Chat = {
   messagesStatus: MessagesStatus;
   preview?: string;
   modelId?: string;
+  reasoningEffort?: ReasoningEffort;
   lastMessageAt?: string;
   lastRequestAt?: string;
   createdAt?: string;

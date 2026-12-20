@@ -18,6 +18,7 @@ import {
   selectAddChatsProjectId,
 } from "@/redux/ui/selectors";
 import { newestRequestAt } from "@/lib/projects/projectChatOrder";
+import { confirmedSelection } from "@/lib/chat/chatState";
 import type { Chat } from "@/types/types";
 
 export function useProjectChats() {
@@ -40,7 +41,7 @@ export function useProjectChats() {
           id: conv._id,
           title: loaded?.title ?? conv.title ?? null,
           preview: conv.summary,
-          modelId: conv.modelId ?? loaded?.modelId,
+          ...(confirmedSelection(loaded) ?? confirmedSelection(conv)),
           lastMessageAt: conv.lastMessageAt ?? loaded?.lastMessageAt,
           lastRequestAt: newestRequestAt(conv.lastRequestAt, loaded?.lastRequestAt),
           createdAt: conv.createdAt ?? loaded?.createdAt,
