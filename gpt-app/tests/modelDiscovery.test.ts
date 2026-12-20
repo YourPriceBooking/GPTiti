@@ -90,6 +90,7 @@ test("30-word Medium request comparisons cover each chat model, excluding previe
 });
 
 test("a longer draft changes input cost without multiplying the reply cost", () => {
+  assert.equal(getEstimatedTokens("gpt-6.3-astra", 68, 0), 5310);
   assert.equal(getEstimatedTokens("gpt-5.4", 30, 0), 1988);
   assert.equal(getEstimatedTokens("gpt-5.4", 31, 0), 1988);
   assert.equal(getEstimatedTokens("gpt-5.4", 320, 0), 2006);
