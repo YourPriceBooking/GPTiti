@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { DEFAULT_MODEL } from "@/config/models.config";
+import { effortExampleTiti } from "@/config/modelPricing.config";
 import type { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useModelSwitch } from "@/hooks/useModelSwitch";
 import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
@@ -41,7 +42,7 @@ function Check({ text }: { text?: string }) {
 }
 
 export default function ComposerModelPicker({ selected, label, catalog, disabled, onSelect, onOpenCatalog }: Props) {
-  const { enabled, effort, selectEffort, busy } = useModelSwitch();
+  const { enabled, effort, selectEffort, busy, textLength, imageCount } = useModelSwitch();
   const active = enabled && catalog.modelSwitchEnabled;
   const locale = chatLocale();
   const uk = locale === "uk";
@@ -95,6 +96,10 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
   const levelName = level ? effortLabel(level, locale) : !options ? text.unavailable : uk ? "Вибрати рівень" : "Choose level";
   const shortName = level === "none" ? effortLabel(level, "en") : levelName;
   const accessibleName = shortName === levelName ? levelName : `${shortName} · ${levelName}`;
+  const hasDraft = textLength > 0 || imageCount > 0;
+  const basis = hasDraft
+    ? uk ? "Приклади для вашої чернетки." : "Examples for your draft."
+    : uk ? "Приклади для короткого запиту." : "Examples for a short prompt.";
   return <div className={styles.controls} data-model-switch
     style={current ? { "--model-color": current.accent } as CSSProperties : undefined}>
     {picker}
@@ -102,16 +107,21 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
     <PickerMenu key={selected} title={title} label={`${title}: ${accessibleName}`}
       triggerClass={styles.trigger} disabled={disabled || busy || !options} onOpen={catalog.refreshIfStale}
       trigger={<><EffortIcon level={level} /><span>{shortName}</span></>}
-      hint={uk ? "Вищий рівень може збільшити час відповіді й витрати TITI." : "Higher reasoning effort may increase response time and TITI cost."}>
-      {close => options?.reasoningEfforts.map(item => (
-        <button key={item} className={styles.row} type="button" role="menuitemradio" tabIndex={-1}
-          aria-checked={item === level} onClick={() => { close(); selectEffort(item); }}>
+      hint={basis + (uk ? " Вищий рівень може збільшити час відповіді й витрати TITI." : " Higher reasoning effort may increase response time and TITI cost.")}>
+      {close => options?.reasoningEfforts.map(item => {
+        const cost = effortExampleTiti(selected, item, textLength, imageCount);
+        const checked = item === level;
+        return <button key={item} className={`${styles.row} ${styles.effortRow}`} type="button" role="menuitemradio" tabIndex={-1}
+          aria-checked={checked} onClick={() => { close(); selectEffort(item); }}>
           <EffortIcon level={item} />
-          <span>{effortLabel(item, locale)}</span>
-          {item === level ? <Check text={text.selected} />
-            : item === options.defaultReasoningEffort && <small className={styles.badge}>{text.default}</small>}
-        </button>
-      ))}
+          <span>
+            {effortLabel(item, locale)}
+            {!checked && item === options.defaultReasoningEffort && <small className={styles.badge}>{text.default}</small>}
+          </span>
+          {cost !== null && <bdi className={styles.cost} dir="ltr">≈ {cost.toLocaleString("en-US")} TITI</bdi>}
+          {checked && <Check />}
+        </button>;
+      })}
     </PickerMenu>
   </div>;
 }
