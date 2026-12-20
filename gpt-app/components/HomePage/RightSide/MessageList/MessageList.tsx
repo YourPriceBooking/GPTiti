@@ -13,6 +13,7 @@ import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
 import { TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import CollapsibleContent from "@/components/common/CollapsibleContent/CollapsibleContent";
 import MarkdownContent from "@/components/common/MarkdownContent/MarkdownContent";
+import { chatLocale, type ReasoningEffort } from "@/lib/chat/reasoning";
 import type { Message } from "@/types/types";
 
 type MessageListProps = {
@@ -20,7 +21,7 @@ type MessageListProps = {
   messages: Message[];
   isTyping?: boolean;
   onRetry: () => void;
-  onContinueReading: (id: string, modelId: string) => void;
+  onContinueReading: (id: string, modelId: string, reasoningEffort?: ReasoningEffort) => void;
   onCancelPending: () => void;
 };
 
@@ -219,8 +220,12 @@ export default function MessageList({
           return <UserMessage key={key} message={message} />;
         }
 
-        const continuation = message.webSources?.find(s => s.reading?.continueId)?.reading?.continueId;
-        const alreadyContinued = continuation && messages.some(m => m.role === "user" && m.clientMessageId === continuation);
+        const { modelId, reasoningEffort } = message;
+        const continueId = message.webSources?.find(s => s.reading?.continueId)?.reading?.continueId;
+        // Older history can expose the original turn ID only in the reading metadata.
+        const continuation = continueId && (message.turnId ?? continueId);
+        const alreadyContinued = continuation && messages.some(m =>
+          m.role === "user" && (m.clientMessageId === continuation || m.clientMessageId === continueId));
         const isWaiting = message.streaming && message.content.length === 0;
         return (
           <div key={key} className={styles.aiMessage}
@@ -237,14 +242,15 @@ export default function MessageList({
                     computation={message.computation}
                     webSources={message.webSources}
                     content={message.content}
-                    modelId={message.modelId}
+                    modelId={modelId}
+                    reasoningEffort={reasoningEffort}
                     updatedAt={message.updatedAt}
                   />
                 )}
-                {continuation && !alreadyContinued && message.modelId && !message.error && (
+                {continuation && !alreadyContinued && modelId && !message.error && (
                   <button type="button" className={styles.retryButton} disabled={isTyping || message.streaming}
-                    onClick={() => onContinueReading(continuation, message.modelId!)}>
-                    Continue reading
+                    onClick={() => onContinueReading(continuation, modelId, reasoningEffort)}>
+                    {chatLocale() === "uk" ? "Продовжити читання" : "Continue reading"}
                   </button>
                 )}
                 {message.error && (

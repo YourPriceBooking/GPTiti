@@ -2,6 +2,7 @@ import { readComputation, readComputationStatus } from "../computation/status";
 import { readWebSources, readWebStatus } from "../web/sources";
 import { OCR_ERROR_CODES } from "../files/preparation";
 import { readFiles, readFileResult } from "../files/types";
+import { readReasoningEffort, type ReasoningEffort } from "./reasoning";
 import type { UploadedFile } from "@/types/api.types";
 
 export const CHAT_PROTOCOL_VERSION = 2 as const;
@@ -82,6 +83,8 @@ export const CHAT_ERROR_CODES = [
   "INVALID_CONVERSATION_ID",
   "CONVERSATION_NOT_FOUND",
   "MODEL_NOT_AVAILABLE",
+  "MODEL_SWITCH_DISABLED",
+  "UNSUPPORTED_REASONING_EFFORT",
   "INSUFFICIENT_BALANCE",
   "BALANCE_LIMIT_EXCEEDED",
   "IDEMPOTENCY_CONFLICT",
@@ -113,6 +116,7 @@ export type AssistantMessageDTO = {
   role: "assistant";
   content: string;
   modelId: string;
+  reasoningEffort?: ReasoningEffort;
   tokens: number;
   turnId: string;
   createdAt: string;
@@ -129,6 +133,8 @@ export type ChatTurnSnapshot = {
   turnId: string;
   clientMessageId: string;
   conversationId: string;
+  modelId?: string;
+  reasoningEffort?: ReasoningEffort;
   status: ChatTurnStatus;
   attempt: number;
   lastSeq: number;
@@ -165,6 +171,7 @@ export type ChatSendPayload = {
   clientMessageId: string;
   conversationId: string;
   modelId: string;
+  reasoningEffort?: ReasoningEffort;
   message: string;
   files?: UploadedFile[];
 };
@@ -314,6 +321,7 @@ const readAssistantMessage = (value: unknown): AssistantMessageDTO | null => {
   const id = readNonEmptyString(value.id);
   const content = readString(value.content);
   const modelId = readNonEmptyString(value.modelId);
+  const reasoningEffort = readReasoningEffort(value.reasoningEffort);
   const tokens = readFiniteNumber(value.tokens);
   const turnId = readUuid(value.turnId);
   const createdAt = readNonEmptyString(value.createdAt);
@@ -338,6 +346,7 @@ const readAssistantMessage = (value: unknown): AssistantMessageDTO | null => {
     webSources: readWebSources(value.webSources),
     content,
     modelId,
+    ...(reasoningEffort && { reasoningEffort }),
     tokens,
     turnId,
     createdAt,
@@ -352,6 +361,8 @@ export const readChatTurnSnapshot = (
   const turnId = readUuid(value.turnId);
   const clientMessageId = readUuid(value.clientMessageId);
   const conversationId = readNonEmptyString(value.conversationId);
+  const modelId = readNonEmptyString(value.modelId);
+  const reasoningEffort = readReasoningEffort(value.reasoningEffort);
   const status = readNonEmptyString(value.status);
   const attempt = readPositiveInteger(value.attempt);
   const lastSeq = readNonNegativeInteger(value.lastSeq);
@@ -381,7 +392,7 @@ export const readChatTurnSnapshot = (
   const billing = value.billing === null ? null : readBilling(value.billing);
   const error = value.error === null ? null : readProtocolError(value.error);
   if (
-    (value.assistantMessage !== null && !assistantMessage) ||
+    (value.assistantMessage !== null && assistantMessage?.turnId !== turnId) ||
     (value.billing !== null && !billing) ||
     (value.error !== null && !error)
   ) {
@@ -392,13 +403,16 @@ export const readChatTurnSnapshot = (
     turnId,
     clientMessageId,
     conversationId,
+    ...(modelId && { modelId }),
+    ...(modelId && reasoningEffort && { reasoningEffort }),
     status: status as ChatTurnStatus,
     attempt,
     lastSeq,
     partialContent,
     ...(typeof value.cancelRequested === "boolean" && { cancelRequested: value.cancelRequested }),
     computationStatus: readComputationStatus(value.computationStatus),
-    webStatus: readWebStatus(value.webStatus),    assistantMessage,
+    webStatus: readWebStatus(value.webStatus),
+    assistantMessage,
     billing,
     error,
     createdAt,
@@ -539,14 +553,27 @@ export const readChatErrorEvent = (value: unknown): ChatErrorEvent | null => {
     : null;
 };
 
-export const makeChatSendEnvelope = (
-  payload: ChatSendPayload,
-): ChatSendEnvelope => ({
-  protocolVersion: CHAT_PROTOCOL_VERSION,
-  event: CHAT_SEND_EVENT,
-  type: "request",
-  payload,
-});
+export const makeChatSendEnvelope = ({
+  clientMessageId, conversationId, modelId, reasoningEffort, message, files,
+}: ChatSendPayload): ChatSendEnvelope => {
+  // Never downgrade a damaged persisted request to an effort-less legacy send.
+  if (reasoningEffort !== undefined && !readReasoningEffort(reasoningEffort)) {
+    throw new TypeError("Invalid reasoning effort in chat request.");
+  }
+  return {
+    protocolVersion: CHAT_PROTOCOL_VERSION,
+    event: CHAT_SEND_EVENT,
+    type: "request",
+    payload: {
+      clientMessageId,
+      conversationId,
+      modelId,
+      ...(reasoningEffort !== undefined && { reasoningEffort }),
+      message,
+      ...(files !== undefined && { files }),
+    },
+  };
+};
 
 export const makeChatCancelEnvelope = (turnId: string): ChatCancelEnvelope => ({
   protocolVersion: CHAT_PROTOCOL_VERSION,

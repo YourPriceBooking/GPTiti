@@ -7,5 +7,12 @@ export function composerIdentity(chat: Pick<Chat, 'id' | 'composerKey'> | null |
 }
 
 export function isUnsentPromotedDraft(chat: Pick<Chat, 'composerKey' | 'messages'> | null | undefined): boolean {
-  return Boolean(chat?.composerKey && chat.messages.length === 0);
+  if (!chat?.composerKey) return false;
+  const [user, assistant] = chat.messages;
+  // The first optimistic pair can still be rejected before admission. Keep
+  // the same editor (including its unuploaded files) until the server replies.
+  return !user || (chat.messages.length === 2 && user.role === "user" &&
+    user.deliveryStatus === "sending" && !!user.clientMessageId &&
+    assistant.role === "assistant" && assistant.clientMessageId === user.clientMessageId &&
+    !user.turnId && !assistant.turnId);
 }

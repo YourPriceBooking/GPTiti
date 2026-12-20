@@ -20,6 +20,7 @@ import {
 } from "@/redux/ui/slice";
 
 import { ComposerControlsProvider } from "@/components/HomePage/RightSide/NewChatModels/ComposerControls";
+import { ModelSwitchContext } from "@/hooks/useModelSwitch";
 import HomeModals from "./HomeModals";
 import { useHomeController, type HomeController } from "./useHomeController";
 import styles from "../page.module.css";
@@ -33,7 +34,11 @@ type AppShellProps = {
   children: (ctrl: HomeController) => ReactNode;
 };
 
-export default function AppShell({
+export default function AppShell(props: AppShellProps) {
+  return <ComposerControlsProvider><ShellContent {...props} /></ComposerControlsProvider>;
+}
+
+function ShellContent({
   chatId,
   projectId,
   chatLayout = false,
@@ -97,7 +102,7 @@ export default function AppShell({
   };
 
   return (
-    <ComposerControlsProvider>
+    <ModelSwitchContext.Provider value={ctrl.modelSwitch}>
       <HomeModals
         ctrl={ctrl}
         onProjectCreated={(createdId) => router.push(`/projects/${createdId}`)}
@@ -132,6 +137,6 @@ export default function AppShell({
           {children(ctrl)}
         </div>
       </div>
-    </ComposerControlsProvider>
+    </ModelSwitchContext.Provider>
   );
 }

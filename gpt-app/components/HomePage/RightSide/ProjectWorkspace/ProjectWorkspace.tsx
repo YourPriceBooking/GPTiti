@@ -35,7 +35,7 @@ type ProjectWorkspaceProps = {
   projectId: string;
   name: string;
   createdAt?: string;
-  inputProps: React.ComponentProps<typeof InputBar>;
+  inputProps: React.ComponentProps<typeof InputBar> & { feedback?: React.ReactNode };
   onChooseModel: () => void;
   showEstimate: boolean;
   estimateSupported?: boolean;

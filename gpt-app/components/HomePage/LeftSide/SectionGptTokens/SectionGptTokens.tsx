@@ -39,7 +39,7 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
         </div>
         {catalog.ids.includes(selectedModel) && (
           <p className={styles.paragraph}>
-            {requestCostLabel(selectedModel)} per request*
+            {requestCostLabel(selectedModel)} {catalog.modelSwitchEnabled ? "· Medium example" : "per request*"}
           </p>
         )}
       </article>

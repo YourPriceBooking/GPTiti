@@ -1,3 +1,5 @@
+import type { ReasoningEffort } from "@/lib/chat/reasoning";
+
 export interface UploadedFile {
   url: string;
   publicId?: string;
@@ -25,6 +27,7 @@ export interface Conversation {
   _id: string;
   title: string | null;
   modelId?: string;
+  reasoningEffort?: ReasoningEffort;
   summary?: string;
   archived?: boolean;
   project?: ConversationProject | null;
@@ -48,6 +51,7 @@ export interface ConversationMessage {
   role: "user" | "assistant";
   content: string;
   modelId?: string;
+  reasoningEffort?: ReasoningEffort;
   tokens?: number;
   clientMessageId?: string | null;
   turnId?: string | null;
@@ -122,6 +126,7 @@ export interface ProjectConversation {
   user?: string;
   title: string | null;
   modelId?: string;
+  reasoningEffort?: ReasoningEffort;
   summary?: string;
   archived?: boolean;
   project?: string;

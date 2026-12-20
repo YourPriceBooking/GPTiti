@@ -2,10 +2,15 @@
 
 import type { LibraryFile } from "@/lib/files/library";
 import { LIBRARY_ENABLED } from "@/lib/files/library";
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { composerIdentity, isUnsentPromotedDraft } from "@/lib/chat/composerIdentity";
 
+import { useComposerControls } from "@/components/HomePage/RightSide/NewChatModels/ComposerControls";
+import { continuationChoice } from "@/lib/chat/modelSelection";
+import type { ReasoningEffort } from "@/lib/chat/reasoning";
+import { ensureFreshCatalog, getChatCatalog } from "@/hooks/useChatCatalog";
+import { getAccountGeneration, isLogoutPending } from "@/lib/authSession";
 import { useModelMode } from "@/hooks/useModelMode";
 import { useChatStream } from "@/hooks/useChatStream";
 import { useChatRestore } from "@/hooks/useChatRestore";
@@ -24,6 +29,7 @@ import {
   selectHasInput,
   selectInputSent,
   selectIsTyping,
+  selectPendingTurns,
   selectTemplateTick,
 } from "@/redux/chat/selectors";
 import {
@@ -86,6 +92,7 @@ export function useHomeController() {
   const hasInput = useAppSelector(selectHasInput);
   const inputSent = useAppSelector(selectInputSent);
   const isTyping = useAppSelector(selectIsTyping);
+  const pendingTurns = useAppSelector(selectPendingTurns);
   const templateTick = useAppSelector(selectTemplateTick);
 
   const focusMode = useAppSelector(selectFocusMode);
@@ -100,21 +107,15 @@ export function useHomeController() {
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
   const accessTokenReady = useAppSelector(selectAccessTokenReady);
 
-  const draft = useInputDraft();
-  const { clearDraft } = draft;
-  const preserveDraftOnModelSwitch = useRef(false);
-  const { selectedModel, selectedModelGroup, selectModel: selectModelBase } = useModelSync({
-    onModelSwitched: () => {
-      if (!LIBRARY_ENABLED && !preserveDraftOnModelSwitch.current) clearDraft();
-    },
-  });
-  const selectModel = useCallback((model: string) => {
-    const savedText = preserveDraftOnModelSwitch.current ? draft.readDraftText() : null;
-    selectModelBase(model);
-    preserveDraftOnModelSwitch.current = false;
-    if (savedText) requestAnimationFrame(() => draft.insertTemplate(savedText));
-  }, [selectModelBase, draft]);
+  const sendCycleInFlightRef = useRef(false);
+  const [sending, setSending] = useState(false);
+  const setSendingLock = useCallback((locked: boolean) => {
+    sendCycleInFlightRef.current = locked;
+    setSending(locked);
+  }, []);
+  const controls = useComposerControls();
   const {
+    streamBusy,
     ensureConnectionReady,
     sendMessage,
     retryLastMessage,
@@ -130,9 +131,25 @@ export function useHomeController() {
     streamError,
     clearStreamError,
   } = useChatStream();
+  const { selectedModel, selectedModelGroup, modelSwitch, captureRequest, releaseChoice } =
+    useModelSync(sending || streamBusy || isTyping || !!controls?.busy);
+  const draft = useInputDraft(selectedModel);
+  const { clearDraft } = draft;
+  const preserveDraftOnModelSwitch = useRef(false);
+
+  function selectModel(model: string) {
+    const preserve = !modelSwitch.enabled && preserveDraftOnModelSwitch.current;
+    preserveDraftOnModelSwitch.current = false;
+    const savedText = preserve ? draft.readDraftText() : null;
+    modelSwitch.selectModel(model, () => {
+      if (!LIBRARY_ENABLED && !preserve) clearDraft();
+      if (savedText) requestAnimationFrame(() => draft.insertTemplate(savedText));
+    });
+  }
+
   const resumePreparation = useCallback(async () => {
     if (!recoveredPreparation || sendCycleInFlightRef.current) return false;
-    sendCycleInFlightRef.current = true;
+    setSendingLock(true);
     try {
       const accepted = await resumeSavedPreparation();
       if (accepted) {
@@ -140,13 +157,13 @@ export function useHomeController() {
         router.replace(`/chats/${recoveredPreparation.conversationId}`);
       }
       return accepted;
-    } finally { sendCycleInFlightRef.current = false; }
-  }, [recoveredPreparation, resumeSavedPreparation, draft, router]);
+    } finally { setSendingLock(false); }
+  }, [recoveredPreparation, resumeSavedPreparation, draft, router, setSendingLock]);
   const chooseCheaperModel = useCallback(() => {
-    preserveDraftOnModelSwitch.current = true;
+    preserveDraftOnModelSwitch.current = !modelSwitch.enabled;
     dismissBalanceNotice();
     dispatch(setIsModalOpen(true));
-  }, [dismissBalanceNotice, dispatch]);
+  }, [dismissBalanceNotice, dispatch, modelSwitch.enabled]);
   useEffect(() => {
     if (!isModalOpen) preserveDraftOnModelSwitch.current = false;
   }, [isModalOpen]);
@@ -195,8 +212,8 @@ export function useHomeController() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const sendCycleInFlightRef = useRef(false);
   const pendingProjectConversationRef = useRef<{
+    generation: number;
     projectId: string;
     conversationId: string;
   } | null>(null);
@@ -206,6 +223,7 @@ export function useHomeController() {
     activeChatMessagesStatus === "loading";
   const composerKey = composerIdentity(activeChat);
   const isNewChat = !activeChatLoading && (isDraftId(activeChatId) || isUnsentPromotedDraft(activeChat));
+  const showStartSection = isNewChat || activeChatMessageCount === 0;
   const isExistingChat = !!activeChat;
   const dockHidden = (isSectionVisible && focusMode) || isOverlayOpen;
 
@@ -216,34 +234,37 @@ export function useHomeController() {
   }, [isLoggedIn, accessTokenReady, dispatch]);
 
   useEffect(() => {
-    dispatch(setIsSectionVisible(activeChatMessageCount === 0));
+    dispatch(setIsSectionVisible(showStartSection));
     dispatch(setFocusMode(false));
-  }, [composerKey, activeChatMessageCount, dispatch]);
+  }, [composerKey, showStartSection, dispatch]);
 
   useEffect(() => {
-    if (restoringActiveChat || activeChatMessageCount === 0) return;
+    if (isNewChat || restoringActiveChat || activeChatMessageCount === 0) return;
     // Position the conversation immediately on load and message delivery.
     messagesEndRef.current?.scrollIntoView({ behavior: "instant", block: "end" });
-  }, [activeChatId, activeChatMessageCount, restoringActiveChat]);
+  }, [activeChatId, activeChatMessageCount, restoringActiveChat, isNewChat]);
 
   const ensureConversationId = useCallback(
-    async (draftText: string): Promise<string | null> => {
+    async (draftText: string, modelId: string): Promise<string | null> => {
       if (!activeChatId) return null;
       if (!isDraftId(activeChatId)) return activeChatId;
 
+      const generation = getAccountGeneration();
       try {
         const conv = await dispatch(
           createConversation({
-            modelId: selectedModel,
+            modelId,
             title: draftText.slice(0, 60) || undefined,
           }),
         ).unwrap();
+        if (generation !== getAccountGeneration() || isLogoutPending()) return null;
         dispatch(
           promoteDraft({
             draftId: activeChatId,
             realId: conv._id,
             title: conv.title ?? (draftText || null),
-            modelId: conv.modelId ?? selectedModel,
+            modelId: conv.modelId ?? modelId,
+            reasoningEffort: conv.reasoningEffort,
           }),
         );
         return conv._id;
@@ -251,19 +272,27 @@ export function useHomeController() {
         return null;
       }
     },
-    [dispatch, activeChatId, selectedModel],
+    [dispatch, activeChatId],
   );
 
-  const continueReading = useCallback(async (continueReadingId: string, modelId: string) => {
+  const continueReading = useCallback(async (continueReadingId: string, modelId: string, reasoningEffort?: ReasoningEffort) => {
     if (!activeChatId || isDraftId(activeChatId) || sendCycleInFlightRef.current) return;
-    sendCycleInFlightRef.current = true;
+    setSendingLock(true);
     try {
-      await sendMessage({ conversationId: activeChatId, continueReadingId, modelId,
+      const generation = getAccountGeneration();
+      const enabled = getChatCatalog().modelSwitchEnabled;
+      if (enabled) {
+        const catalog = await ensureFreshCatalog();
+        if (catalog.status !== "ready" || !catalog.modelSwitchEnabled) return;
+      }
+      if (isLogoutPending() || generation !== getAccountGeneration()) return;
+      await sendMessage({ conversationId: activeChatId, continueReadingId,
+        ...continuationChoice({ modelId, reasoningEffort }, enabled),
         text: "Continue reading", imageUrls: [], imageFiles: [] });
     } finally {
-      sendCycleInFlightRef.current = false;
+      setSendingLock(false);
     }
-  }, [activeChatId, sendMessage]);
+  }, [activeChatId, sendMessage, setSendingLock]);
 
   const handleSendClick = useCallback(
     async (
@@ -273,49 +302,56 @@ export function useHomeController() {
       libraryFiles: LibraryFile[] = [],
     ) => {
       if (sendCycleInFlightRef.current) return false;
-      sendCycleInFlightRef.current = true;
+      setSendingLock(true);
 
       try {
         const text = draft.readDraftText();
         if (!text && imageUrls.length === 0 && imageFiles.length === 0 && libraryFiles.length === 0) return false;
 
-        const conversationId = await ensureConversationId(text);
+        const request = await captureRequest();
+        if (!request) return false;
+        const conversationId = await ensureConversationId(text, request.modelId);
         if (!conversationId) return false;
 
         const accepted = await sendMessage({
           conversationId,
-          modelId: selectedModel,
+          ...request,
           text,
           imageUrls,
           imageFiles,
           libraryFiles,
         });
         if (accepted) {
+          releaseChoice();
           draft.consumeDraft();
           router.replace(`/chats/${conversationId}`);
         }
         return accepted;
       } finally {
-        sendCycleInFlightRef.current = false;
+        setSendingLock(false);
       }
     },
-    [draft, ensureConversationId, router, selectedModel, sendMessage],
+    [draft, ensureConversationId, router, captureRequest, releaseChoice, sendMessage, setSendingLock],
   );
 
   const handleProjectSend = useCallback(
     async (imageUrls: string[] = [], imageFiles: File[] = [], libraryFiles: LibraryFile[] = []) => {
       if (sendCycleInFlightRef.current) return false;
-      sendCycleInFlightRef.current = true;
+      setSendingLock(true);
 
       try {
         if (!activeProjectId) return false;
+        const generation = getAccountGeneration();
         const text = draft.readDraftText();
         if (!text && imageUrls.length === 0 && imageFiles.length === 0 && libraryFiles.length === 0) return false;
 
-        if (!(await ensureConnectionReady())) return false;
+        const request = await captureRequest();
+        if (!request || !(await ensureConnectionReady()) ||
+          generation !== getAccountGeneration() || isLogoutPending()) return false;
 
         let conversationId =
-          pendingProjectConversationRef.current?.projectId === activeProjectId
+          pendingProjectConversationRef.current?.projectId === activeProjectId &&
+          pendingProjectConversationRef.current.generation === generation
             ? pendingProjectConversationRef.current.conversationId
             : null;
 
@@ -324,7 +360,7 @@ export function useHomeController() {
           try {
             conv = await dispatch(
               createConversation({
-                modelId: selectedModel,
+                modelId: request.modelId,
                 title: text.slice(0, 60) || undefined,
               }),
             ).unwrap();
@@ -332,8 +368,10 @@ export function useHomeController() {
             return false;
           }
 
+          if (generation !== getAccountGeneration() || isLogoutPending()) return false;
           conversationId = conv._id;
           pendingProjectConversationRef.current = {
+            generation,
             projectId: activeProjectId,
             conversationId,
           };
@@ -342,7 +380,8 @@ export function useHomeController() {
             addConversation({
               id: conversationId,
               title: conv.title ?? (text || null),
-              modelId: conv.modelId ?? selectedModel,
+              modelId: conv.modelId ?? request.modelId,
+              reasoningEffort: conv.reasoningEffort,
             }),
           );
 
@@ -351,7 +390,7 @@ export function useHomeController() {
 
         const accepted = await sendMessage({
           conversationId,
-          modelId: selectedModel,
+          ...request,
           text,
           imageUrls,
           imageFiles,
@@ -359,20 +398,21 @@ export function useHomeController() {
         });
         if (accepted) {
           pendingProjectConversationRef.current = null;
+          releaseChoice();
           draft.consumeDraft();
           dispatch(setActiveProjectId(null));
           router.replace(`/chats/${conversationId}`);
         }
         return accepted;
       } finally {
-        sendCycleInFlightRef.current = false;
+        setSendingLock(false);
       }
     },
     [
       dispatch,
       activeProjectId,
       ensureConnectionReady,
-      selectedModel,
+      captureRequest, releaseChoice, setSendingLock,
       draft,
       projects,
       router,
@@ -391,10 +431,15 @@ export function useHomeController() {
 
   const handleRetryStream = useCallback(async () => {
     if (!activeChatId) return false;
+    const previous = Object.values(pendingTurns).reverse().find(turn =>
+      turn.conversationId === activeChatId && (turn.status === "delivery_unknown" || turn.status === "failed"));
     const accepted = await retryLastMessage(activeChatId);
-    if (accepted) draft.consumeDraft();
+    if (accepted && previous?.status === "delivery_unknown" && previous.message === draft.readDraftText()) {
+      releaseChoice();
+      draft.consumeDraft();
+    }
     return accepted;
-  }, [activeChatId, draft, retryLastMessage]);
+  }, [activeChatId, pendingTurns, draft, releaseChoice, retryLastMessage]);
 
   const handleStopResponse = useCallback(() => {
     if (activeChatId) void stopResponse(activeChatId);
@@ -437,6 +482,7 @@ export function useHomeController() {
     sortedChatList,
     selectedModel,
     selectedModelGroup,
+    modelSwitch: { ...modelSwitch, textLength: draft.inputCharCount },
     // роутинг: чи вже є дані, щоб вирішити, показувати "not found"
     chatsLoaded: chatListStatus === "loaded",
     projectsLoaded: projectsStatus === "loaded",

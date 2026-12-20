@@ -1,5 +1,5 @@
 import { isTerminalTurn, reconcileTurnSnapshot } from "../../lib/chat/chatCancellation";
-import { isActiveChatTurn } from "../../lib/chat/chatDelivery";
+import { isActiveChatTurn, matchesPendingTurnEvent } from "../../lib/chat/chatDelivery";
 import { newestRequestAt } from "../../lib/projects/projectChatOrder";
 import { readComputation } from "../../lib/computation/status";
 import { historyAppTokens } from "../../lib/chat/historyBilling";
@@ -15,6 +15,9 @@ import type {
   ChatTurnSnapshot,
 } from "@/lib/chat/chatProtocol";
 import {
+  confirmedSelection,
+  historySelection,
+  matchesHistoryTurn,
   mergeServerMessages,
   removeCorrelatedTurnMessages,
   upsertCorrelatedMessage,
@@ -43,6 +46,10 @@ interface ChatState {
   status: ChatListStatus;
   error: string | null;
   pinMutations: Record<string, string>;
+  listRequest?: { id: string; changed: Record<string, true> };
+  messageRequests: Record<string, { id: string; confirmed?: boolean }>;
+  // A recovered turn can finish before the first list response.
+  beforeList: Record<string, NonNullable<PendingChatTurn["confirmedSelection"]> & { lastRequestAt: string }>;
 }
 
 const toChatProject = (
@@ -82,6 +89,27 @@ const refreshIsTyping = (state: ChatState) => {
 const findChat = (state: ChatState, conversationId: string) =>
   state.chatList.find((chat) => chat.id === conversationId);
 
+const confirmTurn = (
+  state: ChatState,
+  turn: PendingChatTurn,
+  selection: PendingChatTurn["confirmedSelection"],
+  lastRequestAt: string,
+) => {
+  if (!selection) return;
+  // Keep the original request unchanged for idempotent redelivery.
+  turn.confirmedSelection = selection;
+  const chat = findChat(state, turn.conversationId);
+  if (chat) {
+    if (state.listRequest) state.listRequest.changed[chat.id] = true;
+    const loading = state.messageRequests[chat.id];
+    if (loading) loading.confirmed = true;
+    chat.modelId = selection.modelId;
+    chat.reasoningEffort = selection.reasoningEffort;
+  } else {
+    state.beforeList[turn.conversationId] = { ...selection, lastRequestAt };
+  }
+};
+
 const updateTurnMessages = (
   state: ChatState,
   clientMessageId: string,
@@ -112,6 +140,11 @@ const reconcileSnapshot = (state: ChatState, snapshot: ChatTurnSnapshot) => {
   turn.retryable = snapshot.error?.retryable ?? false;
   turn.errorCode = snapshot.error?.code;
   turn.errorMessage = snapshot.error?.message;
+  const selection = confirmedSelection(
+    snapshot.assistantMessage,
+    confirmedSelection(snapshot, turn.confirmedSelection),
+  );
+  confirmTurn(state, turn, selection, snapshot.createdAt);
 
   // A reconnect can deliver the final reply before the conversation list loads.
   if (snapshot.status === "completed" && snapshot.assistantMessage) {
@@ -156,7 +189,8 @@ const reconcileSnapshot = (state: ChatState, snapshot: ChatTurnSnapshot) => {
     computationStatus: snapshot.status === "processing" ? snapshot.computationStatus : null,
     webSources: completedMessage?.webSources ?? [],
     webStatus: snapshot.status === "processing" ? snapshot.webStatus : null,
-    modelId: completedMessage?.modelId ?? existingAssistant?.modelId ?? turn.modelId,
+    modelId: selection?.modelId ?? turn.modelId,
+    reasoningEffort: selection?.reasoningEffort,
     tokens:
       snapshot.billing?.appTokensSpent ??
       existingAssistant?.tokens,
@@ -179,6 +213,8 @@ const reconcileSnapshot = (state: ChatState, snapshot: ChatTurnSnapshot) => {
 };
 
 const removeChatById = (state: ChatState, id: string) => {
+  delete state.messageRequests[id];
+  delete state.beforeList[id];
   delete state.unreadReplies[id];
   state.chatList = state.chatList.filter((chat) => chat.id !== id);
   for (const [clientMessageId, turn] of Object.entries(state.pendingTurns)) {
@@ -213,6 +249,8 @@ const initialState: ChatState = {
   status: "idle",
   error: null,
   pinMutations: {},
+  messageRequests: {},
+  beforeList: {},
 };
 
 const chatSlice = createSlice({
@@ -256,16 +294,18 @@ const chatSlice = createSlice({
         id: string;
         title: string | null;
         modelId?: string;
+        reasoningEffort?: Chat["reasoningEffort"];
       }>,
     ) {
       const existing = state.chatList.find((chat) => chat.id === payload.id);
       if (!existing) {
+        if (state.listRequest) state.listRequest.changed[payload.id] = true;
         state.chatList.push({
           id: payload.id,
           title: payload.title,
           messages: [],
           messagesStatus: "loaded",
-          modelId: payload.modelId,
+          ...confirmedSelection(payload),
           lastMessageAt: new Date().toISOString(),
           pinnedAt: null,
         });
@@ -282,14 +322,16 @@ const chatSlice = createSlice({
         realId: string;
         title: string | null;
         modelId?: string;
+        reasoningEffort?: Chat["reasoningEffort"];
       }>,
     ) {
       const chat = state.chatList.find((item) => item.id === payload.draftId);
       if (!chat) return;
       chat.composerKey ??= payload.draftId;
       chat.id = payload.realId;
+      if (state.listRequest) state.listRequest.changed[chat.id] = true;
       if (payload.title) chat.title = payload.title;
-      if (payload.modelId) chat.modelId = payload.modelId;
+      Object.assign(chat, confirmedSelection(payload));
       chat.messagesStatus = "loaded";
       if (state.activeChatId === payload.draftId) {
         state.activeChatId = payload.realId;
@@ -350,13 +392,15 @@ const chatSlice = createSlice({
       if (turn.turnId && turn.turnId !== payload.turnId) return;
       if (turn.attempt !== payload.attempt) return;
       if (payload.payload.seq <= turn.lastAppliedSeq) return;
+      // Even a gap acknowledges the turn. Recovery must poll its ID instead
+      // of redelivering the send while the status request is in flight.
+      turn.turnId = payload.turnId;
       if (payload.payload.seq !== turn.lastAppliedSeq + 1) {
         turn.status = "syncing";
         refreshIsTyping(state);
         return;
       }
 
-      turn.turnId = payload.turnId;
       turn.status = "processing";
       turn.lastAppliedSeq = payload.payload.seq;
       turn.partialContent += payload.payload.chunk;
@@ -386,12 +430,11 @@ const chatSlice = createSlice({
 
     completePendingTurn(state, { payload }: PayloadAction<ChatEndEvent>) {
       const turn = state.pendingTurns[payload.clientMessageId];
-      if (turn) {
-        if (turn.conversationId !== payload.conversationId) return;
-        if (turn.turnId && turn.turnId !== payload.turnId) return;
-        if (turn.attempt !== payload.attempt) return;
-        state.unreadReplies[payload.conversationId] = payload.payload.assistantMessage.id;
-      }
+      if (!turn || !matchesPendingTurnEvent(turn, payload)) return;
+      const dto = payload.payload.assistantMessage;
+      const selection = confirmedSelection(dto, turn.confirmedSelection);
+      confirmTurn(state, turn, selection, turn.createdAt);
+      state.unreadReplies[payload.conversationId] = dto.id;
       const chat = findChat(state, payload.conversationId);
       if (chat) {
         const existingUser = chat.messages.find(
@@ -403,7 +446,6 @@ const chatSlice = createSlice({
           existingUser.turnId = payload.turnId;
           existingUser.deliveryStatus = "accepted";
         }
-        const dto = payload.payload.assistantMessage;
         chat.messages = upsertCorrelatedMessage(chat.messages, {
           id: dto.id,
           role: "assistant",
@@ -415,6 +457,7 @@ const chatSlice = createSlice({
           webSources: dto.webSources ?? [],
           webStatus: null,
           modelId: dto.modelId,
+          reasoningEffort: selection?.reasoningEffort,
           tokens: payload.payload.billing.appTokensSpent,
           updatedAt: dto.updatedAt,
           streaming: false,
@@ -424,6 +467,7 @@ const chatSlice = createSlice({
           attempt: payload.attempt,
         });
         chat.lastMessageAt = dto.updatedAt;
+        chat.lastRequestAt = newestRequestAt(chat.lastRequestAt, turn.createdAt);
       }
       delete state.pendingTurns[payload.clientMessageId];
       refreshIsTyping(state);
@@ -557,19 +601,32 @@ const chatSlice = createSlice({
 
   extraReducers: (builder) =>
     builder
-      .addCase(fetchConversations.pending, (state) => {
+      .addCase(fetchConversations.pending, (state, { meta }) => {
+        state.listRequest = { id: meta.requestId, changed: {} };
         state.status = "loading";
         state.error = null;
       })
-      .addCase(fetchConversations.fulfilled, (state, { payload }) => {
+      .addCase(fetchConversations.fulfilled, (state, { payload, meta }) => {
+        if (state.listRequest?.id !== meta.requestId) return;
+        const changed = state.listRequest.changed;
+        delete state.listRequest;
         state.status = "loaded";
-        const drafts = state.chatList.filter((chat) => isDraftId(chat.id));
         const existingById = new Map(state.chatList.map((chat) => [chat.id, chat]));
         const serverChats = payload.map((conversation) => {
           const existing = existingById.get(conversation._id);
+          const recovered = state.beforeList[conversation._id];
+          const selection = confirmedSelection(recovered ?? conversation);
           if (existing) {
+            // A list requested before the ACK must not roll back that turn.
+            const newer = Date.parse(conversation.lastRequestAt ?? conversation.lastMessageAt ?? "") >
+              (Date.parse(existing.lastRequestAt ?? existing.lastMessageAt ?? "") || 0);
+            if (selection && !changed[existing.id] && (newer || !existing.modelId ||
+                (!existing.reasoningEffort && selection.modelId === existing.modelId && selection.reasoningEffort))) {
+              existing.modelId = selection.modelId;
+              existing.reasoningEffort = selection.reasoningEffort;
+            }
             if (conversation.lastMessageAt) {
-              existing.lastMessageAt = conversation.lastMessageAt;
+              existing.lastMessageAt = newestRequestAt(existing.lastMessageAt, conversation.lastMessageAt);
             }
             existing.lastRequestAt = newestRequestAt(existing.lastRequestAt, conversation.lastRequestAt);
             existing.project = toChatProject(conversation.project);
@@ -581,15 +638,21 @@ const chatSlice = createSlice({
             title: conversation.title,
             messages: [],
             messagesStatus: "idle" as const,
-            modelId: conversation.modelId,
+            ...selection,
             project: toChatProject(conversation.project),
             lastMessageAt: conversation.lastMessageAt,
-            lastRequestAt: conversation.lastRequestAt,
+            lastRequestAt: newestRequestAt(conversation.lastRequestAt, recovered?.lastRequestAt),
             pinnedAt: conversation.pinnedAt ?? null,
           };
         });
-        state.chatList = [...drafts, ...serverChats];
+        state.beforeList = {};
         const chatIds = new Set(serverChats.map(chat => chat.id));
+        // A first send can promote a draft while this list is still in flight.
+        const local = state.chatList.filter(chat =>
+          !chatIds.has(chat.id) && (isDraftId(chat.id) || changed[chat.id]),
+        );
+        state.chatList = [...local, ...serverChats];
+        for (const chat of local) chatIds.add(chat.id);
         for (const id of Object.keys(state.unreadReplies)) {
           if (!chatIds.has(id)) delete state.unreadReplies[id];
         }
@@ -597,15 +660,23 @@ const chatSlice = createSlice({
           state.activeChatId = state.chatList[0]?.id ?? null;
         }
       })
-      .addCase(fetchConversations.rejected, (state, { payload }) => {
+      .addCase(fetchConversations.rejected, (state, { payload, meta }) => {
+        if (state.listRequest?.id !== meta.requestId) return;
+        delete state.listRequest;
         state.status = "error";
         state.error = payload ?? "Failed to load conversations";
       })
       .addCase(fetchConversationMessages.pending, (state, { meta }) => {
+        state.messageRequests[meta.arg] = { id: meta.requestId };
         const chat = findChat(state, meta.arg);
-        if (chat) chat.messagesStatus = "loading";
+        // A conflict re-reads an already open conversation in the background.
+        // A loading screen would unmount the first-message editor and its files.
+        if (chat && chat.messagesStatus !== "loaded") chat.messagesStatus = "loading";
       })
-      .addCase(fetchConversationMessages.fulfilled, (state, { payload }) => {
+      .addCase(fetchConversationMessages.fulfilled, (state, { payload, meta }) => {
+        const request = state.messageRequests[payload.id];
+        if (meta.arg !== payload.id || request?.id !== meta.requestId) return;
+        delete state.messageRequests[payload.id];
         const chat = findChat(state, payload.id);
         if (!chat) return;
         const serverMessages: Message[] = payload.messages.map((message) => ({
@@ -619,7 +690,7 @@ const chatSlice = createSlice({
           webSources: readWebSources(message.webSources),
           images: undefined,
           tokens: historyAppTokens(message),
-          modelId: message.modelId,
+          ...confirmedSelection(message),
           updatedAt: message.updatedAt ?? message.createdAt,
           clientMessageId: message.clientMessageId ?? undefined,
           turnId: message.turnId ?? undefined,
@@ -630,15 +701,46 @@ const chatSlice = createSlice({
               ? "accepted"
               : undefined,
         }));
+        const selection = historySelection(chat, serverMessages);
+        if (selection && !request.confirmed) {
+          chat.modelId = selection.modelId;
+          chat.reasoningEffort = selection.reasoningEffort;
+        }
         chat.messages = mergeServerMessages(chat.messages, serverMessages);
         for (const turn of Object.values(state.pendingTurns)) {
           if (turn.conversationId !== payload.id) continue;
+          const accepted = serverMessages.find(message =>
+            message.role === "user" && matchesHistoryTurn(message, turn),
+          );
+          if (!turn.turnId && accepted?.turnId) {
+            turn.turnId = accepted.turnId;
+            if (turn.status === "awaiting_ack" || turn.status === "delivery_unknown") {
+              turn.status = "syncing";
+            }
+          }
+          const completed = serverMessages.find(message =>
+            message.role === "assistant" && matchesHistoryTurn(message, turn),
+          );
+          if (completed) {
+            // A lost ACK/end may already have been resolved in history.
+            // Never replace the server answer with the persisted partial.
+            chat.messages = chat.messages.filter(message =>
+              message.id !== `client-assistant:${turn.clientMessageId}`,
+            );
+            if (!request.confirmed && completed === serverMessages.at(-1)) {
+              const actual = confirmedSelection(completed, turn.confirmedSelection);
+              confirmTurn(state, turn, actual, turn.createdAt);
+              chat.lastRequestAt = newestRequestAt(chat.lastRequestAt, turn.createdAt);
+            }
+            delete state.pendingTurns[turn.clientMessageId];
+            continue;
+          }
           const existingUser = chat.messages.find(
             (message) =>
               message.role === "user" &&
               message.clientMessageId === turn.clientMessageId,
           );
-          chat.messages = upsertCorrelatedMessage(chat.messages, {
+          if (!accepted) chat.messages = upsertCorrelatedMessage(chat.messages, {
             id: existingUser?.id ?? `client-user:${turn.clientMessageId}`,
             role: "user",
             content: turn.message,
@@ -655,8 +757,7 @@ const chatSlice = createSlice({
           const existingAssistant = chat.messages.find(
             (message) =>
               message.role === "assistant" &&
-              (message.turnId === turn.turnId ||
-                message.clientMessageId === turn.clientMessageId),
+              matchesHistoryTurn(message, turn),
           );
           chat.messages = upsertCorrelatedMessage(chat.messages, {
             id:
@@ -664,7 +765,8 @@ const chatSlice = createSlice({
               `client-assistant:${turn.clientMessageId}`,
             role: "assistant",
             content: turn.partialContent,
-            modelId: turn.modelId,
+            modelId: turn.confirmedSelection?.modelId ?? turn.modelId,
+            reasoningEffort: turn.confirmedSelection?.reasoningEffort,
             clientMessageId: turn.clientMessageId,
             turnId: turn.turnId ?? undefined,
             attempt: turn.attempt,
@@ -674,17 +776,16 @@ const chatSlice = createSlice({
             retryable: turn.retryable,
           });
         }
+        refreshIsTyping(state);
         chat.messagesStatus = "loaded";
-        const lastModel = [...chat.messages]
-          .reverse()
-          .find((message) => message.modelId)?.modelId;
-        if (lastModel) chat.modelId = lastModel;
       })
       .addCase(
         fetchConversationMessages.rejected,
         (state, { payload, meta }) => {
+          if (state.messageRequests[meta.arg]?.id !== meta.requestId) return;
+          delete state.messageRequests[meta.arg];
           const chat = findChat(state, meta.arg);
-          if (chat) chat.messagesStatus = meta.aborted ? "idle" : "error";
+          if (chat && chat.messagesStatus !== "loaded") chat.messagesStatus = meta.aborted ? "idle" : "error";
           if (meta.aborted) return;
           state.error = payload ?? "Failed to load messages";
         },
@@ -726,6 +827,9 @@ const chatSlice = createSlice({
           state.status = "idle";
           state.error = null;
           state.pinMutations = {};
+          delete state.listRequest;
+          state.messageRequests = {};
+          state.beforeList = {};
         },
       ),
 });

@@ -8,6 +8,7 @@ import { FileCards } from "@/components/Files/FileWorkspace";
 import Image from "next/image";
 import { useCallback, useMemo, useState } from "react";
 import { formatActivity } from "@/lib/formatActivity";
+import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
 import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
 import { TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import MarkdownContent from "@/components/common/MarkdownContent/MarkdownContent";
@@ -20,12 +21,14 @@ type AIResponseProps = {
   computation?: Computation | null;
   content: string;
   modelId?: string;
+  reasoningEffort?: ReasoningEffort;
   updatedAt?: string;
 };
 
 export default function AIResponse({
   content,
   modelId,
+  reasoningEffort,
   updatedAt,
   attachments,
   fileResult,
@@ -52,10 +55,17 @@ export default function AIResponse({
           height={23}
           width={41}
         />
-        <p className={styles.aiParagraph}>GPTiTi</p>
-        {modelId && <span className={styles.aiModel}>{modelId}</span>}
-        {updatedLabel && (
-          <span className={styles.aiUpdated}>{updatedLabel}</span>
+        <span className={styles.aiParagraph}>GPTiTi</span>
+        {(modelId || updatedLabel) && (
+          <span className={styles.aiMetadata}>
+            {modelId && (
+              <bdi dir="ltr" className={styles.aiModel}>
+                {modelId}
+                {reasoningEffort && ` · ${effortLabel(reasoningEffort, chatLocale())}`}
+              </bdi>
+            )}
+            {updatedLabel && <span className={styles.aiUpdated}>{updatedLabel}</span>}
+          </span>
         )}
 
         <span className={styles.actions}>
