@@ -45,8 +45,7 @@
 .currentModel[aria-expanded="true"] { background: #eaf2f2; }
 .currentModel[aria-expanded="true"] svg { transform: rotate(180deg); }
 .currentModel:disabled { cursor: default; }
-.currentModel ~ .composerBody,
-[data-model-switch] ~ .composerBody { padding-top: 0; }
+.currentModel ~ .composerBody { padding-top: 0; }
 
 .choiceNotice {
   margin: 6px 16px 10px;
@@ -321,6 +320,33 @@
 .multiline .inputSlot {
   order: -1;
   flex: 0 0 100%;
+}
+
+.inputContainer:has(> [data-model-switch]) {
+  border-radius: 28px;
+}
+
+.inputContainer [data-model-switch] ~ .composerBody {
+  padding: 0 10px 8px;
+  padding-inline-start: 13px;
+  column-gap: 10px;
+}
+
+/* Keep actions beside the draft where there is room. On phones a wrapped
+   draft still gets the full width above the controls. */
+@media (min-width: 547px) {
+  .multiline [data-model-switch] ~ .composerBody {
+    align-items: flex-end;
+  }
+
+  .multiline [data-model-switch] ~ .composerBody .inputSlot {
+    order: 0;
+    flex: 1 1 0;
+  }
+
+  .multiline [data-model-switch] ~ .composerBody .leftControls {
+    margin-bottom: 4px;
+  }
 }
 
 .leftControls {
@@ -637,6 +663,12 @@
 
   .inputContainer.project.multiline .composerBody {
     flex-wrap: wrap;
+  }
+
+  .inputContainer [data-model-switch] ~ .composerBody {
+    padding: 0 8px 6px;
+    min-height: 0;
+    gap: 6px;
   }
 
   .inputContainer.project .input {

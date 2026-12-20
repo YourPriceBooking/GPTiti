@@ -338,10 +338,12 @@ export default function InputBar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templateTick]);
 
+  // In the compact row the send button can narrow a pasted draft after onChange.
+  const compactSendVisible = choice.enabled && hasInput;
   useLayoutEffect(() => {
     resizeTextarea();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMultiline, waveVisible]);
+  }, [isMultiline, waveVisible, compactSendVisible]);
 
   useEffect(() => {
     const onWindowResize = () => syncComposer();

@@ -93,13 +93,15 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
   const level = effort && options?.reasoningEfforts.includes(effort) ? effort : undefined;
   const title = uk ? "Глибина міркування" : "Reasoning effort";
   const levelName = level ? effortLabel(level, locale) : !options ? text.unavailable : uk ? "Вибрати рівень" : "Choose level";
+  const shortName = level === "none" ? effortLabel(level, "en") : levelName;
+  const accessibleName = shortName === levelName ? levelName : `${shortName} · ${levelName}`;
   return <div className={styles.controls} data-model-switch
     style={current ? { "--model-color": current.accent } as CSSProperties : undefined}>
     {picker}
     <span className={styles.divider} aria-hidden="true" />
-    <PickerMenu key={selected} title={title} label={`${title}: ${levelName}`}
+    <PickerMenu key={selected} title={title} label={`${title}: ${accessibleName}`}
       triggerClass={styles.trigger} disabled={disabled || busy || !options} onOpen={catalog.refreshIfStale}
-      trigger={<><EffortIcon level={level} /><span>{levelName}</span></>}
+      trigger={<><EffortIcon level={level} /><span>{shortName}</span></>}
       hint={uk ? "Вищий рівень може збільшити час відповіді й витрати TITI." : "Higher reasoning effort may increase response time and TITI cost."}>
       {close => options?.reasoningEfforts.map(item => (
         <button key={item} className={styles.row} type="button" role="menuitemradio" tabIndex={-1}
