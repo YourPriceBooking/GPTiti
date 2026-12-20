@@ -7,10 +7,10 @@ import ChooseModelColumn from "../ChooseModelColumn/ChooseModelColumn";
 
 import styles from "./InputComposer.module.css";
 import { isSelectableModel } from "@/config/models.config";
-import { REQUEST_COST_DETAIL } from "@/config/modelPricing.config";
+import { requestCostDetail } from "@/config/modelPricing.config";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useModelSwitch } from "@/hooks/useModelSwitch";
-import { chatLocale } from "@/lib/chat/reasoning";
+import { chatLocale, effortLabel } from "@/lib/chat/reasoning";
 
 type InputComposerProps = React.ComponentProps<typeof InputBar> & {
   feedback?: React.ReactNode;
@@ -39,7 +39,10 @@ export default function InputComposer({
 
   const catalog = useChatCatalog();
   const modelSwitch = useModelSwitch();
-  const showCost = showEstimate && estimateSupported && estimatedTokens != null
+  const locale = chatLocale();
+  const effort = modelSwitch.enabled ? modelSwitch.effort : "medium";
+  const level = effort && effortLabel(effort, effort === "none" ? "en" : locale);
+  const showCost = showEstimate && estimateSupported && estimatedTokens != null && effort
     && catalog.ids.includes(inputBarProps.selectedModel);
 
   const [animReady, setAnimReady] = useState(false);
@@ -78,13 +81,13 @@ export default function InputComposer({
         {modelAvailable ? (
           <div className={styles.metaRow}>
             <span
-              title={REQUEST_COST_DETAIL}
+              title={effort && requestCostDetail(effort, locale)}
               className={`${styles.estimate} ${
                 isProject ? styles.estimateProject : ""
               } ${showCost ? "" : styles.estimateHidden}`}
             >
               {showCost && <>{modelSwitch.enabled
-                ? chatLocale() === "uk" ? "Приклад для середнього рівня ·" : "Medium example ·"
+                ? locale === "uk" ? `Приклад · ${level} ·` : `${level} example ·`
                 : "Estimated cost (Medium):"} ≈ {estimatedTokens.toLocaleString("en-US")} TITI</>}
             </span>
             {showModelSelection && !discovery && !modelSwitch.enabled && (

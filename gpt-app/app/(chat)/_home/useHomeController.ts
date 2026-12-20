@@ -133,7 +133,8 @@ export function useHomeController() {
   } = useChatStream();
   const { selectedModel, selectedModelGroup, modelSwitch, captureRequest, releaseChoice } =
     useModelSync(sending || streamBusy || isTyping || !!controls?.busy);
-  const draft = useInputDraft(selectedModel);
+  const estimateEffort = modelSwitch.enabled ? modelSwitch.effort : "medium";
+  const draft = useInputDraft(selectedModel, modelSwitch.blocked ? undefined : estimateEffort);
   const { clearDraft } = draft;
   const preserveDraftOnModelSwitch = useRef(false);
 
@@ -482,7 +483,7 @@ export function useHomeController() {
     sortedChatList,
     selectedModel,
     selectedModelGroup,
-    modelSwitch: { ...modelSwitch, textLength: draft.inputCharCount },
+    modelSwitch: { ...modelSwitch, textLength: draft.inputCharCount, imageCount: draft.inputImageCount },
     // роутинг: чи вже є дані, щоб вирішити, показувати "not found"
     chatsLoaded: chatListStatus === "loaded",
     projectsLoaded: projectsStatus === "loaded",

@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 
 import { findModelCard } from "@/config/modelDiscovery";
 import { getModelLimits } from "@/config/modelLimits.config";
+import type { ReasoningEffort } from "@/lib/chat/reasoning";
 import {
   getEstimatedTokens,
   modelSupportsEstimate,
@@ -25,7 +26,7 @@ import {
   takeTokenHistoryDraft,
 } from "@/lib/tokenHistoryDraft";
 
-export function useInputDraft(selectedModel: string) {
+export function useInputDraft(selectedModel: string, estimateEffort: ReasoningEffort | undefined) {
   const dispatch = useAppDispatch();
   const isOverlayOpen = useAppSelector(selectIsOverlayOpen);
   const ownerId = useAppSelector(selectUser)?.id;
@@ -181,13 +182,14 @@ export function useInputDraft(selectedModel: string) {
   }, [resetFields, dispatch]);
 
   const estimatedTokens = useMemo(
-    () => getEstimatedTokens(selectedModel, inputCharCount, inputImageCount),
-    [selectedModel, inputCharCount, inputImageCount],
+    () => estimateEffort ? getEstimatedTokens(selectedModel, inputCharCount, inputImageCount, estimateEffort) : null,
+    [selectedModel, inputCharCount, inputImageCount, estimateEffort],
   );
 
   return {
     inputRef,
     inputCharCount,
+    inputImageCount,
     handleChange,
     insertTemplate,
     readDraftText,
