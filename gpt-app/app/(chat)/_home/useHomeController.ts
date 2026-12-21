@@ -11,7 +11,6 @@ import { continuationChoice } from "@/lib/chat/modelSelection";
 import type { ReasoningEffort } from "@/lib/chat/reasoning";
 import { ensureFreshCatalog, getChatCatalog } from "@/hooks/useChatCatalog";
 import { getAccountGeneration, isLogoutPending } from "@/lib/authSession";
-import { useModelMode } from "@/hooks/useModelMode";
 import { useChatStream } from "@/hooks/useChatStream";
 import { useChatRestore } from "@/hooks/useChatRestore";
 import { useInputDraft } from "@/hooks/useInputDraft";
@@ -131,7 +130,7 @@ export function useHomeController() {
     streamError,
     clearStreamError,
   } = useChatStream();
-  const { selectedModel, selectedModelGroup, modelSwitch, captureRequest, releaseChoice } =
+  const { selectedModel, modelSwitch, captureRequest, releaseChoice } =
     useModelSync(sending || streamBusy || isTyping || !!controls?.busy);
   const estimateEffort = modelSwitch.enabled ? modelSwitch.effort : "medium";
   const draft = useInputDraft(selectedModel, modelSwitch.blocked ? undefined : estimateEffort);
@@ -170,8 +169,6 @@ export function useHomeController() {
   }, [isModalOpen]);
   const { restoringActiveChat } = useChatRestore();
   const projects = useProjectChats();
-
-  const { modelMode, setModelMode, modelRef } = useModelMode();
 
   const handleStartNewChat = useCallback(() => {
     clearStreamError();
@@ -482,7 +479,6 @@ export function useHomeController() {
     projectChats: projects.projectChats,
     sortedChatList,
     selectedModel,
-    selectedModelGroup,
     modelSwitch: { ...modelSwitch, textLength: draft.inputCharCount, imageCount: draft.inputImageCount },
     // роутинг: чи вже є дані, щоб вирішити, показувати "not found"
     chatsLoaded: chatListStatus === "loaded",
@@ -517,10 +513,6 @@ export function useHomeController() {
     showEstimate: draft.showEstimate,
     estimateSupported: draft.estimateSupported,
     estimatedTokens: draft.estimatedTokens,
-    // model mode
-    modelMode,
-    setModelMode,
-    modelRef,
     // refs
     inputRef: draft.inputRef,
     messagesEndRef,

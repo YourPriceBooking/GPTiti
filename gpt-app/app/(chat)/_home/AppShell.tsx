@@ -11,11 +11,9 @@ import { getFlowThemeId } from "@/config/modelFlows.config";
 import { selectIsLoggedIn, selectSessionExpired } from "@/redux/auth/selectors";
 import { setActiveChatId } from "@/redux/chat/slice";
 import { useAppSelector } from "@/redux/hooks";
-import { setSelectedModelGroup } from "@/redux/model/slice";
 import {
   setActiveProjectId,
   setIsCreateProjectModalOpen,
-  setIsModalOpen,
   showErrorToast,
 } from "@/redux/ui/slice";
 
@@ -85,20 +83,10 @@ function ShellContent({
   const leftSideProps = {
     onNewChat: ctrl.handleStartNewChat,
     onNewProject: () => dispatch(setIsCreateProjectModalOpen(true)),
-    isModalOpen: ctrl.isModalOpen,
-    setIsModalOpen: (open: boolean) => dispatch(setIsModalOpen(open)),
-    modelMode: ctrl.modelMode,
-    setModelMode: ctrl.setModelMode,
     chatList: ctrl.sortedChatList,
     setActiveChatId: ctrl.handleSelectChat,
     deleteChat: ctrl.handleDeleteChat,
     renameChat: ctrl.handleRenameChat,
-    modelRef: ctrl.modelRef,
-    selectedModel: ctrl.selectedModel,
-    setSelectedModel: ctrl.handleSelectModel,
-    selectedModelGroup: ctrl.selectedModelGroup,
-    setSelectedModelGroup: (group: typeof ctrl.selectedModelGroup) =>
-      dispatch(setSelectedModelGroup(group)),
   };
 
   return (

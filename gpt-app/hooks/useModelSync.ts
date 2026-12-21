@@ -14,7 +14,6 @@ import { selectActiveChat, selectActiveChatId } from "@/redux/chat/selectors";
 import { handleNewChat, isDraftId } from "@/redux/chat/slice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { clearDraftChoice, releaseDraftChoice, setDraftChoice } from "@/redux/model/draftChoices";
-import { selectSelectedModelGroup } from "@/redux/model/selectors";
 import { setSelectedModel, setSelectedModelGroup } from "@/redux/model/slice";
 import { selectActiveProjectId } from "@/redux/ui/selectors";
 import { store } from "@/redux/store";
@@ -36,7 +35,6 @@ export function useComposerSelection(
 
 export function useModelSync(busy: boolean) {
   const dispatch = useAppDispatch();
-  const savedGroup = useAppSelector(selectSelectedModelGroup);
   const chat = useAppSelector(selectActiveChat);
   const activeId = useAppSelector(selectActiveChatId);
   const projectId = useAppSelector(selectActiveProjectId);
@@ -46,7 +44,6 @@ export function useModelSync(busy: boolean) {
   const lockedHistory = !!chatModel && !isSelectableModel(chatModel);
   const rollback = !enabled && !!draft?.manual;
   const selectedModel = choice.modelId;
-  const selectedModelGroup = getModelGroupAndItem(selectedModel)?.group ?? savedGroup;
 
   function currentScope() {
     const state = store.getState();
@@ -101,7 +98,7 @@ export function useModelSync(busy: boolean) {
   }
 
   return {
-    selectedModel, selectedModelGroup, captureRequest, releaseChoice,
+    selectedModel, captureRequest, releaseChoice,
     modelSwitch: {
       enabled, busy, rollback, modelId: selectedModel, effort: choice.reasoningEffort,
       blocked: rollback || (enabled && !supportsChoice(catalog, choice)),

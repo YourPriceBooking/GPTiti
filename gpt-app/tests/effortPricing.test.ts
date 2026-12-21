@@ -69,7 +69,7 @@ test("each offered effort matches the comparison for the same 68-character draft
   assert.equal(pairs, 52);
 });
 
-test("sidebar and composer share the selected level and localized TITI example", () => {
+test("composer uses the selected level and localized TITI example", () => {
   const luna = "gpt-6-luna";
   const empty = effortExampleTiti(luna, "high", 0, 0);
   assert.equal(empty, 118);

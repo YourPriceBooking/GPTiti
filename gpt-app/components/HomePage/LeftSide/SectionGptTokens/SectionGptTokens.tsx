@@ -2,7 +2,6 @@ import React from "react";
 
 import Link from "next/link";
 
-import ModelGptitiTitleWithIcon from "@/components/ModelGptitiTitleWithIcon/ModelGptitiTitleWithIcon";
 import LoginModal from "@/components/HomePage/common/LoginModal/LoginModal";
 import { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
 import TokenBalanceLink from "@/components/common/TokenBalanceLink/TokenBalanceLink";
@@ -12,26 +11,14 @@ import { useAppSelector } from "@/redux/hooks";
 import { selectBalance } from "@/redux/tokens/selectors";
 import { selectIsLoggedIn } from "@/redux/auth/selectors";
 
-import { SectionGptTokensProps } from "@/types/types";
-
 import styles from "./SectionGptTokens.module.css";
 
-export default function SectionGptTokens(props: SectionGptTokensProps) {
-  const { modelRef, selectedModel, setIsModalOpen } = props;
+export default function SectionGptTokens() {
   const balance = useAppSelector(selectBalance);
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
   return (
     <section className={styles.gptTokens}>
-      <article>
-        <ModelGptitiTitleWithIcon
-          modelRef={modelRef}
-          isModalOpen={props.isModalOpen}
-          selectedModel={selectedModel}
-          setIsModalOpen={setIsModalOpen}
-        />
-      </article>
-
       <div className={styles.wallet}>
         {isLoggedIn ? (
           <TokenBalanceLink balance={balance} hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />

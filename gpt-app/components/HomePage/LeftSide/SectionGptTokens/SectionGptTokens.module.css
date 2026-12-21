@@ -10,7 +10,6 @@
   --wallet-hover: #e8f1fd;
   --wallet-pressed: #d8e8fb;
   max-width: 275px;
-  margin-top: 14px;
   border: 1px solid rgb(197 215 234 / 42%);
   border-radius: var(--wallet-radius);
   background: rgb(255 255 255 / 56%);
