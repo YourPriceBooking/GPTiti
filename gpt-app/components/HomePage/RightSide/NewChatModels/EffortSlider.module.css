@@ -83,6 +83,7 @@
 }
 .steps button:hover { background: #7268f00b; }
 .steps small { white-space: nowrap; font-size: 10.5px; letter-spacing: -.16px; }
+.steps:has(> :nth-child(6)) small { font-size: 10px; letter-spacing: -.24px; }
 .steps b { font-size: 11.5px; font-weight: 590; letter-spacing: -.12px; }
 .steps button[aria-pressed=true] { color: #5633bc; }
 .steps button[aria-pressed=true] small { font-weight: 620; }
@@ -91,13 +92,7 @@
   margin: 11px 3px 0; border-top: 1px solid #edf0f6; padding-top: 10px;
 }
 .footer small { color: #637086; font-size: 11px; }
-.apply {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 8px 13px; background: #1d2d46; color: white; border-radius: 19px;
-  font-size: 12px; line-height: 1.3; font-weight: 580;
-}
-.apply:hover { background: #5349be; }
-.apply[data-current=true] { color: #5744bd; background: #ebe9fc; }
+.footer small:last-child { color: #5744bd; font-weight: 550; text-align: end; }
 
 @media (max-width: 640px) {
   .slider { padding: 17px 13px calc(17px + env(safe-area-inset-bottom)); }
@@ -112,22 +107,18 @@
   .steps small { font-size: 11px; }
   .steps b, .footer small { font-size: 12px; }
   .footer { padding-top: 14px; margin-top: 14px; }
-  .apply { min-height: 42px; padding-inline: 17px; font-size: 13px; }
 }
 @media (max-width: 369px) {
   .slider { padding-inline: 8px; }
   .heading strong { font-size: 14px; }
   .steps small { font-size: 10px; }
   .steps b, .footer small { font-size: 11px; }
-  .apply { padding-inline: 13px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .band::before { animation: twinkle 1.8s ease-in-out infinite alternate; }
   .rail[data-dragging=false] .thumb, .rail[data-dragging=false] .band::after { transition: left .22s var(--snap); }
   .steps::before { transition: transform .19s var(--snap); }
   .estimate strong, .heading span { animation: reveal .155s var(--snap); }
-  .apply { transition: background-color .2s, transform .15s; }
-  .apply:active { transform: scale(.97); }
 }
 @keyframes twinkle { from { opacity: .42; } to { opacity: 1; } }
 @keyframes reveal { from { opacity: .7; transform: translateY(3px); } }
