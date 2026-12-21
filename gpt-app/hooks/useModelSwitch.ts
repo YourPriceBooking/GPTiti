@@ -9,6 +9,7 @@ type ModelSwitch = {
   effort: ReasoningEffort | undefined;
   selectModel: (modelId: string) => void;
   selectEffort: (effort: ReasoningEffort) => void;
+  selectModelEffort: (modelId: string, reasoningEffort: ReasoningEffort) => boolean;
   busy: boolean;
   textLength: number;
   imageCount: number;
@@ -19,7 +20,7 @@ type ModelSwitch = {
 
 export const ModelSwitchContext = createContext<ModelSwitch>({
   enabled: false, modelId: "", effort: undefined, busy: false, blocked: false, rollback: false, textLength: 0, imageCount: 0,
-  selectModel: () => {}, selectEffort: () => {}, acceptLegacy: () => {},
+  selectModel: () => {}, selectEffort: () => {}, selectModelEffort: () => false, acceptLegacy: () => {},
 });
 
 export function useModelSwitch() {

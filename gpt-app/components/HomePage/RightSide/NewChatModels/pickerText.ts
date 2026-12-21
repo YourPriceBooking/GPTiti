@@ -32,6 +32,9 @@ export function pickerText() {
   const uk = chatLocale() === "uk";
   return {
     group: (name: keyof typeof groups) => uk ? groups[name] : name,
+    levelNote: uk
+      ? "Оцінки для запиту з 30 слів англійською. Для обраної моделі показано поточний рівень, для інших — середній. Фактичні витрати залежать від історії чату, файлів і довжини відповіді."
+      : "Estimates are for a 30-word English prompt at your selected effort or Medium for other models. Actual costs vary with context, files and reply length.",
     costNote: uk
       ? "Ціни наведено для прикладу на рівні Medium за запит із 30 слів англійською. Вартість залежить від історії чату, файлів і довжини відповіді."
       : REQUEST_COST_NOTE,

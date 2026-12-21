@@ -16,6 +16,18 @@ const legacy: ChatCatalog = { ...active, modelSwitchEnabled: false, options: {} 
 const astra = { modelId: "gpt-6.3-astra", reasoningEffort: "max" } as const;
 const mini = { modelId: "gpt-5.4-mini", reasoningEffort: "none" } as const;
 
+test("a card can apply a new model and a non-default effort unsupported by the old model together", async () => {
+  assert.equal(supportsChoice(active, { ...mini, reasoningEffort: astra.reasoningEffort }), false);
+  assert.equal(supportsChoice(active, astra), true);
+  const key = "chat:slider";
+  const state = draftChoicesReducer(undefined, setDraftChoice({
+    key, choice: rememberChoice(undefined, mini, astra),
+  }));
+  const selection = resolveChatChoice(active, mini, state[key]);
+  assert.deepEqual(await checkNewRequest(active, selection, false, async () => active), astra);
+  assert.deepEqual(chooseChatModel(active, mini.modelId, state[key], selection), mini);
+});
+
 test("changing models uses a server default and remembers a separate level per model", () => {
   const manual = rememberChoice(undefined, astra, mini);
   assert.deepEqual(chooseChatModel(active, mini.modelId, undefined, astra), mini);

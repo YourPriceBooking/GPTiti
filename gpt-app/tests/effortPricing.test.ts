@@ -2,10 +2,42 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readChatCatalog } from "../config/modelDiscovery";
 import {
-  effortCostLabel, effortExampleTiti, getEstimatedTokens, requestCostDetail, requestExampleTiti,
+  catalogEffortPrices, effortCostLabel, effortExampleTiti, getEstimatedTokens, requestCostDetail, requestExampleTiti,
 } from "../config/modelPricing.config";
 import { REASONING_EFFORTS } from "../lib/chat/reasoning";
 import { modelSwitchCatalog } from "./fixtures/modelSwitch";
+
+test("catalog sliders show each supported effort with its 30-word example and rounded Medium prices", () => {
+  const expected: Record<string, number[]> = {
+    "gpt-6.3-astra": [2256, 5328, 9424, 17616, 34000],
+    "gpt-6.2-astra": [2256, 5328, 9424, 17616, 34000],
+    "gpt-6-astra": [2820, 6700, 11780, 22020, 42500],
+    "gpt-6.2-sol": [564, 1332, 2356, 4404, 8500],
+    "gpt-6.1-sol": [564, 1332, 2356, 4404, 8500],
+    "gpt-6.1-terra": [154, 282, 700, 1178, 2202, 4250],
+    "gpt-6-luna": [16, 29, 67, 118, 221, 425],
+    "gpt-5.5": [920, 1688, 3992, 7064, 13208],
+    "gpt-5.4": [460, 844, 1996, 3532, 6604],
+    "gpt-5.4-mini": [138, 254, 599, 1060, 1982],
+  };
+  const { options } = readChatCatalog(modelSwitchCatalog);
+  let pairs = 0;
+  for (const [id, { reasoningEfforts }] of Object.entries(options)) {
+    const prices = catalogEffortPrices(id, reasoningEfforts);
+    assert.deepEqual(prices.map(row => row.effort), reasoningEfforts, id);
+    assert.deepEqual(prices.map(row => row.amount), expected[id], id);
+    pairs += prices.length;
+  }
+  assert.equal(pairs, 52);
+});
+
+test("catalog sliders omit unpriced models and respect reduced effort lists", () => {
+  assert.deepEqual(catalogEffortPrices("unknown", REASONING_EFFORTS), []);
+  assert.deepEqual(catalogEffortPrices("gpt-6-luna", []), []);
+  assert.deepEqual(catalogEffortPrices("gpt-6-luna", ["low", "max"]), [
+    { effort: "low", amount: 29 }, { effort: "max", amount: 425 },
+  ]);
+});
 
 test("each offered effort matches the comparison for the same 68-character draft", () => {
   // Instant, Low, Medium, High, Extra High, Maximum. Only the fixture defines availability.
