@@ -14,6 +14,7 @@ import LoginModal from "@/components/HomePage/common/LoginModal/LoginModal";
 import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
 import SendTokensModal from "@/components/SendTokensButton/SendTokensModal";
 import { api } from "@/helpers/api";
+import { useFittedTokenAmount } from "@/hooks/useFittedTokenAmount";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import {
   selectIsLoggedIn,
@@ -94,6 +95,12 @@ function Icon({ kind }: { kind: string }) {
     </svg>
   );
 }
+function RowAmount({ value }: { value: number }) {
+  const text = amount(value);
+  const ref = useFittedTokenAmount(text, 11);
+  return <span className={styles.fittedAmount} ref={ref}>{text}</span>;
+}
+
 function ActivityRow({ activity }: { activity: HistoryActivity }) {
   const [open, setOpen] = useState(false);
   const iconKind = activity.type === "bonus" ? "bonusIcon" : activity.type;
@@ -123,7 +130,7 @@ function ActivityRow({ activity }: { activity: HistoryActivity }) {
         <strong
           className={activity.amount > 0 ? styles.positive : styles.negative}
         >
-          {amount(activity.amount)}
+          <RowAmount value={activity.amount} />
         </strong>
         <span className={styles.chevron}>›</span>
         {open && (
@@ -307,6 +314,10 @@ export default function TokenHistoryPage() {
   const user = useAppSelector(selectUser);
   const balance = useAppSelector(selectBalance);
   const balanceReady = useAppSelector(selectBalanceReady);
+  const balanceText = numbers.format(balance);
+  const balanceRef = useFittedTokenAmount(
+    loggedIn && balanceReady ? balanceText : null,
+  );
   const reservedTokens = useAppSelector(selectReservedTokens);
   const availableTokens = useAppSelector(selectAvailableTokens);
   const maxTransferTokens = useAppSelector(selectMaxTransferTokens);
@@ -470,9 +481,9 @@ export default function TokenHistoryPage() {
             >
               {loggedIn ? (
                 balanceReady ? (
-                  <>
-                    {numbers.format(balance)} <span>TITI</span>
-                  </>
+                  <span className={styles.fittedAmount} ref={balanceRef}>
+                    {balanceText} <span className={styles.unit}>TITI</span>
+                  </span>
                 ) : (
                   "Syncing…"
                 )
@@ -746,7 +757,7 @@ export default function TokenHistoryPage() {
                       </span>
                       <span className={styles.dailyLabel}>Daily total</span>
                       <strong>
-                        {amount(day.general.usage.amount)}
+                        <RowAmount value={day.general.usage.amount} />
                         <span className={styles.viewCharges}>
                           {expandedDays.has(day.day)
                             ? "Close details ↑"

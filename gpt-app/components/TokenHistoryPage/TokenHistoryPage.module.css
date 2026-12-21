@@ -88,14 +88,24 @@
   display: block;
   font-size: clamp(32px, 4vw, 46px);
   font-weight: 750;
-  letter-spacing: -1.3px;
   margin: 10px 0 18px;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
-.balanceValue span {
-  font-size: 0.7em;
+.balanceValue,
+.row > strong {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.fittedAmount {
+  display: inline-block;
+  width: max-content;
+  font-size: min(1em, var(--amount-fit, 1em));
   white-space: nowrap;
+}
+.balanceValue .fittedAmount {
+  letter-spacing: -0.038em;
+}
+.unit {
+  font-size: 0.7em;
 }
 .reservations {
   display: grid;
@@ -311,7 +321,7 @@
 .row {
   width: 100%;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 70px 160px 12px;
+  grid-template-columns: 40px minmax(0, 1fr) 70px minmax(160px, min-content) 12px;
   align-items: center;
   gap: 16px;
   text-align: left;
@@ -331,6 +341,7 @@
 .rowText b {
   font-size: 13px;
   font-weight: 650;
+  overflow-wrap: anywhere;
 }
 .rowText > span {
   font-size: 12px;
@@ -343,9 +354,12 @@
   color: #667795;
 }
 .row > strong {
+  min-width: var(--amount-min-width, 0px);
   font-size: 14px;
   text-align: right;
-  font-variant-numeric: tabular-nums;
+}
+.row .fittedAmount {
+  letter-spacing: -0.02em;
 }
 .positive {
   color: #009568;
@@ -547,7 +561,7 @@
     margin-left: 0;
   }
   .row {
-    grid-template-columns: 38px minmax(0, 1fr) 130px;
+    grid-template-columns: 38px minmax(0, 1fr) minmax(130px, min-content);
     gap: 10px;
     padding: 14px;
   }
@@ -641,7 +655,7 @@
     width: 100%;
   }
   .row {
-    grid-template-columns: 32px minmax(0, 1fr) 110px;
+    grid-template-columns: 32px minmax(0, 1fr) minmax(110px, min-content);
     gap: 8px;
     padding: 13px 10px;
   }
@@ -655,14 +669,17 @@
   .rowText > span {
     font-size: 10px;
   }
-  .row > strong {
-    font-size: 11px;
-  }
   .row time {
     font-size: 10px;
   }
   .bonus h2 {
     font-size: 23px;
+  }
+}
+@media (max-width: 359px) {
+  .row {
+    column-gap: 6px;
+    padding-inline: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
