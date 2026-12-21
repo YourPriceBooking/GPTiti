@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import ActionTooltip, { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
+import SidebarIconButton from "./SidebarIconButton";
 import styles from "./SectionGptChats.module.css";
 
 const createProjectLabel = "Create new project";
@@ -28,15 +29,14 @@ export default function MyProjectsButton({
   const expandable = variant === "expandable";
   return (
     <article className={styles.myProjectsButton}>
-      <button
-        type="button"
+      <SidebarIconButton
+        icon="projects"
         className={styles.projectsMainButton}
         onClick={expandable ? onToggle : onOpen}
         aria-label={expandable ? (expanded ? "Collapse projects" : "Expand projects") : "My Projects"}
         aria-expanded={expandable ? expanded : undefined}
         disabled={expandable && !canExpand}
       >
-        <Image width={36} height={36} src={expanded ? "/icons/my-projects-open.svg" : "/icons/my-projects-closed.svg"} alt="" />
         <span className={styles.labelLeft}>
           <span className={styles.span}>My Projects</span>
           {projectsCount > 0 && <span className={styles.badge}>{projectsCount}</span>}
@@ -44,7 +44,7 @@ export default function MyProjectsButton({
         {expandable && canExpand && (
           <Image className={`${styles.chevronIcon} ${expanded ? styles.chevronIconOpen : ""}`} width={12} height={12} src="/icons/chevron-down.svg" alt="" />
         )}
-      </button>
+      </SidebarIconButton>
       <button type="button" className={`${styles.addProjectBtn} ${styles.projectsHeaderAdd}`} aria-label={createProjectLabel} onClick={onCreate}>
         <Image width={12} height={12} src="/icons/plus-thin.svg" alt="" />
         <ActionTooltip label={createProjectLabel} hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />

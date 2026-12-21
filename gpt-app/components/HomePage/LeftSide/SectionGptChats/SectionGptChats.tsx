@@ -27,6 +27,7 @@ import { updateProjectPin } from "@/redux/projects/operations";
 import { selectActiveProjectId } from "@/redux/ui/selectors";
 import { toggleSidebarProject, toggleSidebarProjectsList } from "@/redux/ui/slice";
 import MyProjectsButton from "./MyProjectsButton";
+import SidebarIconButton from "./SidebarIconButton";
 import { sortChatsByActivity } from "@/lib/projects/projectChatOrder";
 import ProjectNewChatButton from "./ProjectNewChatButton";
 import ProjectChatList from "./ProjectChatList";
@@ -125,7 +126,6 @@ export default function SectionGptChats({
   const listVisible = hasChats;
   const visibleChats = sortedChats;
   const hiddenChatsCount = chatsCount - MAX_VISIBLE_CHATS;
-  const showFolderIcon = hasMoreChats && showAllChats;
   const isHeaderInteractive = hasMoreChats;
   const headerExpanded = showAllChats;
   const handleYourChatsClick = () => {
@@ -307,36 +307,18 @@ export default function SectionGptChats({
 
   return (
     <section className={styles.gptChats}>
-      <article className={styles.gptNewChat} tabIndex={0}>
-        <Image
-          width={36}
-          height={36}
-          src="/icons/new-chat.svg"
-          alt="new-chat"
-        />
-        <button className={styles.chatsSpan} onClick={onNewChat}>
-          Start New Chat
-        </button>
-      </article>
+      <SidebarIconButton icon="newChat" className={styles.gptNewChat} onClick={onNewChat}>
+        <span className={styles.chatsSpan}>Start New Chat</span>
+      </SidebarIconButton>
 
-      <article
-        className={styles.gptNewProject}
-        tabIndex={0}
-        onClick={onNewProject}
-      >
-        <Image
-          width={36}
-          height={36}
-          src="/icons/new-project.svg"
-          alt="new-project"
-        />
-        <div className={styles.newProjectLabel}>
+      <SidebarIconButton icon="newProject" className={styles.gptNewProject} onClick={onNewProject}>
+        <span className={styles.newProjectLabel}>
           <span className={styles.newProjectTitle}>Start New Project</span>
           <span className={styles.newProjectSubtitle}>
             Group chats by task, client, or idea
           </span>
-        </div>
-      </article>
+        </span>
+      </SidebarIconButton>
 
       <MyProjectsButton
         variant="expandable"
@@ -460,38 +442,31 @@ export default function SectionGptChats({
         </div>
       )}
 
-      <article
+      <SidebarIconButton
+        icon="chats"
         className={styles.yourChats}
-        onClick={isHeaderInteractive ? handleYourChatsClick : undefined}
-        role={isHeaderInteractive ? "button" : undefined}
-        tabIndex={isHeaderInteractive ? 0 : undefined}
+        disabled={!isHeaderInteractive}
+        aria-expanded={isHeaderInteractive ? headerExpanded : undefined}
+        onClick={handleYourChatsClick}
       >
-        <Image
-          width={36}
-          height={36}
-          src={
-            showFolderIcon ? "/icons/folder-icon.svg" : "/icons/chat-bubble.svg"
-          }
-          alt="your-chats"
-        />
-        <div className={styles.labelWrapper}>
-          <div className={styles.labelLeft}>
-            <button className={styles.span}>My Chats</button>
+        <span className={styles.labelWrapper}>
+          <span className={styles.labelLeft}>
+            <span className={styles.span}>My Chats</span>
             {hasChats && <span className={styles.badge}>{chatsCount}</span>}
-          </div>
+          </span>
           {isHeaderInteractive && (
-            <div className={styles.chatsChevron}>
+            <span className={styles.chatsChevron}>
               <Image
                 className={`${styles.chevronIcon} ${headerExpanded ? styles.chevronIconOpen : ""}`}
                 width={15}
                 height={15}
                 src="/icons/chevron-down.svg"
-                alt="chevron-down"
+                alt=""
               />
-            </div>
+            </span>
           )}
-        </div>
-      </article>
+        </span>
+      </SidebarIconButton>
 
       {listVisible && (
         <div

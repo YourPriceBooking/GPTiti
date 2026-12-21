@@ -25,9 +25,6 @@
   width: 100%;
   min-height: 48px;
   transition: background-color var(--sidebar-duration) ease;
-}
-
-.myProjectsButton {
   border: none;
   background: transparent;
   text-align: left;
@@ -43,12 +40,12 @@
   flex: 0 0 15px;
 }
 
-:is(.gptNewChat, .gptNewProject, .projectsMainButton, .yourChats) > img:first-child {
-  flex: none;
+.yourChats:disabled {
+  cursor: default;
 }
 
 /* The original light SVGs also appear on dark surfaces. Tint only sidebar controls. */
-:is(.gptNewChat, .gptNewProject, .projectsMainButton, .yourChats, .addProjectBtn, .projectToggle, .quickPinButton) > img,
+:is(.projectsMainButton, .addProjectBtn, .projectToggle, .quickPinButton) > img,
 .chatsChevron > img,
 .showMoreChevron,
 .dotsIcon {
@@ -56,12 +53,12 @@
 }
 
 .gptNewChat:hover,
-.gptNewChat:focus,
+.gptNewChat:focus-visible,
 .gptNewProject:hover,
-.gptNewProject:focus,
+.gptNewProject:focus-visible,
 .myProjectsButton:hover,
 .myProjectsButton:focus-visible,
-.yourChats:hover,
+.yourChats:enabled:hover,
 .yourChats:focus-visible {
   background: var(--sidebar-hover);
   cursor: pointer;
