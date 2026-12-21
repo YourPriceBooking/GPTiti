@@ -85,7 +85,7 @@ function Choice({ card, selected, onPick, busy, unavailable, active, efforts, ef
       aria-pressed={isChat ? checked : undefined} onClick={() => onPick(card)}>
       <span className={styles.mark}><ModelGlyph icon={card.icon} /></span>
       <span className={styles.copy}><strong><bdi dir="ltr">{card.name}</bdi></strong>
-        <span>{checked && active && <span className={styles.selected}>{uk ? "Обрано" : "Selected"} · </span>}{modelSubtitle(card)}</span>
+        <span>{modelSubtitle(card)}</span>
         {unavailable ? <small>{uk ? "Недоступна" : "Unavailable"}</small> : isChat && !levels.length && <small>
           <bdi dir="ltr">{requestCostLabel(card.id)}{active && " · Medium"}</bdi>
         </small>}
