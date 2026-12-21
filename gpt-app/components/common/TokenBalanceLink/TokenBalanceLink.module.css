@@ -26,7 +26,8 @@
 
 .amount {
   --amount-base-size: 20px;
-  font-size: calc(var(--amount-base-size) * var(--amount-scale, 1));
+  --amount-size: calc(var(--amount-base-size) * var(--amount-scale, 1));
+  font-size: var(--amount-size);
   font-weight: 700;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
@@ -43,12 +44,29 @@
 }
 
 .sidebar {
-  flex: 1;
-  max-width: 202px;
+  flex: 1 1 min-content;
+  max-width: 100%;
   padding: 0 8px;
   border-color: #536173;
   border-radius: 8px;
   background: #0a101c;
+}
+
+.sidebar .value {
+  container-type: inline-size;
+  min-width: var(--amount-min-width, 0px);
+}
+
+.sidebar .amount {
+  width: max-content;
+  font-size: min(var(--amount-size), var(--amount-fit, 20px));
+}
+
+@media (max-width: 359px) {
+  .sidebar {
+    gap: 6px;
+    padding-inline: 6px;
+  }
 }
 
 .card {
