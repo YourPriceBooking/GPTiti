@@ -69,6 +69,15 @@ export function requestCostLabel(model: string): string {
   return cost === null ? "Estimate unavailable" : `≈ ${cost.toLocaleString("en-US")} TITI`;
 }
 
+// The slider compares the same short prompt at each server-enabled level.
+// Its Medium stop must match the rounded catalog price on the card.
+export function catalogEffortPrices(model: string, efforts: readonly ReasoningEffort[]) {
+  return efforts.flatMap(effort => {
+    const amount = effort === "medium" ? requestExampleTiti(model) : estimateTiti(model, EXAMPLE_INPUT, effort);
+    return amount === null ? [] : [{ effort, amount }];
+  });
+}
+
 export function getEstimatedTokens(
   model: string,
   charCount: number,

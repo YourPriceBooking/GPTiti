@@ -3,19 +3,22 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { discoveryGroups, modelCards, type ModelCard, type DiscoveryGroup } from "@/config/modelDiscovery";
-import { requestCostLabel } from "@/config/modelPricing.config";
+import { catalogEffortPrices, requestCostLabel } from "@/config/modelPricing.config";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useModelSwitch } from "@/hooks/useModelSwitch";
-import { chatLocale } from "@/lib/chat/reasoning";
+import { chatLocale, type ReasoningEffort } from "@/lib/chat/reasoning";
 import { useComposerControls } from "./ComposerControls";
+import { CardEffort, type ShowCardPanel } from "./CardEffort";
 import { ModelGlyph } from "./ModelGlyph";
 import { modelSubtitle, pickerText } from "./pickerText";
 import { TOOLTIP_CLOSE_DELAY_MS, TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./NewChatModels.module.css";
 
-function Choice({ card, selected, onPick, busy, unavailable, active }: {
+function Choice({ card, selected, onPick, busy, unavailable, active, efforts, effort, apply, showPanel }: {
   card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean; unavailable: boolean; active: boolean;
+  showPanel: ShowCardPanel;
+  efforts?: readonly ReasoningEffort[]; effort?: ReasoningEffort; apply: (level: ReasoningEffort) => void;
 }) {
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const mounted = phase !== "closed";
@@ -37,6 +40,12 @@ function Choice({ card, selected, onPick, busy, unavailable, active }: {
   const hover = useRef(false);
   const hoverTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  useLayoutEffect(() => {
+    if (mounted) return showPanel(() => {
+      window.clearTimeout(hoverTimer.current);
+      setPhase("closed");
+    });
+  }, [mounted, showPanel]);
   const close = useCallback(() => {
     window.clearTimeout(hoverTimer.current);
     setPhase(current => isChat && current !== "closed" ? "closing" : "closed");
@@ -71,14 +80,13 @@ function Choice({ card, selected, onPick, busy, unavailable, active }: {
       document.removeEventListener("keydown", escape);
     };
   }, [mounted, close]);
-  return <div className={styles.unit} style={{ "--accent": card.accent } as CSSProperties}
-    data-selected={checked} data-unavailable={unavailable}>
-    <button className={styles.pick} type="button" disabled={planned || busy || unavailable}
+  const levels = efforts && isChat ? catalogEffortPrices(card.id, efforts) : [];
+  const pick = <button className={styles.pick} type="button" disabled={planned || busy || unavailable}
       aria-pressed={isChat ? checked : undefined} onClick={() => onPick(card)}>
       <span className={styles.mark}><ModelGlyph icon={card.icon} /></span>
       <span className={styles.copy}><strong><bdi dir="ltr">{card.name}</bdi></strong>
         <span>{checked && active && <span className={styles.selected}>{uk ? "Обрано" : "Selected"} · </span>}{modelSubtitle(card)}</span>
-        {unavailable ? <small>{uk ? "Недоступна" : "Unavailable"}</small> : isChat && <small>
+        {unavailable ? <small>{uk ? "Недоступна" : "Unavailable"}</small> : isChat && !levels.length && <small>
           <bdi dir="ltr">{requestCostLabel(card.id)}{active && " · Medium"}</bdi>
         </small>}
         {card.id === "dictation" && <small>{uk ? "Без окремої оплати" : "No separate charge"}</small>}
@@ -86,7 +94,11 @@ function Choice({ card, selected, onPick, busy, unavailable, active }: {
       </span>
       {checked && <span className={styles.tick} aria-hidden="true">✓</span>}
       {planned && <small className={styles.planned}>{uk ? "У планах" : "Planned"}</small>}
-    </button>
+    </button>;
+  return <div className={styles.unit} style={{ "--accent": card.accent } as CSSProperties}
+    data-selected={checked} data-unavailable={unavailable}>
+    {levels.length ? <CardEffort name={card.name} levels={levels} selected={checked ? effort : undefined}
+      key={`${efforts?.join(",")}:${busy}`} busy={busy} onApply={apply} showPanel={showPanel}>{pick}</CardEffort> : pick}
     <div className={styles.info} ref={wrap} onPointerEnter={e => {
       if (e.pointerType !== "mouse" || !window.matchMedia("(any-hover: hover)").matches) return;
       window.clearTimeout(hoverTimer.current);
@@ -136,6 +148,13 @@ function Choice({ card, selected, onPick, busy, unavailable, active }: {
 type Selection = { selected: string; onSelect: (id: string) => void };
 
 function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void) {
+  // One open panel per grid, including a guide fading out or a pinned price.
+  const activePanel = useRef<(() => void) | null>(null);
+  const showPanel = useCallback<ShowCardPanel>(dismiss => {
+    activePanel.current?.();
+    activePanel.current = dismiss;
+    return () => { if (activePanel.current === dismiss) activePanel.current = null; };
+  }, []);
   const catalog = useChatCatalog();
   const controls = useComposerControls();
   const modelSwitch = useModelSwitch();
@@ -157,6 +176,9 @@ function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void)
   };
   const choices = (cards: ModelCard[]) => cards.map(card =>
     <Choice key={card.id} card={card} selected={selected} onPick={pick} unavailable={unavailable(card)} active={active}
+      efforts={active && catalog.status === "ready" ? catalog.options[card.id]?.reasoningEfforts : undefined}
+      effort={modelSwitch.effort} showPanel={showPanel}
+      apply={level => { if (!busy && modelSwitch.selectModelEffort(card.id, level)) onPick?.(); }}
       busy={busy || (card.id === "dictation" && (!controls || controls.mic.disabled))} />);
   return { catalog, chat: catalog.chat, choices, unavailable };
 }
@@ -173,7 +195,7 @@ function ModelGroups({ catalog, chat, choices, unavailable, query = "", category
     if (!cards.length && (term || group !== "Chat")) return [];
     return [<section key={group} aria-label={text.group(group)} className={styles.group}>
       <h3>{text.group(group)}</h3>
-      {group === "Chat" && cards.length > 0 && <p className={styles.basis}>{text.costNote}</p>}
+      {group === "Chat" && cards.length > 0 && <p className={styles.basis}>{catalog.modelSwitchEnabled ? text.levelNote : text.costNote}</p>}
       {group === "Chat" && (catalog.status === "error" || cards.some(unavailable)) && <p role="status">
         {catalog.status === "error" && text.error}
         <button type="button" onClick={catalog.retry}>

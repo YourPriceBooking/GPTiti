@@ -57,8 +57,14 @@ export function useModelSync(busy: boolean) {
   }
 
   function remember(pair: ActiveChoice) {
-    if (busy || !currentScope() || !supportsChoice(getChatCatalog(), pair)) return;
+    if (busy || !currentScope() || !supportsChoice(getChatCatalog(), pair)) return false;
     dispatch(setDraftChoice({ key, choice: rememberChoice(draft, choice, pair) }));
+    return true;
+  }
+
+  // Apply both fields in one draft update. selectEffort alone targets the previous model.
+  function selectModelEffort(modelId: string, reasoningEffort: ReasoningEffort) {
+    return enabled && getChatCatalog().status === "ready" && remember({ modelId, reasoningEffort });
   }
 
   function selectModel(modelId: string, onLegacyReset?: () => void) {
@@ -99,8 +105,8 @@ export function useModelSync(busy: boolean) {
     modelSwitch: {
       enabled, busy, rollback, modelId: selectedModel, effort: choice.reasoningEffort,
       blocked: rollback || (enabled && !supportsChoice(catalog, choice)),
-      selectModel,
-      selectEffort: (reasoningEffort: ReasoningEffort) => remember({ modelId: selectedModel, reasoningEffort }),
+      selectModel, selectModelEffort,
+      selectEffort: (reasoningEffort: ReasoningEffort) => { remember({ modelId: selectedModel, reasoningEffort }); },
       acceptLegacy: () => {
         if (!busy && currentScope() && !getChatCatalog().modelSwitchEnabled) releaseChoice();
       },

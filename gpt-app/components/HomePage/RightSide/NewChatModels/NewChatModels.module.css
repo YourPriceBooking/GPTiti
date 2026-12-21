@@ -90,3 +90,48 @@
 .filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .filters button { padding: 6px 10px; background: transparent; border: 0; border-radius: 12px; color: #425d7b; font-size: 13px; cursor: pointer; }
 .filters button[aria-pressed=true] { background: #e5edf7; color: #18314d; }
+
+/* The sidebar can leave less room for the grid than the viewport suggests. */
+@media (min-width: 1001px) {
+  .library .grid:has(.effortCard) { grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr)); }
+}
+
+/* The price and model remain separate buttons with independent hit targets. */
+.effortCard { position: relative; isolation: isolate; flex: 1; min-width: 0; border-radius: inherit; }
+.effortCard .pick { width: 100%; min-height: 0; padding-block: 8px 0; }
+.effortCard .pick::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+.effortCard .mark, .effortCard .tick { translate: 0 10px; }
+.price {
+  position: relative; display: flex; align-items: center; gap: 3px; min-height: 26px;
+  margin-inline-start: 45px; padding: 2px 4px 6px; min-width: 0;
+  font-size: 11.5px; line-height: 1.4; text-align: start; color: #526781;
+  border-radius: 6px; font-variant-numeric: tabular-nums;
+}
+.price svg { color: var(--accent); flex: none; }
+.price[aria-expanded="true"], .price:hover, .unit[data-selected=true] .price { color: var(--accent); }
+.price[aria-expanded="true"] svg { transform: rotate(180deg); }
+.unit:has(.price[aria-expanded=true]) {
+  border-color: color-mix(in srgb, var(--accent) 40%, white);
+  background: color-mix(in srgb, var(--accent) 6%, white);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.popup, .sheet {
+  position: fixed; margin: 0; padding: 0; border: 0; background: white; color: #1e273a;
+  overflow: auto; overscroll-behavior: contain; z-index: 20;
+  box-shadow: 0 16px 40px -7px #21364f26, 0 3px 8px -2px #192a480e, 0 0 0 1px #22375b0e;
+}
+.popup { inset: auto; width: min(334px, 100vw - 16px); border-radius: 21px; transform-origin: top; }
+.popup:not([data-placed]) { visibility: hidden; }
+.popup[data-placed=top] { transform-origin: bottom; }
+.sheet { inset: auto 0 0; max-width: none; width: 100%; max-height: 90dvh; border-radius: 23px 23px 0 0; }
+.sheet::backdrop { background: #0c182e69; }
+@media (max-width: 640px) {
+  .price { min-height: 30px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .price svg, .effortCard .mark { transition: transform .22s ease-out; }
+  .effortCard:has(.price[aria-expanded=true]) .mark { transform: scale(1.08); }
+  .popup[data-placed], .sheet[open] { animation: revealEffort .22s cubic-bezier(.18,.77,.15,1); }
+  .sheet[open] { --shift: 28px; }
+  @keyframes revealEffort { from { opacity: 0; transform: translateY(var(--shift,0)) scale(.97); } }
+}
