@@ -9,129 +9,110 @@
   color: var(--sidebar-muted);
 }
 
-.gptBalance {
-  margin-top: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  align-items: center;
+.wallet {
+  container: wallet / inline-size;
+  --wallet-radius: 16px;
+  --wallet-line: #dbe6f2;
+  --wallet-hover: #e8f1fd;
+  --wallet-pressed: #d8e8fb;
+  max-width: 275px;
+  margin-top: 14px;
+  border: 1px solid rgb(197 215 234 / 42%);
+  border-radius: var(--wallet-radius);
+  background: rgb(255 255 255 / 56%);
 }
 
-.title2 {
-  font-family: var(--font-family);
-  font-weight: 700;
-  font-size: 20px;
-  color: var(--sidebar-ink);
-}
-
-.btnContainer {
-  margin-top: 19px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-
-.topUpLink {
-  flex: 1 1 55%;
-  min-width: 0;
-  border-radius: 7px;
-}
-
-.btn {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  align-items: center;
-  padding: 0 7px;
-  border-radius: 7px;
-  width: 100%;
-  min-height: 40px;
-  background: linear-gradient(135deg, #2861dc, #1849b6);
-  color: #fff;
-  box-shadow: 0 2px 5px #1849b61a, inset 0 1px #ffffff30;
-  transition: box-shadow var(--sidebar-duration) ease, filter var(--sidebar-duration) ease;
-}
-
-.topUpLink:hover .btn {
-  box-shadow: 0 3px 9px #1849b633;
-  filter: brightness(1.05);
-}
-
-.topUpLink:active .btn {
-  filter: brightness(.92);
-}
-
-.topUpLink:focus-visible,
-.sendButton:focus-visible {
-  outline: 2px solid var(--sidebar-accent);
-  outline-offset: 2px;
-}
-
-.iconWrapper {
+.actions {
   position: relative;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.btnSpan1 {
-  font-family: var(--font-family);
-  font-weight: 700;
-  font-size: 12px;
-  white-space: nowrap;
+/* Inset dividers leave the full halves of the card clickable. */
+.actions::before,
+.actions::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--wallet-line);
+}
+.actions::before {
+  inset: 0 12px auto;
+  height: 1px;
+}
+.actions::after {
+  inset: 11px auto 11px 50%;
+  width: 1px;
 }
 
-.sendButton {
+.login,
+.action {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  flex: 1 1 45%;
   min-width: 0;
   min-height: 40px;
-  padding: 0 8px;
-  border: 1px solid #a9c5ef;
-  border-radius: 6px;
-  background: var(--sidebar-surface);
-  color: var(--sidebar-accent);
-  font-family: var(--font-family);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: #364e69;
+  font: 500 12.5px/1.3 var(--font-family);
+  text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--sidebar-duration) ease,
-    border-color var(--sidebar-duration) ease,
-    transform 90ms;
+  transition: background-color var(--sidebar-duration) ease, color var(--sidebar-duration) ease;
 }
-
-.sendButton > svg { flex: 0 0 15px; }
-
-.sendButton:hover {
-  background: #f6faff;
-  border-color: #709be2;
+.login {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--wallet-radius) var(--wallet-radius) 0 0;
+  color: var(--sidebar-ink);
+  font-size: 14px;
 }
+.login > span { font-size: 20px; font-weight: 700; }
+.action:first-child { border-bottom-left-radius: var(--wallet-radius); }
+.action:last-child { border-bottom-right-radius: var(--wallet-radius); }
+.action svg { flex: none; transition: transform var(--sidebar-duration) ease; }
 
-.sendButton:active {
-  background: var(--sidebar-selected);
-  transform: scale(0.98);
-}
-
-@media (max-width: 374px) {
-  .btnContainer { gap: 6px; }
-  .sendButton, .btn {
-    padding-inline: 3px;
-    gap: 3px;
+@media (hover: hover) {
+  .action:hover,
+  .login:hover {
+    color: var(--sidebar-accent);
+    background: var(--wallet-hover);
   }
-  .sendButton, .btnSpan1 { font-size: 11px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .action:first-child:hover svg { transform: scale(1.12); }
+  .action:last-child:hover svg { transform: translate(1px, -1px); }
+}
+
+.action:focus-visible,
+.login:focus-visible {
+  outline: 2px solid var(--sidebar-accent);
+  outline-offset: -2px;
+  color: var(--sidebar-accent);
+}
+.action:active,
+.login:active {
+  background: var(--wallet-pressed);
+  color: var(--sidebar-accent);
+}
+@media (pointer: coarse) {
+  .action { min-height: 44px; }
+}
+
+@container wallet (width < 245px) {
+  .action { gap: 4px; font-size: 12px; }
+}
+@container wallet (width < 218px) {
+  .suffix { display: none; }
 }
 
 @media (max-width: 359px) {
-  .gptTokens {
-    padding-left: 8px;
-  }
+  .gptTokens { padding-left: 8px; }
+}
 
-  .gptBalance {
-    column-gap: 8px;
-  }
+@media (forced-colors: active) {
+  .wallet { border-color: ButtonBorder; }
+  .actions::before, .actions::after { background: ButtonBorder; }
 }

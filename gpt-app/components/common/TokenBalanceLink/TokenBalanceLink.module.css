@@ -44,50 +44,101 @@
 }
 
 .sidebar {
-  flex: 1 1 min-content;
-  max-width: 100%;
-  padding: 0 8px;
-  border-color: var(--sidebar-border);
-  border-radius: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  gap: 0 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--wallet-radius) var(--wallet-radius) 0 0;
   color: var(--sidebar-ink);
-  background: var(--sidebar-surface);
-  box-shadow: var(--sidebar-shadow);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 7px;
+}
+
+.caption {
+  font-size: 13px;
+  font-weight: 500;
+  color: #40556e;
 }
 
 .sidebar .history {
   filter: brightness(.56) saturate(1.7);
+  transition: transform var(--sidebar-duration) ease;
 }
 
-/* Give reservation details the full row while a request is pending. */
-.sidebar:has(.reservations) {
-  flex-basis: 100%;
-  padding-block: 6px;
+/* Move the amount below its label when it no longer fits at 12px. */
+.sidebar .value {
+  min-width: min(100%, var(--amount-min-width, 0px));
+  container-type: inline-size;
+  align-items: center;
 }
 
-.sidebar .reservations { color: var(--sidebar-muted); }
+.sidebar .amount {
+  width: max-content;
+  font-size: min(16px, var(--amount-fit, 16px));
+  font-weight: 650;
+}
+
+.unit {
+  font-size: max(11px, .76em);
+  font-weight: 500;
+  color: var(--sidebar-muted);
+}
+
+.sidebar .reservations {
+  grid-column: 1 / -1;
+  padding: 0 0 9px;
+  color: var(--sidebar-muted);
+}
+.sidebar .reservations > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 4px;
+}
 .sidebar .reservations strong {
-  display: inline-block;
   max-width: 100%;
   color: var(--sidebar-ink);
+  margin-left: auto;
 }
 
-.sidebar .value,
+@container wallet (width < 245px) {
+  .sidebar { padding-inline: 8px; gap: 0 5px; }
+  .summary { column-gap: 5px; }
+  .caption { font-size: 12px; }
+}
+
+/* Keep the history icon with the label and use the entire next row for large sums. */
+@container wallet (width < 220px) {
+  .summary:has([data-balance-size="smallest"]) {
+    display: contents;
+  }
+  .summary:has([data-balance-size="smallest"]) .value {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: flex-start;
+    padding-block: 2px 8px;
+  }
+  .summary:has([data-balance-size="smallest"]) .caption {
+    padding-top: 7px;
+  }
+}
+
 .card .value {
   container-type: inline-size;
   min-width: var(--amount-min-width, 0px);
 }
 
-.sidebar .amount,
 .card .amount {
   width: max-content;
   font-size: min(var(--amount-size), var(--amount-fit, 20px));
-}
-
-@media (max-width: 359px) {
-  .sidebar {
-    gap: 6px;
-    padding-inline: 6px;
-  }
 }
 
 .card {
@@ -133,8 +184,7 @@
 
 @media (hover: hover) {
   .sidebar:hover {
-    border-color: #86aee7;
-    background: #fafdff;
+    background: var(--wallet-hover);
   }
 
   .link:not(.sidebar):hover {
@@ -164,20 +214,33 @@
 }
 
 .sidebar:focus-visible {
-  border-color: #86aee7;
-  background: #fafdff;
+  background: var(--wallet-hover);
   outline: 2px solid var(--sidebar-accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .sidebar:active {
-  background: var(--sidebar-hover);
+  background: var(--wallet-pressed);
 }
 
-.link:active .value,
-.link:active .history,
-.link:active .token {
-  transform: translateY(1px);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sidebar:hover .history { transform: rotate(-18deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar .amount {
+    animation: amountUpdate 240ms ease-out;
+  }
+
+  .link:active .value,
+  .link:active .history,
+  .link:active .token {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes amountUpdate {
+  from { color: var(--sidebar-accent); opacity: .8; }
 }
 
 @media (max-width: 680px) {
