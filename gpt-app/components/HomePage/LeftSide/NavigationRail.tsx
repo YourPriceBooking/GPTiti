@@ -1,4 +1,5 @@
 "use client";
+import { useState, type PointerEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppSelector } from "@/redux/hooks";
@@ -20,6 +21,17 @@ export default function NavigationRail({
   onNavigate?: () => void;
 }) {
   const path = usePathname();
+  const [pressed, setPressed] = useState<string | null>(null);
+  // Touch browsers can defer :active until the tap is already over.
+  const touchFeedback = (name: string) => ({
+    "data-pressed": pressed === name || undefined,
+    onPointerDown: (event: PointerEvent) => {
+      if (event.isPrimary && event.pointerType === "touch") setPressed(name);
+    },
+    onPointerUp: () => setPressed(null),
+    onPointerCancel: () => setPressed(null),
+    onPointerLeave: () => setPressed(null),
+  });
   const toggleLabel = expanded ? "Hide sidebar" : "Show sidebar";
   const owner = useAppSelector(selectUser)?.id;
   const signedIn = useAppSelector(selectIsLoggedIn);
@@ -31,29 +43,19 @@ export default function NavigationRail({
     <nav className={styles.rail} aria-label="Main navigation">
       <div className={styles.links}>
         <Link
+          {...touchFeedback("home")}
           href="/"
           className={styles.item}
           aria-label="Home"
           aria-current={path === "/" ? "page" : undefined}
           onClick={navigate}
         >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" />
-          </svg>
+          <span aria-hidden="true" data-rail-icon="home" className={styles.icon} />
           <ActionTooltip label="Home" placement="right" hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
         </Link>
         {LIBRARY_ENABLED && (
           <Link
+            {...touchFeedback("files")}
             href="/files"
             className={styles.item}
             aria-label="Files"
@@ -63,40 +65,19 @@ export default function NavigationRail({
               navigate();
             }}
           >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
-            </svg>
+            <span aria-hidden="true" data-rail-icon="files" className={styles.icon} />
             <ActionTooltip label="Files" placement="right" hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
           </Link>
         )}
         <button
+          {...touchFeedback("sidebar")}
           type="button"
           className={`${styles.item} ${styles.toggle}`}
           aria-label={toggleLabel}
           aria-expanded={expanded}
           onClick={onToggle}
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <rect x="3" y="4" width="18" height="16" rx="3" />
-            <path d="M9 4v16" />
-          </svg>
+          <span aria-hidden="true" data-rail-icon="sidebar" className={styles.icon} />
           <ActionTooltip label={toggleLabel} placement="right" hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
         </button>
       </div>

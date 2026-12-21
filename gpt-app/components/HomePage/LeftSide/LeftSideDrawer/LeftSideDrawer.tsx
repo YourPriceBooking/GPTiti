@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import LeftSide from "../LeftSide";
@@ -25,7 +25,20 @@ export default function LeftSideDrawer({
   const [visible, setVisible] = useState(false);
   const [closing, setClosing] = useState(false);
 
+  // The drawer is a portal, so the desktop breakpoint cannot hide it with the trigger.
+  useEffect(() => {
+    if (!mounted) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const dismissOnDesktop = () => {
+      if (desktop.matches) setMounted(false);
+    };
+    dismissOnDesktop();
+    desktop.addEventListener("change", dismissOnDesktop);
+    return () => desktop.removeEventListener("change", dismissOnDesktop);
+  }, [mounted]);
+
   const openPanel = () => {
+    setVisible(false);
     setClosing(false);
     setMounted(true);
     requestAnimationFrame(() => setVisible(true));

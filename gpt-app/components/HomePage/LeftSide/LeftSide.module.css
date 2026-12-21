@@ -11,6 +11,7 @@
   --sidebar-surface: #fff;
   --sidebar-shadow: 0 2px 5px #233e620a;
   --sidebar-duration: 180ms;
+  --sidebar-slide: 380ms cubic-bezier(.25, .75, .3, 1);
   color: var(--sidebar-ink);
   background: linear-gradient(160deg, #f0f5fb, #ebf4fc 50%, #eff5fb);
   box-shadow: inset -1px 0 #d6e1ed;
@@ -57,25 +58,30 @@
   background: #809ab9;
 }
 
-.panelContent {
-  transition: opacity 0.2s ease;
+/* Keep the contents at their final size while sliding behind the rail. */
+@media (min-width: 768px) {
+  .container {
+    position: absolute;
+    right: 0;
+  }
 }
 
-.panelContentShow {
-  opacity: 1;
-  pointer-events: auto;
+.container[inert] {
+  visibility: hidden;
 }
 
-.panelContentHide {
-  opacity: 0;
-  pointer-events: none;
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .chatsScrollArea { transition: width var(--sidebar-slide); }
+  .container { transition: visibility var(--sidebar-slide); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .chatsScrollArea { --sidebar-duration: 0ms; }
+  /* Cancel a running slide if the preference changes mid-gesture. */
+  .chatsScrollArea, .container { transition: none; }
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .chatsScrollArea { width: 100% !important; }
 
   /* The close button stays above the scrolling content. */
