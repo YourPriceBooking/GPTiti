@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import ActionTooltip, { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { selectSelectedModel } from "@/redux/model/selectors";
+import { useAppDispatch } from "@/redux/hooks";
+import { DEFAULT_MODEL } from "@/config/models.config";
 import { createConversation, fetchConversations } from "@/redux/chat/operations";
 import { addProjectConversations, fetchProject } from "@/redux/projects/operations";
 import styles from "./SectionGptChats.module.css";
@@ -14,7 +14,6 @@ export default function ProjectNewChatButton({ projectId, projectTitle, onCreate
   onCreated: (id: string) => void;
 }) {
   const dispatch = useAppDispatch();
-  const modelId = useAppSelector(selectSelectedModel);
   const [creating, setCreating] = useState(false);
   const inFlight = useRef(false);
   // Keep a created blank chat on failure so Retry does not create another one.
@@ -26,7 +25,7 @@ export default function ProjectNewChatButton({ projectId, projectTitle, onCreate
     setCreating(true);
     try {
       if (!createdId.current) {
-        const chat = await dispatch(createConversation({ modelId })).unwrap();
+        const chat = await dispatch(createConversation({ modelId: DEFAULT_MODEL })).unwrap();
         createdId.current = chat._id;
       }
       await dispatch(addProjectConversations({

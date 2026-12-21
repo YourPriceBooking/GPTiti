@@ -2,7 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useAppSelector } from "@/redux/hooks";
 import { selectUser } from "@/redux/auth/selectors";
-import { selectSelectedModel } from "@/redux/model/selectors";
+import { useComposerSelection } from "@/hooks/useModelSync";
+import { selectChatList } from "@/redux/chat/selectors";
 import {
   attachLibraryFiles,
   getLibraryTarget,
@@ -18,8 +19,11 @@ import styles from "@/components/Files/Library.module.css";
 function FilesContent() {
   const router = useRouter();
   const owner = useAppSelector(selectUser)?.id;
-  const model = useAppSelector(selectSelectedModel);
   const path = getLibraryTarget(owner);
+  const [, section, id] = path.split("/");
+  const chat = useAppSelector(state => section === "chats"
+    ? selectChatList(state).find(item => item.id === id) : undefined);
+  const { choice } = useComposerSelection(chat, section === "projects" ? id : undefined);
   const draft = useSyncExternalStore(
     subscribeLibraryDraft,
     () => readLibraryDraft(owner, path),
@@ -33,7 +37,7 @@ function FilesContent() {
     <LibraryBrowser
       key={owner}
       owner={owner}
-      modelId={model}
+      modelId={choice.modelId}
       currentIds={draft.files.map((f) => f.fileId)}
       current={[
         ...draft.files.map(libraryInput),

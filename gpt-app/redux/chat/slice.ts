@@ -35,6 +35,8 @@ import { refreshError } from "../auth/slice";
 type ChatListStatus = "idle" | "loading" | "loaded" | "error";
 
 interface ChatState {
+  // A guide's Try button is a one-shot navigation intent, never persisted.
+  guideModelId?: string;
   chatList: Chat[];
   activeChatId: string | null;
   pendingTurns: Record<string, PendingChatTurn>;
@@ -268,19 +270,23 @@ const chatSlice = createSlice({
       }
     },
 
-    handleNewChat(state) {
+    requestGuideModel(state, { payload }: PayloadAction<string>) {
+      state.guideModelId = payload;
+    },
+
+    handleNewChat(state, { payload }: PayloadAction<{ fromHome: true } | { modelId: string } | undefined>) {
+      const modelId = payload && ("fromHome" in payload ? state.guideModelId : payload.modelId);
+      delete state.guideModelId;
       const emptyDraft = state.chatList.find(
         (chat) => isDraftId(chat.id) && chat.messages.length === 0,
       );
-      if (emptyDraft) {
-        // Explicit New chat must reset the editor even when reusing an empty local draft.
-        emptyDraft.composerKey = makeDraftChat().id;
-        state.activeChatId = emptyDraft.id;
-      } else {
-        const draft = makeDraftChat();
-        state.chatList.push(draft);
-        state.activeChatId = draft.id;
-      }
+      const draft = emptyDraft ?? makeDraftChat();
+      // A reused draft gets a new picker scope and no previous model or level.
+      if (emptyDraft) emptyDraft.composerKey = makeDraftId();
+      else state.chatList.push(draft);
+      draft.modelId = modelId;
+      delete draft.reasoningEffort;
+      state.activeChatId = draft.id;
       state.hasInput = false;
       state.inputSent = false;
       refreshIsTyping(state);
@@ -817,6 +823,7 @@ const chatSlice = createSlice({
         isAnyOf(logoutUser.fulfilled, refreshError, refreshUser.rejected),
         (state) => {
           const draft = makeDraftChat();
+          delete state.guideModelId;
           state.chatList = [draft];
           state.activeChatId = draft.id;
           state.pendingTurns = {};
@@ -838,6 +845,7 @@ export const {
   setActiveChatId,
   markReplyRead,
   handleNewChat,
+  requestGuideModel,
   addConversation,
   promoteDraft,
   registerPendingTurn,

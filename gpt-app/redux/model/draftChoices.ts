@@ -10,6 +10,9 @@ const draftChoices = createSlice({
     setDraftChoice(state, { payload }: PayloadAction<{ key: string; choice: DraftChoices }>) {
       state[payload.key] = payload.choice;
     },
+    clearDraftChoice(state, { payload }: PayloadAction<string>) {
+      delete state[payload];
+    },
     releaseDraftChoice(state, { payload }: PayloadAction<string>) {
       const draft = state[payload];
       if (draft) delete draft.manual;
@@ -20,5 +23,5 @@ const draftChoices = createSlice({
   },
 });
 
-export const { setDraftChoice, releaseDraftChoice } = draftChoices.actions;
+export const { setDraftChoice, releaseDraftChoice, clearDraftChoice } = draftChoices.actions;
 export const draftChoicesReducer = draftChoices.reducer;
