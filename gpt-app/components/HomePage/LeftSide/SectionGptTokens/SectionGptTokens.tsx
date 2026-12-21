@@ -9,8 +9,10 @@ import { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/Acti
 import TokenBalanceLink from "@/components/common/TokenBalanceLink/TokenBalanceLink";
 import SendTokensButton from "@/components/SendTokensButton/SendTokensButton";
 
-import { requestCostLabel } from "@/config/modelPricing.config";
+import { effortCostLabel, effortExampleTiti, requestCostLabel } from "@/config/modelPricing.config";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
+import { useModelSwitch } from "@/hooks/useModelSwitch";
+import { chatLocale } from "@/lib/chat/reasoning";
 
 import { useAppSelector } from "@/redux/hooks";
 import { selectBalance } from "@/redux/tokens/selectors";
@@ -27,6 +29,17 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
   const catalog = useChatCatalog();
+  const { modelId, effort, blocked, textLength, imageCount } = useModelSwitch();
+
+  function costLabel() {
+    if (blocked || !catalog.ids.includes(selectedModel)) return null;
+    if (!catalog.modelSwitchEnabled) return `${requestCostLabel(selectedModel)} per request*`;
+    if (modelId !== selectedModel || !effort) return null;
+    const amount = effortExampleTiti(selectedModel, effort, textLength, imageCount);
+    return amount === null ? null : effortCostLabel(effort, amount, chatLocale());
+  }
+
+  const estimate = costLabel();
   return (
     <section className={styles.gptTokens}>
       <article>
@@ -37,11 +50,7 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
             setIsModalOpen={setIsModalOpen}
           />
         </div>
-        {catalog.ids.includes(selectedModel) && (
-          <p className={styles.paragraph}>
-            {requestCostLabel(selectedModel)} {catalog.modelSwitchEnabled ? "· Medium example" : "per request*"}
-          </p>
-        )}
+        {estimate && <p className={styles.paragraph}>{estimate}</p>}
       </article>
 
       {isLoggedIn ? (

@@ -1,4 +1,4 @@
-import type { ReasoningEffort } from "../lib/chat/reasoning";
+import { effortLabel, type ReasoningEffort } from "../lib/chat/reasoning";
 
 // OpenAI Standard, short context, USD per million uncached tokens (2026-12-17).
 // Source: OpenAI's individual model references.
@@ -80,11 +80,17 @@ export function getEstimatedTokens(
   return input > 0 && Number.isFinite(input) ? estimateTiti(model, input, effort) : null;
 }
 
-// Only the picker shows a comparison before the user starts a draft.
+// The picker and sidebar compare a short prompt before the user starts a draft.
 export function effortExampleTiti(
   model: string, effort: ReasoningEffort, charCount: number, imageCount: number,
 ): number | null {
   return charCount === 0 && imageCount === 0
     ? estimateTiti(model, EXAMPLE_INPUT, effort)
     : getEstimatedTokens(model, charCount, imageCount, effort);
+}
+
+export function effortCostLabel(effort: ReasoningEffort, amount: number, locale = "en"): string {
+  const level = effortLabel(effort, effort === "none" ? "en" : locale);
+  const label = locale === "uk" ? `Приклад · ${level}` : `${level} example`;
+  return `${label} · ≈ ${amount.toLocaleString("en-US")} TITI`;
 }

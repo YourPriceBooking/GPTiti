@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readChatCatalog } from "../config/modelDiscovery";
 import {
-  effortExampleTiti, getEstimatedTokens, requestCostDetail, requestExampleTiti,
+  effortCostLabel, effortExampleTiti, getEstimatedTokens, requestCostDetail, requestExampleTiti,
 } from "../config/modelPricing.config";
 import { REASONING_EFFORTS } from "../lib/chat/reasoning";
 import { modelSwitchCatalog } from "./fixtures/modelSwitch";
@@ -35,6 +35,21 @@ test("each offered effort matches the comparison for the same 68-character draft
     }
   }
   assert.equal(pairs, 52);
+});
+
+test("sidebar and composer share the selected level and localized TITI example", () => {
+  const luna = "gpt-6-luna";
+  const empty = effortExampleTiti(luna, "high", 0, 0);
+  assert.equal(empty, 118);
+  assert.equal(effortCostLabel("high", empty), "High example · ≈ 118 TITI");
+  assert.equal(effortCostLabel("high", empty, "uk"), "Приклад · Висока · ≈ 118 TITI");
+  const draft = effortExampleTiti(luna, "high", 1600, 0);
+  assert.equal(draft, 122);
+  assert.equal(draft, getEstimatedTokens(luna, 1600, 0, "high"));
+  assert.equal(effortExampleTiti(luna, "high", 1600, 1), getEstimatedTokens(luna, 1600, 1, "high"));
+  assert.equal(effortCostLabel("none", 16, "uk"), "Приклад · Instant · ≈ 16 TITI");
+  assert.equal(effortCostLabel("xhigh", 17598), "Extra High example · ≈ 17,598 TITI");
+  assert.equal(requestExampleTiti(luna), 67);
 });
 
 test("images replace the empty prompt example and the output is charged once", () => {
