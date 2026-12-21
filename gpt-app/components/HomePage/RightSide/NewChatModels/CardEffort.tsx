@@ -45,6 +45,7 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
 
   const cancelTimers = useCallback(() => {
     window.clearTimeout(timer.current);
+    timer.current = undefined;
     exit.current?.cancel();
     exit.current = undefined;
   }, []);
@@ -162,23 +163,20 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
     onDraggingChange={value => {
       dragging.current = value;
       cancelTimers();
-      // A top-layer popover can be hovered without its parent matching :hover.
-      if (!value && !popup.current?.matches(":hover") && !anchor.current?.matches(":hover")) leave();
+      if (!value && !popup.current?.matches(":hover") && !button.current?.matches(":hover")) leave();
     }} />;
 
   return <div className={styles.effortCard} ref={anchor}
-    onPointerEnter={event => {
-      if (event.pointerType !== "mouse" || event.buttons || busy || window.matchMedia(mobile).matches) return;
-      cancelTimers();
-      if (!open) setMode("waiting");
-    }}
+    onPointerMove={open ? event => {
+      // A flipped panel sits above the title. Allow slow travel up from the price.
+      if (timer.current !== undefined && event.movementY < 0 && popup.current?.dataset.placed === "top") leave();
+    } : undefined}
     onClickCapture={e => {
       if (!(e.target as Element).closest(`.${styles.pick}`)) return;
       // The same card's model-only handler would otherwise restore the old level.
       if (pending.current) e.stopPropagation();
       close();
     }}
-    onPointerLeave={leave}
     onBlur={e => {
       if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close();
     }}>
@@ -186,6 +184,12 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
     <button ref={button} type="button" className={styles.price} disabled={busy}
       aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
       aria-label={`${title}, ${label}, ≈ ${initial.amount.toLocaleString("en-US")} TITI`}
+      onPointerEnter={event => {
+        if (event.pointerType !== "mouse" || event.buttons || busy || window.matchMedia(mobile).matches) return;
+        cancelTimers();
+        if (!open) setMode("waiting");
+      }}
+      onPointerLeave={leave}
       onClick={() => {
         cancelTimers();
         if (mode === "pinned") close();
@@ -206,6 +210,8 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
         {slider}
       </dialog> :
       <div ref={popup} id={id} role="dialog" aria-label={title} className={styles.popup} popover="manual"
+        onPointerEnter={cancelTimers}
+        onPointerLeave={leave}
         onPointerDownCapture={event => {
           if (event.pointerType === "mouse") keyboard.current = false;
         }}
