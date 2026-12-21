@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
-import Image from "next/image";
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
 import { TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import Link from "next/link";
@@ -129,13 +129,7 @@ export default function ChatBreadcrumbs({
     <div className={styles.breadcrumbBar}>
       <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
         {project ? (
-          <Image
-            className={styles.breadcrumbIcon}
-            src="/icons/breadcrumb-project.svg"
-            alt=""
-            width={24}
-            height={20}
-          />
+          <ProjectIcon className={styles.breadcrumbIcon} size={24} />
         ) : (
           <ChatBubbleIcon
             className={styles.breadcrumbIcon}

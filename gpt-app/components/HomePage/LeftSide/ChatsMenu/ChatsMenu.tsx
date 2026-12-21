@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import styles from "./ChatsMenu.module.css";
-import Image from "next/image";
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 import MenuItem from "../MenuItem/MenuItem";
 
 const CLOSE_DELAY_MS = 1500;
@@ -53,9 +53,7 @@ export default function ChatsMenu({
 
   const moveItem = onMoveToProject && (
     <MenuItem
-      icon="/icons/move-to-project.svg"
-      iconWidth={16}
-      iconHeight={14}
+      icon={<ProjectIcon kind="move" size={20} />}
       label="Move to project"
       onClick={onMoveToProject}
     />
@@ -104,9 +102,7 @@ export default function ChatsMenu({
       ) : showCreateProject ? (
         <>
           <MenuItem
-            icon="/icons/create-project.svg"
-            iconWidth={16}
-            iconHeight={16}
+            icon={<ProjectIcon kind="create" size={20} />}
             label="Create project"
             subtitle="Turn this chat into a new project"
             onClick={onCreateProject}
@@ -148,12 +144,7 @@ export default function ChatsMenu({
         <>
           <div className={styles.separator} />
           <div className={styles.projectLabel}>
-            <Image
-              src="/icons/project-folder.svg"
-              alt=""
-              width={14}
-              height={12}
-            />
+            <ProjectIcon size={18} />
             <span className={styles.projectLabelText}>
               Project: {projectTitle}
             </span>
@@ -161,9 +152,7 @@ export default function ChatsMenu({
           {moveItem}
           {onRemoveFromProject && (
             <MenuItem
-              icon="/icons/remove-from-project.svg"
-              iconWidth={16}
-              iconHeight={15}
+              icon={<ProjectIcon kind="remove" size={20} />}
               label="Remove from project"
               onClick={onRemoveFromProject}
             />

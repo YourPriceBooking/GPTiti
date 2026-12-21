@@ -1,3 +1,4 @@
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 import ConfirmModalWindow from "./ConfirmModalWindow";
 
 export type ChatAction = "archive" | "move" | "remove";
@@ -15,7 +16,7 @@ const CONTENT = {
     confirmLabel: "Archive",
   },
   move: {
-    icon: "/icons/move-modal.svg",
+    icon: <ProjectIcon kind="move" size={30} />,
     title: "Move to project?",
     lines: [
       "Choose a project to keep this chat",
@@ -24,7 +25,7 @@ const CONTENT = {
     confirmLabel: "Choose project",
   },
   remove: {
-    icon: "/icons/remove-modal.svg",
+    icon: <ProjectIcon kind="remove" size={30} />,
     title: "Remove from project?",
     lines: [
       "This chat will return to your chat list.",

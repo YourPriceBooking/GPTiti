@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 import type { Project } from "@/types/types";
 import styles from "./ProjectPickerModal.module.css";
 
@@ -36,12 +37,7 @@ export default function ProjectPickerModal({
         onClick={(e) => e.stopPropagation()}
       >
         <header className={styles.header}>
-          <Image
-            src="/icons/project-picker.svg"
-            alt=""
-            width={44}
-            height={44}
-          />
+          <ProjectIcon size={44} />
           <div>
             <h2 className={styles.title}>Choose a project</h2>
             <p className={styles.subtitle}>
@@ -64,12 +60,7 @@ export default function ProjectPickerModal({
                     aria-pressed={isSelected}
                     onClick={() => setSelectedId(project.id)}
                   >
-                    <Image
-                      src="/icons/project-folder.svg"
-                      alt=""
-                      width={16}
-                      height={14}
-                    />
+                    <ProjectIcon size={22} />
                     <span className={styles.itemTitle}>{project.title}</span>
                     {isSelected && (
                       <Image

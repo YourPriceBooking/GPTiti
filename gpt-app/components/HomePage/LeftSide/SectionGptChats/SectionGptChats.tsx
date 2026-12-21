@@ -10,6 +10,7 @@ import {
 } from "react";
 import styles from "./SectionGptChats.module.css";
 import Image from "next/image";
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 import { useRouter } from "next/navigation";
 import { SectionGptChatsProps } from "@/types/types";
 import ChatsMenu from "../ChatsMenu/ChatsMenu";
@@ -363,7 +364,7 @@ export default function SectionGptChats({
                         }
                       }}
                     >
-                      <Image width={22} height={18} src="/icons/sidebar-project.svg" alt="" />
+                      <ProjectIcon size={22} />
                       {renaming ? (
                         <span
                           ref={editingProjectTitleRef}
@@ -531,21 +532,7 @@ export default function SectionGptChats({
                           setActiveProject?.(project.id);
                         }}
                       >
-                        <svg
-                          className={styles.chatProjectIcon}
-                          width="12"
-                          height="12"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M7 17 17 7" />
-                          <path d="M8 7h9v9" />
-                        </svg>
+                        <ProjectIcon size={14} />
                         <SidebarTitle title={project.title} className={styles.chatProjectName} />
                       </button>
                     )}

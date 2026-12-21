@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 import { useEffect, useRef, useState } from "react";
 
 import type { Project } from "@/types/types";
@@ -41,19 +42,6 @@ const formatDate = (value?: string) => {
 
 const projectActivity = (value?: string) =>
   formatActivity(value) ?? "Updated recently";
-
-function FolderIcon() {
-  return (
-    <span className={styles.projectIcon} aria-hidden="true">
-      <Image
-        src="/icons/projects-overview-folder.svg"
-        alt=""
-        width={26}
-        height={21}
-      />
-    </span>
-  );
-}
 
 function ProjectRow({
   project,
@@ -118,7 +106,9 @@ function ProjectRow({
         }
       }}
     >
-      <FolderIcon />
+      <span className={styles.projectIcon}>
+        <ProjectIcon size={30} />
+      </span>
       <div className={styles.nameCell}>
         {renaming ? (
           <input
@@ -297,7 +287,7 @@ export default function ProjectsOverview({
           className={styles.createButton}
           onClick={onCreateProject}
         >
-          <span className={styles.plus} aria-hidden="true" />
+          <ProjectIcon kind="create" size={24} />
           Create project
         </button>
       </header>
@@ -324,7 +314,7 @@ export default function ProjectsOverview({
         {projects.length > 0 ? (
           <>
             <div className={styles.sectionHeading}>
-              <span className={styles.headingFolder} aria-hidden="true" />
+              <ProjectIcon kind="projects" size={26} />
               <h2>All projects</h2>
               <span className={styles.count}>{projects.length}</span>
             </div>
@@ -343,20 +333,23 @@ export default function ProjectsOverview({
             <div
               className={`${styles.sectionHeading} ${styles.emptyPanelHeading}`}
             >
+              <ProjectIcon kind="projects" size={26} />
               <h2>All projects</h2>
               <span className={styles.count}>{projects.length}</span>
             </div>
             <div className={styles.emptyDivider} />
             <div className={styles.emptyState}>
               <h3>No projects yet</h3>
-              <Image
-                className={styles.emptyIllustration}
-                src="/icons/projects-overview-empty.svg"
-                alt=""
-                width={319}
-                height={290}
-                priority
-              />
+              <div className={styles.emptyIllustration}>
+                <Image
+                  src="/icons/projects-overview-empty.svg"
+                  alt=""
+                  width={319}
+                  height={290}
+                  priority
+                />
+                <ProjectIcon kind="projects" size={108} />
+              </div>
               <p>
                 Create your first project to group chats, links, images and
                 uploaded files.
@@ -369,7 +362,7 @@ export default function ProjectsOverview({
                 className={styles.firstProjectButton}
                 onClick={onCreateProject}
               >
-                <span className={styles.plus} aria-hidden="true" />
+                <ProjectIcon kind="create" size={24} />
                 Create your first project
               </button>
               <div className={styles.benefits} aria-label="Project benefits">

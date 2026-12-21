@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 
 import ActionTooltip from "@/components/common/ActionTooltip/ActionTooltip";
 import { TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
@@ -312,12 +313,7 @@ export default function ProjectWorkspace({
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.headerIcon}>
-          <Image
-            src="/icons/projects-overview-folder.svg"
-            alt="project"
-            width={40}
-            height={40}
-          />
+          <ProjectIcon size={50} />
         </div>
         <div className={styles.headerText}>
           <div className={styles.titleRow}>
@@ -592,12 +588,7 @@ export default function ProjectWorkspace({
         <div className={styles.emptyState}>
           <div className={styles.emptyContent}>
             <div className={styles.emptyIcon}>
-              <Image
-                src="/icons/projects-overview-folder.svg"
-                alt=""
-                width={36}
-                height={36}
-              />
+              <ProjectIcon size={50} />
             </div>
             <h2 className={styles.emptyTitle}>No chats yet</h2>
             <p className={styles.emptyDescription}>
