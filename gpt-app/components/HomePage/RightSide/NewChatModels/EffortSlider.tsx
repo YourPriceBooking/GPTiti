@@ -81,9 +81,7 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
       {levels.map((l, i) => <i key={l.effort} aria-hidden="true" data-lit={i <= position * max}
         style={{ left: `${i / Math.max(1, max) * 100}%` }} />)}
       <span className={styles.thumb} aria-hidden="true">
-        <span className={styles.facet} />
-        <span className={styles.core} key={level.effort} />
-        <span className={styles.orbit} />
+        <span key={level.effort} />
       </span>
       <input type="range" min={0} max={max} step={1} value={index} disabled={!max}
         aria-label={uk ? `Складність для ${name}` : `Reasoning effort for ${name}`}

@@ -27,68 +27,49 @@
 
 /* The stops and the range share the same axis, even at the two end caps. */
 .rail {
-  --size: 36px;
-  --tilt: calc(-30deg + 12deg * var(--fraction));
+  --reach: 18px;
   position: relative; height: 48px; margin-inline: calc(50% / var(--count));
 }
 .band, .band::before, .band::after, .rail i, .thumb {
   position: absolute; top: 50%; pointer-events: none;
 }
 .band {
-  --cap: 10px;
-  inset-inline: calc(-1 * var(--cap)); height: 10px; transform: translateY(-50%); overflow: hidden;
-  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
-  background: linear-gradient(#55667b, #152138 24%, #080d1c 70%, #374763);
+  --cap: 12px;
+  inset-inline: calc(-1 * var(--cap)); height: 20px; transform: translateY(-50%); overflow: hidden;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%);
+  background: linear-gradient(#50627b, #26354b 14%, #101c30 48%, #0a1324 70%, #253651 94%, #495d77);
 }
-.band::before { content: ""; inset-inline: var(--cap); height: 1px; margin-top: -.5px; background: #46546b; }
+.band::before {
+  content: ""; inset-inline: 0; height: 2px; margin-top: -1px; background: #425471;
+}
 .band::after {
-  content: ""; left: var(--cap); width: calc((100% - 2 * var(--cap)) * var(--fraction));
-  height: 2px; margin-top: -1px;
-  background: linear-gradient(90deg, #3175e8, #61e5ff 80%, white);
-  box-shadow: 0 0 5px #198aff, 0 0 9px #09c5ff;
+  content: ""; left: 0; width: calc(var(--cap) + (100% - 2 * var(--cap)) * var(--fraction));
+  height: 100%; top: 0;
+  background:
+    linear-gradient(90deg, #62beff, #a4fcff) center / 100% 2px no-repeat,
+    linear-gradient(#ffffff33, transparent 25%, #47e5ff55 50%, transparent 75%, #00134070),
+    linear-gradient(90deg, #103c82, #026dac 90%, #169fd3);
+  box-shadow: inset 0 1px #84dfff9c, inset 0 -1px #095495;
 }
 .rail i, .thumb { transform: translate(-50%, -50%); }
 .rail i {
-  width: 3px; height: 6px; background: #a7b6ce;
+  width: 3px; height: 8px; border-radius: 1px; background: #a7b6ce;
   box-shadow: 0 0 0 1px #101b2d;
 }
 .rail i[data-lit=true] { background: #edfcff; box-shadow: 0 0 5px #47eaff; }
 .thumb {
-  left: calc(100% * var(--fraction)); width: var(--size); height: var(--size);
-  filter: drop-shadow(0 3px 3px #0c193c42);
+  left: calc(100% * var(--fraction)); width: 22px; height: 34px; border-radius: 9px;
+  display: grid; place-items: center;
+  background: linear-gradient(110deg, #41546c, #162438 42%, #0b1424);
+  box-shadow: inset 0 1px 2px #a8b9cc, inset 0 -2px 2px #081120, 0 0 0 1px #0d1d32, 0 3px 6px #07122655;
 }
-/* The back of the ring sits below the facets, the near arc passes in front. */
-.facet, .core, .orbit, .thumb::before { position: absolute; }
-.orbit, .thumb::before {
-  inset: 29% -13%; border: 1px solid #4a6686; border-radius: 50%;
-  transform: rotate(var(--tilt));
+.thumb span {
+  width: 3px; height: 15px; border-radius: 2px; background: #d5fbff;
+  box-shadow: 0 0 4px #44e9ff, 0 0 9px #249dff;
 }
-.thumb::before { content: ""; }
-.orbit { border-color: #82e4ff; clip-path: inset(49% 0 0); }
-
-.facet {
-  inset: 0 4px;
-  clip-path: polygon(50% 0, 100% 30%, 100% 70%, 50% 100%, 0 70%, 0 30%);
-  background: conic-gradient(#1b2c45, #030715 14%, #17233b 31%, #465772 34%, #0a1225 50%, #506582 69%, #111d34 80%, #879ab3);
-}
-.facet::before {
-  content: ""; position: absolute; inset: 2px; clip-path: inherit;
-  background: conic-gradient(#0c1327 0 16%, #020613 16% 33%, #182741 33% 50%, #030817 50% 66%, #1c2d47 66% 84%, #465970 84%);
-}
-.facet::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(130deg, #e6f8ffb0, transparent 35%, transparent 73%, #6edfff99);
-}
-.core {
-  inset: 0; background: radial-gradient(ellipse 32% 44%, #32eeffc9, #167eff50 48%, transparent 95%);
-}
-.core::before {
-  content: ""; position: absolute; inset: 18% 45%; background: #e9ffff;
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-.rail:has(input:focus-visible) .thumb { outline: 2px solid #255ec8; outline-offset: 3px; border-radius: 50%; }
+.rail:has(input:focus-visible) .thumb { outline: 2px solid #255ec8; outline-offset: 3px; }
 .rail input {
-  cursor: grab; position: absolute; top: 0; left: calc(-.5 * var(--size)); width: calc(100% + var(--size));
+  cursor: grab; position: absolute; top: 0; left: calc(-1 * var(--reach)); width: calc(100% + 2 * var(--reach));
   height: 100%; opacity: 0; margin: 0; padding: 0; touch-action: none;
 }
 .rail input:active { cursor: grabbing; }
@@ -124,7 +105,8 @@
   .heading strong { font-size: 15px; }
   .heading button { width: 36px; height: 36px; background: #f3f6fa; }
   .estimate strong { font-size: 26px; }
-  .rail { --size: 38px; height: 54px; }
+  .rail { --reach: 19px; height: 54px; }
+  .thumb { width: 24px; height: 36px; }
   .steps button { min-height: 46px; }
   .steps small { font-size: 11px; }
   .steps b, .footer small { font-size: 12px; }
@@ -142,34 +124,20 @@
   .rail[data-dragging=false] .band::after { transition: width .24s var(--snap); }
   .rail:hover .thumb { scale: 1.04; }
   .rail[data-dragging=true] .thumb { scale: 1.1; }
-  .orbit, .thumb::before {
-    animation: tilt 4.2s ease-in-out infinite alternate;
-    transition: scale .35s var(--snap);
-  }
-  .rail[data-dragging=true] .orbit, .rail[data-dragging=true] .thumb::before { scale: 1.12 .78; }
-  .core { animation: pulse 2.7s ease-in-out infinite alternate; }
-  .core::after {
-    content: ""; position: absolute; inset: 40% -32%;
-    background: radial-gradient(ellipse, #f2ffff, #33dcff88 32%, transparent 70%);
-    animation: lockIn .38s ease-out both;
-  }
+  .thumb span { animation: pulse .38s ease-out; }
   .steps::before { transition: transform .19s var(--snap); }
   .estimate strong, .heading span { animation: reveal .155s var(--snap); }
 }
-@keyframes tilt { from { rotate: -6deg; } to { rotate: 6deg; } }
-@keyframes pulse { from { opacity: 1; } to { opacity: .72; } }
-@keyframes lockIn { from { scale: .1 .35; } to { scale: 1 .7; opacity: 0; } }
+@keyframes pulse {
+  from { box-shadow: 0 0 7px 2px #78f3ff, 0 0 14px 4px #249dff; }
+}
 @keyframes reveal { from { opacity: .7; transform: translateY(3px); } }
 @media (forced-colors: active) {
   .rail { forced-color-adjust: none; color: CanvasText; }
-  .band::before, .band::after, .orbit, .thumb::before, .facet::before, .facet::after { display: none; }
-  .band { background: CanvasText; }
-  .rail i, .rail i[data-lit=true] { background: Canvas; box-shadow: none; }
+  .band::before, .band::after { display: none; }
+  .band, .thumb { background: CanvasText; }
+  .thumb { box-shadow: 0 0 0 2px Canvas; }
+  .rail i, .rail i[data-lit=true], .thumb span { background: Canvas; box-shadow: none; animation: none; }
   .rail:has(input:focus-visible) .thumb { outline-color: CanvasText; }
-  .thumb { filter: none; }
-  .facet { background: CanvasText; }
-  .core { background: none; animation: none; }
-  .core::after { display: none; }
-  .core::before { background: Canvas; }
   .steps button[aria-pressed=true] { outline: 1px solid currentColor; }
 }
