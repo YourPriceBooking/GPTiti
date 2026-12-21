@@ -112,7 +112,8 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
     }
     const panel = popup.current;
     if (!panel) return;
-    // Use the top layer even inside the scrollable All models dialog.
+    // Manual light dismissal keeps a click on the price from closing the
+    // existing hover preview before the button can pin it in the top layer.
     panel.showPopover?.();
     const reference = anchor.current;
     let revision = 0;
@@ -186,8 +187,7 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
         onClick={e => { if (e.target === e.currentTarget) close(); }}>
         {slider}
       </dialog> :
-      <div ref={popup} id={id} role="dialog" aria-label={title} className={styles.popup} popover="auto"
-        onToggle={e => { if (e.newState === "closed") close(); }}
+      <div ref={popup} id={id} role="dialog" aria-label={title} className={styles.popup} popover="manual"
         onKeyDown={() => { keyboard.current = true; cancelTimers(); }}>
         {slider}
       </div>)}
