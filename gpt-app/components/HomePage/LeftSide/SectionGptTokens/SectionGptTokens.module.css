@@ -2,12 +2,6 @@
   flex-shrink: 0;
   padding-left: 28px;
 }
-.paragraph {
-  font-family: var(--font-family);
-  font-weight: 400;
-  font-size: 11px;
-  color: var(--sidebar-muted);
-}
 
 .wallet {
   container: wallet / inline-size;

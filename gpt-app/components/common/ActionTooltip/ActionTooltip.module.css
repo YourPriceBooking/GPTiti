@@ -43,3 +43,10 @@
     animation: none;
   }
 }
+
+.detail {
+  width: 252px;
+  padding: 12px 15px;
+  font-weight: 500;
+  line-height: 1.45;
+}

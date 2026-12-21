@@ -217,11 +217,9 @@ export type ModelModalOverlayProps = {
   setSelectedModelGroup: (group: ModelType) => void;
 };
 
-export type ModelGptitiTitleWithIconProps = {
-  modelRef: React.RefObject<HTMLDivElement | null>;
-  selectedModel: string;
-  setIsModalOpen: (open: boolean) => void;
-};
+export type ModelGptitiTitleWithIconProps = Pick<
+  SectionGptTokensProps, "modelRef" | "selectedModel" | "isModalOpen" | "setIsModalOpen"
+>;
 
 export type SectionGptTokensProps = {
   selectedModel: string;

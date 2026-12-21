@@ -1,11 +1,12 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import EffortIcon from "@/components/common/EffortIcon";
 import { DEFAULT_MODEL } from "@/config/models.config";
 import { effortExampleTiti } from "@/config/modelPricing.config";
 import type { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useModelSwitch } from "@/hooks/useModelSwitch";
-import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
+import { chatLocale, effortLabel } from "@/lib/chat/reasoning";
 import { ModelGlyph } from "./ModelGlyph";
 import PickerMenu from "./PickerMenu";
 import { modelSubtitle, pickerText } from "./pickerText";
@@ -20,18 +21,6 @@ type Props = {
   onSelect: (id: string) => void;
   onOpenCatalog: () => void;
 };
-
-const barCount = { low: 1, medium: 2, high: 3, xhigh: 4, max: 5 };
-
-function EffortIcon({ level }: { level?: ReasoningEffort }) {
-  return <svg className={styles.bars} width="18" height="18" viewBox="0 0 20 20" fill="none"
-    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {level === "none"
-      ? <path d="M11.5 2 4 11h5l-.5 7 7.5-9h-5l.5-7Z" />
-      : [2, 6, 10, 14, 18].map((x, i) => <path key={x} d={`M${x} 16V${14 - i * 3}`}
-          opacity={level && barCount[level] > i ? 1 : .25} />)}
-  </svg>;
-}
 
 function Check({ text }: { text?: string }) {
   return <span className={styles.check}>{text}
@@ -106,14 +95,14 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
     <span className={styles.divider} aria-hidden="true" />
     <PickerMenu key={selected} title={title} label={`${title}: ${accessibleName}`}
       triggerClass={styles.trigger} disabled={disabled || busy || !options} onOpen={catalog.refreshIfStale}
-      trigger={<><EffortIcon level={level} /><span>{shortName}</span></>}
+      trigger={<><EffortIcon className={styles.bars} level={level} /><span>{shortName}</span></>}
       hint={basis + (uk ? " Вищий рівень може збільшити час відповіді й витрати TITI." : " Higher reasoning effort may increase response time and TITI cost.")}>
       {close => options?.reasoningEfforts.map(item => {
         const cost = effortExampleTiti(selected, item, textLength, imageCount);
         const checked = item === level;
         return <button key={item} className={`${styles.row} ${styles.effortRow}`} type="button" role="menuitemradio" tabIndex={-1}
           aria-checked={checked} onClick={() => { close(); selectEffort(item); }}>
-          <EffortIcon level={item} />
+          <EffortIcon className={styles.bars} level={item} />
           <span>
             {effortLabel(item, locale)}
             {!checked && item === options.defaultReasoningEffort && <small className={styles.badge}>{text.default}</small>}

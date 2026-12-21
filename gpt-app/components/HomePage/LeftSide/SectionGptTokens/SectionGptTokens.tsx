@@ -8,11 +8,6 @@ import { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/Acti
 import TokenBalanceLink from "@/components/common/TokenBalanceLink/TokenBalanceLink";
 import SendTokensButton from "@/components/SendTokensButton/SendTokensButton";
 
-import { effortCostLabel, effortExampleTiti, requestCostLabel } from "@/config/modelPricing.config";
-import { useChatCatalog } from "@/hooks/useChatCatalog";
-import { useModelSwitch } from "@/hooks/useModelSwitch";
-import { chatLocale } from "@/lib/chat/reasoning";
-
 import { useAppSelector } from "@/redux/hooks";
 import { selectBalance } from "@/redux/tokens/selectors";
 import { selectIsLoggedIn } from "@/redux/auth/selectors";
@@ -26,27 +21,15 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
   const balance = useAppSelector(selectBalance);
   const isLoggedIn = useAppSelector(selectIsLoggedIn);
   const [isLoginOpen, setIsLoginOpen] = React.useState(false);
-  const catalog = useChatCatalog();
-  const { modelId, effort, blocked, textLength, imageCount } = useModelSwitch();
-
-  function costLabel() {
-    if (blocked || !catalog.ids.includes(selectedModel)) return null;
-    if (!catalog.modelSwitchEnabled) return `${requestCostLabel(selectedModel)} per request*`;
-    if (modelId !== selectedModel || !effort) return null;
-    const amount = effortExampleTiti(selectedModel, effort, textLength, imageCount);
-    return amount === null ? null : effortCostLabel(effort, amount, chatLocale());
-  }
-
-  const estimate = costLabel();
   return (
     <section className={styles.gptTokens}>
       <article>
         <ModelGptitiTitleWithIcon
           modelRef={modelRef}
+          isModalOpen={props.isModalOpen}
           selectedModel={selectedModel}
           setIsModalOpen={setIsModalOpen}
         />
-        {estimate && <p className={styles.paragraph}>{estimate}</p>}
       </article>
 
       <div className={styles.wallet}>
