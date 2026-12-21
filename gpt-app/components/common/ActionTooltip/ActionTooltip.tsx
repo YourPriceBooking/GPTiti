@@ -17,7 +17,7 @@ export default function ActionTooltip({
   hoverDelayMs = 0,
 }: {
   label: string;
-  appearance?: "default" | "plain";
+  appearance?: "default" | "plain" | "detail";
   placement?: "top-end" | "right";
   hoverDelayMs?: number;
 }) {
@@ -47,10 +47,12 @@ export default function ActionTooltip({
       const box = tooltip.getBoundingClientRect();
       const rightLimit = leftEdge + width - 2 * VIEWPORT_MARGIN - box.width;
       const bottomLimit = topEdge + height - 2 * VIEWPORT_MARGIN - box.height;
-      const preferredLeft = placement === "right" ? anchor.right + GAP : anchor.right - box.width;
-      const preferredTop = placement === "right"
+      const below = appearance === "detail" && placement === "right" && anchor.right + GAP > rightLimit;
+      const right = placement === "right" && !below;
+      const preferredLeft = right ? anchor.right + GAP : anchor.right - box.width;
+      const preferredTop = right
         ? anchor.top + (anchor.height - box.height) / 2
-        : anchor.top - box.height - GAP;
+        : below ? anchor.bottom + GAP : anchor.top - box.height - GAP;
       const left = `${Math.max(leftEdge, Math.min(preferredLeft, rightLimit))}px`;
       const top = `${Math.max(topEdge, Math.min(preferredTop, bottomLimit))}px`;
       if (tooltip.style.left !== left) tooltip.style.left = left;
@@ -95,7 +97,7 @@ export default function ActionTooltip({
         createPortal(
           <span
             ref={tooltipRef}
-            className={`${styles.tooltip} ${appearance === "plain" ? styles.plain : ""}`}
+            className={`${styles.tooltip} ${appearance === "default" ? "" : styles[appearance]}`}
             aria-hidden="true"
             data-action-tooltip
           >
