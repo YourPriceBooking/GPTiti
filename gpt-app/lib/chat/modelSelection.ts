@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL } from "../../config/models.config";
 import type { ChatCatalog } from "./chatCatalog";
 import type { ReasoningEffort } from "./reasoning";
 
@@ -5,6 +6,7 @@ export type ChatChoice = { modelId: string; reasoningEffort?: ReasoningEffort };
 export type ActiveChoice = Required<ChatChoice>;
 export type DraftChoices = {
   manual?: ActiveChoice;
+  legacyModelId?: string;
   levels: Partial<Record<string, ReasoningEffort>>;
 };
 
@@ -27,6 +29,21 @@ export function chooseChatModel(
     reasoningEffort: previous && option.reasoningEfforts.includes(previous)
       ? previous : option.defaultReasoningEffort,
   };
+}
+
+// A project composer creates a new conversation even if a previous chat is
+// still active behind it. Only an explicit choice in this editor can override
+// the start model. The catalog supplies its current default effort.
+export function resolveComposerChoice(
+  catalog: ChatCatalog,
+  chat: Partial<ChatChoice> | undefined,
+  projectId: string | null | undefined,
+  draft?: DraftChoices,
+): ChatChoice {
+  const base = projectId ? undefined : chat;
+  const modelId = draft?.legacyModelId ?? base?.modelId ?? DEFAULT_MODEL;
+  const reasoningEffort = !draft?.legacyModelId && base?.modelId ? base.reasoningEffort : undefined;
+  return resolveChatChoice(catalog, { modelId, reasoningEffort }, draft);
 }
 
 export function resolveChatChoice(

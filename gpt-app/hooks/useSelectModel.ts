@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { useAppDispatch } from "@/redux/hooks";
-import { setSelectedModel, setSelectedModelGroup } from "@/redux/model/slice";
+import { requestGuideModel } from "@/redux/chat/slice";
 import { getModelGroupAndItem } from "@/functions/getModelGroupAndItem";
 
 export const useSelectModel = () => {
@@ -13,8 +13,7 @@ export const useSelectModel = () => {
   return (model: string) => {
     const found = getModelGroupAndItem(model);
     if (!found) return;
-    dispatch(setSelectedModel(model));
-    dispatch(setSelectedModelGroup(found.group));
+    dispatch(requestGuideModel(model));
     router.push("/");
   };
 };
