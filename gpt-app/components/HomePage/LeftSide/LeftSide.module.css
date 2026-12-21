@@ -1,4 +1,19 @@
 .chatsScrollArea {
+  /* Shared by the desktop sidebar and the drawer mounted in a portal. */
+  --sidebar-ink: #142943;
+  --sidebar-muted: #51657b;
+  --sidebar-icon: #435d77;
+  --sidebar-accent: #234fc1;
+  --sidebar-border: #c6d6e9;
+  --sidebar-hover: #e3edf9;
+  --sidebar-selected: #d9e8ff;
+  --sidebar-scroll: #a5b9d1;
+  --sidebar-surface: #fff;
+  --sidebar-shadow: 0 2px 5px #233e620a;
+  --sidebar-duration: 180ms;
+  color: var(--sidebar-ink);
+  background: linear-gradient(160deg, #f0f5fb, #ebf4fc 50%, #eff5fb);
+  box-shadow: inset -1px 0 #d6e1ed;
   display: flex;
   max-width: 100%;
   overflow: visible;
@@ -17,13 +32,12 @@
   width: 330px;
   flex: 1;
   min-width: 0;
-  background: linear-gradient(180deg, #0b1220d2 0%, #070b13 100%);
   padding: 38px 12px 20px 12px;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
   scrollbar-width: thin;
-  scrollbar-color: #3e3d40 transparent;
+  scrollbar-color: var(--sidebar-scroll) transparent;
 }
 
 .container::-webkit-scrollbar {
@@ -35,140 +49,14 @@
 }
 
 .container::-webkit-scrollbar-thumb {
-  background: #3e3d40;
+  background: var(--sidebar-scroll);
   border-radius: 22px;
 }
 
 .container::-webkit-scrollbar-thumb:hover {
-  cursor: pointer;
+  background: #809ab9;
 }
 
-.toggleButton {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-  z-index: 50;
-  width: 24px;
-  height: 24px;
-  background: rgba(30, 41, 59, 0.8);
-  border: 1px solid #243044;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: #e4e6e9;
-  backdrop-filter: blur(4px);
-}
-
-.toggleButton:hover {
-  background: rgba(45, 62, 87, 0.9);
-  border-color: #3d4f6d;
-}
-
-.collapsedContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  padding-top: 8px;
-  gap: 12px;
-}
-
-.iconButton {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #e4e6e9;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.iconButton:hover {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
-  transform: translateY(-1px);
-}
-
-.iconButton:active {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  transform: translateY(0);
-}
-
-.userIconBottom {
-  margin-top: auto;
-  margin-bottom: 8px;
-  display: flex;
-  justify-content: center;
-}
-
-.userIconAvatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: transparent;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #e4e6e9;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 0;
-  overflow: hidden;
-}
-
-.userIconAvatar:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.chevron {
-  width: 12px;
-  height: 12px;
-
-  filter: brightness(0) invert(1);
-}
-
-.toggleButtonDesktop {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
-
-.closeButtonMobile {
-  display: none;
-  position: absolute;
-  top: 8px;
-  left: 12px;
-  z-index: 1001;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-
-.closeButtonMobile:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
 .panelContent {
   transition: opacity 0.2s ease;
 }
@@ -183,25 +71,18 @@
   pointer-events: none;
 }
 
-.collapsedContent {
-  transition: opacity 0.2s ease;
-}
-
-.collapsedShow {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.collapsedHide {
-  opacity: 0;
-  pointer-events: none;
-}
-@media (max-width: 767px) {
-  .toggleButton {
-    display: none;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .chatsScrollArea { --sidebar-duration: 0ms; }
 }
 
 @media (max-width: 767px) {
   .chatsScrollArea { width: 100% !important; }
+
+  /* The close button stays above the scrolling content. */
+  .container {
+    margin-top: 36px;
+    height: calc(100% - 36px);
+    padding-top: 4px;
+    scroll-padding-top: 4px;
+  }
 }

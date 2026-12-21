@@ -24,7 +24,7 @@
   max-width: 288px;
   width: 100%;
   min-height: 48px;
-  transition: background 0.3s ease-in;
+  transition: background-color var(--sidebar-duration) ease;
 }
 
 .myProjectsButton {
@@ -47,6 +47,14 @@
   flex: none;
 }
 
+/* The original light SVGs also appear on dark surfaces. Tint only sidebar controls. */
+:is(.gptNewChat, .gptNewProject, .projectsMainButton, .yourChats, .addProjectBtn, .projectToggle, .quickPinButton) > img,
+.chatsChevron > img,
+.showMoreChevron,
+.dotsIcon {
+  filter: brightness(.34) sepia(1) hue-rotate(168deg) saturate(1.8);
+}
+
 .gptNewChat:hover,
 .gptNewChat:focus,
 .gptNewProject:hover,
@@ -55,7 +63,7 @@
 .myProjectsButton:focus-visible,
 .yourChats:hover,
 .yourChats:focus-visible {
-  background: #121525;
+  background: var(--sidebar-hover);
   cursor: pointer;
 }
 
@@ -67,30 +75,29 @@
 
 .newProjectTitle {
   font-family: var(--font-family);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
-  color: var(--main-white);
+  color: var(--sidebar-ink);
 }
 
 .newProjectSubtitle {
   font-family: var(--font-family);
-  font-weight: 300;
+  font-weight: 400;
   font-size: 11px;
-  color: var(--main-white);
-  opacity: 0.6;
+  color: var(--sidebar-muted);
 }
 .span {
   font-family: var(--font-family);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
-  color: var(--main-white);
+  color: var(--sidebar-ink);
 }
 
 .chatsSpan {
   font-family: var(--font-family);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
-  color: var(--main-white);
+  color: var(--sidebar-ink);
 }
 
 .labelWrapper,
@@ -117,21 +124,16 @@
 }
 
 .badge {
-  background: #121525;
-  color: var(--main-white);
+  background: var(--sidebar-surface);
+  color: var(--sidebar-ink);
   font-family: var(--font-family);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   border-radius: 20px;
   padding: 2px 8px;
   min-width: 24px;
   text-align: center;
   line-height: 1.4;
-  transition: background 0.2s ease;
-}
-
-.badge:hover {
-  background: rgba(255, 255, 255, 0.08);
 }
 
 .addProjectBtn {
@@ -143,20 +145,21 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--main-white);
+  color: var(--sidebar-ink);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.2s ease, background 0.2s ease;
+  transition: opacity var(--sidebar-duration) ease,
+    background-color var(--sidebar-duration) ease;
 }
 
 .myProjectsButton:hover .addProjectBtn,
 .myProjectsButton:focus-within .addProjectBtn {
-  opacity: 0.5;
+  opacity: 0.8;
 }
 
 .myProjectsButton .addProjectBtn:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--sidebar-selected);
 }
 
 .myProjectsButton .addProjectBtn:focus-visible {
@@ -173,13 +176,14 @@
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
-  opacity: 0.5;
-  transition: opacity 0.2s ease, background 0.2s ease;
+  opacity: 0.8;
+  transition: opacity var(--sidebar-duration) ease,
+    background-color var(--sidebar-duration) ease;
 }
 
 .projectsChevron:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--sidebar-selected);
 }
 
 .projectsChevron:focus-visible {
@@ -193,13 +197,14 @@
   padding: 10px;
   margin: -10px;
   border-radius: 8px;
-  opacity: 0.5;
-  transition: opacity 0.2s ease, background 0.2s ease;
+  opacity: 0.8;
+  transition: opacity var(--sidebar-duration) ease,
+    background-color var(--sidebar-duration) ease;
 }
 
 .chatsChevron:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--sidebar-selected);
 }
 
 .chevronIcon {
@@ -233,13 +238,13 @@
   max-height: 50vh;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--main-gray) transparent;
+  scrollbar-color: var(--sidebar-scroll) transparent;
 }
 .chatsScrollAreaScroll::-webkit-scrollbar {
   width: 6px;
 }
 .chatsScrollAreaScroll::-webkit-scrollbar-thumb {
-  background: var(--main-gray);
+  background: var(--sidebar-scroll);
   border-radius: 3px;
 }
 
@@ -254,13 +259,13 @@
   max-height: 50vh;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--main-gray) transparent;
+  scrollbar-color: var(--sidebar-scroll) transparent;
 }
 .projectsScrollAreaScroll::-webkit-scrollbar {
   width: 6px;
 }
 .projectsScrollAreaScroll::-webkit-scrollbar-thumb {
-  background: var(--main-gray);
+  background: var(--sidebar-scroll);
   border-radius: 3px;
 }
 
@@ -297,7 +302,7 @@
 .projectMenuTrigger:focus-visible,
 .projectChatButton:focus-visible,
 .projectChatsRetry:focus-visible {
-  outline: 1px solid #8da6cc;
+  outline: 1px solid var(--sidebar-accent);
   outline-offset: -1px;
 }
 
@@ -310,16 +315,17 @@
   padding: 0;
   border: 0;
   border-radius: 6px;
-  color: #a9bedc;
+  color: var(--sidebar-icon);
   background: transparent;
   cursor: pointer;
-  opacity: 0.65;
-  transition: background-color 180ms ease-out, opacity 180ms ease-out;
+  opacity: 0.85;
+  transition: background-color var(--sidebar-duration) ease-out,
+    opacity var(--sidebar-duration) ease-out;
 }
 
 .projectOpenButton:hover {
   opacity: 1;
-  background: #202b40;
+  background: var(--sidebar-selected);
 }
 
 .projectRow .projectMenuTrigger {
@@ -329,7 +335,7 @@
   background-color: transparent;
   border-radius: 6px;
   cursor: pointer;
-  opacity: 0.65;
+  opacity: 0.85;
 }
 
 .projectChats {
@@ -354,29 +360,23 @@
   padding: 7px 12px;
   border: 0;
   border-radius: 9px;
-  color: #c8d2e2;
+  color: var(--sidebar-ink);
   background: transparent;
   font: inherit;
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-  transition: background-color 180ms ease-out, color 180ms ease-out;
+  transition: color var(--sidebar-duration) ease-out;
 }
 
 .projectChatButton svg {
   flex-shrink: 0;
 }
 
-.projectChatButton:hover,
-.projectChatActive {
-  color: #ffffff;
-  background: #1b2438;
-}
-
 .projectChatsNotice {
   margin: 0;
   padding: 8px 12px;
-  color: #a9bedc;
+  color: var(--sidebar-icon);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -386,7 +386,7 @@
   padding: 2px 0;
   border: 0;
   background: transparent;
-  color: #b5d1ff;
+  color: var(--sidebar-accent);
   cursor: pointer;
 }
 
@@ -395,11 +395,21 @@
   align-items: center;
   min-width: 0;
   border-radius: 9px;
+  transition: background-color var(--sidebar-duration) ease;
 }
 
 .projectChatRow:hover,
 .projectChatRow:focus-within {
-  background: #1b2438;
+  background: var(--sidebar-hover);
+}
+
+.projectChatRow.projectChatActive {
+  background: var(--sidebar-selected);
+}
+
+.projectChatButton.projectChatActive {
+  color: #153e89;
+  font-weight: 600;
 }
 
 .projectChatRow .projectChatButton {
@@ -416,12 +426,12 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #a9bedc;
+  color: var(--sidebar-icon);
   font-size: 22px;
   line-height: 1;
   opacity: 0;
   cursor: pointer;
-  transition: opacity 180ms ease-out;
+  transition: opacity var(--sidebar-duration) ease-out;
 }
 
 .projectChatRow:hover .projectChatDots,
@@ -430,7 +440,7 @@
 }
 
 .projectChatDots:focus-visible {
-  outline: 1px solid #8da6cc;
+  outline: 1px solid var(--sidebar-accent);
 }
 
 .projectChatPopup {
@@ -449,8 +459,8 @@
   padding: 5px 4px;
   border: 1px solid #6386b2;
   border-radius: 5px;
-  background: #121525;
-  color: #e4e6e9;
+  background: var(--sidebar-surface);
+  color: var(--sidebar-ink);
   font: inherit;
   font-size: 14px;
 }
@@ -473,15 +483,16 @@
   gap: 4px;
   margin-top: 6px;
   padding: 10px 16px;
-  background: #121525;
+  background: var(--sidebar-surface);
   border: none;
   border-radius: 11px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background-color var(--sidebar-duration) ease;
 }
-/* .showMoreBtn:hover {
-  background: #4a484c;
-} */
+.showMoreBtn:hover,
+.showMoreBtn:focus-visible {
+  background: var(--sidebar-hover);
+}
 .showMoreDots {
   display: flex;
   flex-wrap: wrap;
@@ -489,7 +500,7 @@
   align-items: center;
   gap: 6px;
   opacity: 0;
-  transition: opacity 0.18s ease;
+  transition: opacity var(--sidebar-duration) ease;
 }
 .showMoreBtn:hover .showMoreDots,
 .showMoreBtn:focus-visible .showMoreDots {
@@ -499,7 +510,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--main-gray2);
+  background: var(--sidebar-muted);
 }
 .showMoreChevron {
   align-self: center;
@@ -521,10 +532,10 @@
   font-family: var(--font-family);
   font-weight: 500;
   font-size: 16px;
-  color: var(--main-white);
+  color: var(--sidebar-ink);
   border-radius: 11px;
   background: transparent;
-  transition: background 0.3s ease;
+  transition: background-color var(--sidebar-duration) ease;
   overflow: visible;
 }
 
@@ -547,20 +558,20 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--main-white);
+  color: var(--sidebar-muted);
   font-family: var(--font-family);
-  font-weight: 300;
+  font-weight: 400;
   font-size: 12px;
   cursor: pointer;
   transition: color 0.15s ease;
 }
 
 .chatProjectRow:hover {
-  color: #cfdfff;
+  color: var(--sidebar-accent);
 }
 
 .chatProjectRow:active {
-  color: #a4bcea;
+  color: #173e93;
 }
 
 .chatProjectIcon {
@@ -571,18 +582,24 @@
   width: auto;
 }
 
-.chatsListItem:hover {
-  background: #121525;
-  cursor: pointer;
-}
-
+.chatsListItem:hover,
 .chatsListItem:focus-visible {
-  background: #121525;
+  background: var(--sidebar-hover);
   cursor: pointer;
 }
 
-.chatsListItemActive {
-  background: #121525;
+.chatsListItem.chatsListItemActive {
+  background: var(--sidebar-selected);
+}
+
+.chatsListItemActive .chatTitle {
+  color: #153e89;
+  font-weight: 600;
+}
+
+:is(.gptNewChat, .gptNewProject, .yourChats, .chatsListItem, .showMoreBtn):focus-visible {
+  outline: 2px solid var(--sidebar-accent);
+  outline-offset: -2px;
 }
 
 .chatRight {
@@ -597,7 +614,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: #2265df;
   flex-shrink: 0;
   pointer-events: none;
 }
@@ -646,11 +663,11 @@
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--sidebar-duration) ease;
 }
 
 .chatsListItem:hover .quickPinButton {
-  opacity: 0.5;
+  opacity: 0.8;
   pointer-events: auto;
 }
 
@@ -662,7 +679,7 @@
 
 .projectChatRow:hover .projectChatPin,
 .projectChatRow:focus-within .projectChatPin {
-  opacity: 0.5;
+  opacity: 0.8;
   pointer-events: auto;
 }
 
@@ -679,7 +696,7 @@
 
 @media (hover: none) {
   .projectChatRow .projectChatPin {
-    opacity: 0.5;
+    opacity: 0.8;
     pointer-events: auto;
   }
 }
@@ -692,7 +709,7 @@
   background-repeat: no-repeat;
   background-position: center;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--sidebar-duration) ease;
 }
 
 .chatAction .dotsIcon {
@@ -703,7 +720,7 @@
 }
 
 .chatsListItem:hover .dotsIcon {
-  opacity: 0.5;
+  opacity: 0.8;
 }
 
 .chatsListItem .dotsIcon:hover,
@@ -720,12 +737,13 @@
 .chatTitle {
   font-family: var(--font-family);
   font-size: 16px;
-  font-weight: 300;
-  color: var(--main-white);
+  font-weight: 400;
+  color: var(--sidebar-ink);
 }
 .chatTitle[contenteditable="true"] {
   outline: none;
-  background-color: #007bff;
+  background-color: var(--sidebar-surface);
+  box-shadow: 0 0 0 1px var(--sidebar-accent);
   border-radius: 6px;
   padding: 2px 4px;
   cursor: text;
@@ -764,7 +782,7 @@
 }
 
 .projectsMainButton:focus-visible {
-  outline: 1px solid #8da6cc;
+  outline: 1px solid var(--sidebar-accent);
   outline-offset: 2px;
 }
 
@@ -805,7 +823,7 @@
 
   .projectRow:hover .projectOpenButton,
   .projectRow:hover .projectMenuTrigger {
-    opacity: 0.65;
+    opacity: 0.85;
     pointer-events: auto;
   }
 

@@ -12,8 +12,8 @@
   cursor: pointer;
   transition: background-color 180ms ease-out;
 }
-.trigger:hover, .trigger[aria-expanded="true"] { background: #34455e; }
-.trigger:focus-visible { outline: 2px solid #9ab6d9; outline-offset: 3px; }
+.trigger:hover, .trigger[aria-expanded="true"] { background: #b9d2f5; }
+.trigger:focus-visible { outline: 2px solid var(--sidebar-accent); outline-offset: 3px; }
 .panel {
   position: fixed;
   z-index: 1400;
@@ -61,7 +61,7 @@
 .item:active { background: #e0ebf6; }
 .item:disabled { opacity: .6; cursor: wait; }
 .historyLabel { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.balance { color: #627b97; font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.balance { color: #51657b; font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .separator { height: 1px; margin: 7px 10px; background: #e9eef4; }
 .error { padding: 8px 12px; margin: 0; color: #a43842; font-size: 12px; line-height: 1.5; }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }

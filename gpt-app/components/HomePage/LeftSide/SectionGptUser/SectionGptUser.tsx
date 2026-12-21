@@ -24,26 +24,24 @@ export default function SectionGptUser() {
         <span className={styles.gptUserEmail}>Guest</span>
       </article>
 
-      <div className={styles.logoutBtnContainer}>
-          <button
-            className={styles.loginBtn}
-            onClick={() => setIsLoginOpen(true)}
+      <button
+        className={styles.loginBtn}
+        onClick={() => setIsLoginOpen(true)}
+      >
+        <span className={styles.loginBtnSpan}>
+          <span
+            style={{
+              fontSize: "28px",
+              fontWeight: "700",
+              marginRight: "8px",
+              lineHeight: "28px",
+            }}
           >
-            <span className={styles.loginBtnSpan}>
-              <span
-                style={{
-                  fontSize: "28px",
-                  fontWeight: "700",
-                  marginRight: "8px",
-                  lineHeight: "28px",
-                }}
-              >
-                G
-              </span>
-              Continue in with Google
-            </span>
-          </button>
-      </div>
+            G
+          </span>
+          Continue in with Google
+        </span>
+      </button>
       <LoginModal open={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </section>
   );
