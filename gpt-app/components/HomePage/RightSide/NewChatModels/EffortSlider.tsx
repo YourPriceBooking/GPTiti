@@ -9,7 +9,7 @@ type Props = {
   levels: readonly { effort: ReasoningEffort; amount: number }[];
   initial: ReasoningEffort;
   selected?: ReasoningEffort;
-  onApply: (effort: ReasoningEffort) => void;
+  onSelect: (effort: ReasoningEffort) => void;
   onClose: () => void;
   onDraggingChange: (dragging: boolean) => void;
 };
@@ -27,11 +27,11 @@ function fraction(event: PointerEvent<HTMLInputElement>) {
   return Math.min(1, Math.max(0, (event.clientX - rail.left) / rail.width));
 }
 
-export function EffortSlider({ name, levels, initial, selected, onApply, onClose, onDraggingChange }: Props) {
-  const [preview, setPreview] = useState(initial);
+export function EffortSlider({ name, levels, initial, selected, onSelect, onClose, onDraggingChange }: Props) {
+  const [choice, setChoice] = useState<ReasoningEffort>();
   const [drag, setDrag] = useState<{ pointer: number; fraction: number } | null>(null);
   const max = levels.length - 1;
-  const index = drag ? Math.round(drag.fraction * max) : Math.max(0, levels.findIndex(l => l.effort === preview));
+  const index = drag ? Math.round(drag.fraction * max) : Math.max(0, levels.findIndex(l => l.effort === (choice ?? initial)));
   const level = levels[index];
   if (!level) return null;
 
@@ -42,8 +42,11 @@ export function EffortSlider({ name, levels, initial, selected, onApply, onClose
     uk && effort === "max" ? "Макс." : uk && effort === "xhigh" ? "Дуже вис." : label(effort);
   const title = label(level.effort);
   const amount = level.amount.toLocaleString("en-US");
-  const current = selected === level.effort;
-  const applyText = current ? (uk ? "Обрано" : "Selected") : uk ? "Обрати рівень" : `Use ${title}`;
+
+  function choose(effort: ReasoningEffort) {
+    setChoice(effort);
+    onSelect(effort);
+  }
 
   function start(event: PointerEvent<HTMLInputElement>) {
     if (!event.isPrimary || event.button !== 0 || drag) return;
@@ -56,7 +59,7 @@ export function EffortSlider({ name, levels, initial, selected, onApply, onClose
   function finish(event: PointerEvent<HTMLInputElement>) {
     if (drag?.pointer !== event.pointerId) return;
     // A cancelled touch reverts to the previous preview without changing the chat.
-    if (event.type === "pointerup") setPreview(levels[Math.round(fraction(event) * max)].effort);
+    if (event.type === "pointerup") choose(levels[Math.round(fraction(event) * max)].effort);
     setDrag(null);
     onDraggingChange(false);
   }
@@ -80,7 +83,7 @@ export function EffortSlider({ name, levels, initial, selected, onApply, onClose
       <input type="range" min={0} max={max} step={1} value={index} disabled={!max}
         aria-label={uk ? `Складність для ${name}` : `Reasoning effort for ${name}`}
         aria-valuetext={`${title}, ≈ ${amount} TITI`}
-        onChange={e => setPreview(levels[e.currentTarget.valueAsNumber].effort)}
+        onChange={e => { if (!drag) choose(levels[e.currentTarget.valueAsNumber].effort); }}
         onPointerDown={start}
         onPointerMove={e => {
           if (drag?.pointer === e.pointerId) setDrag({ pointer: e.pointerId, fraction: fraction(e) });
@@ -89,17 +92,14 @@ export function EffortSlider({ name, levels, initial, selected, onApply, onClose
     </div>
     <div className={styles.steps}>
       {levels.map(({ effort, amount }, i) => <button type="button" key={effort} aria-pressed={i === index}
-        aria-label={`${label(effort)}, ≈ ${amount.toLocaleString("en-US")} TITI`} onClick={() => setPreview(effort)}>
+        aria-label={`${label(effort)}, ≈ ${amount.toLocaleString("en-US")} TITI`} onClick={() => choose(effort)}>
         <small>{caption(effort)}</small><b>{amount.toLocaleString("en-US")}</b>
       </button>)}
     </div>
     <div className={styles.footer}>
       <small>{uk ? "Приклад для 30 слів" : "30-word example"}</small>
-      <button type="button" className={styles.apply} data-current={current}
-        aria-label={`${applyText} · ${name}${uk || current ? " · " + title : ""}`}
-        onClick={current ? onClose : () => onApply(level.effort)}>
-        {applyText}<Icon path={current ? "m4 13 5 5 11-13" : "M4 12h15m-6-6 6 6-6 6"} />
-      </button>
+      <small role="status">{choice && choice !== selected &&
+        (uk ? "Застосується при закритті" : "Applies on close")}</small>
     </div>
   </div>;
 }

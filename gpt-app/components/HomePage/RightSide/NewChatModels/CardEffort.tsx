@@ -29,6 +29,9 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
   const popup = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  // Only a completed interaction queues a change. Keep the original draft scope
+  // and consume the choice once, even when the same dismissal also causes blur.
+  const pending = useRef<(() => void) | null>(null);
   const dragging = useRef(false);
   const keyboard = useRef(false);
   const exit = useRef<Animation | undefined>(undefined);
@@ -49,7 +52,10 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
     cancelTimers();
     dragging.current = false;
     keyboard.current = false;
+    const apply = pending.current;
+    pending.current = null;
     setMode(null);
+    apply?.();
   }, [cancelTimers]);
   function dismiss() {
     button.current?.focus({ preventScroll: true });
@@ -58,7 +64,7 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
   function leave() {
     cancelTimers();
     if (mode === "waiting") return close();
-    if (mode === "hover" && !dragging.current && !keyboard.current) {
+    if ((mode === "hover" || mode === "pinned") && !dragging.current && !keyboard.current) {
       timer.current = window.setTimeout(() => {
         if (!popup.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return close();
         exit.current = popup.current.animate({ opacity: [1, 0], transform: ["scale(1)", "scale(.97)"] },
@@ -85,7 +91,10 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
     if (!open) return;
     const media = window.matchMedia(mobile);
     const outside = (event: PointerEvent) => {
-      if (!anchor.current?.contains(event.target as Node)) close();
+      if (anchor.current?.contains(event.target as Node)) return;
+      // Do not dismiss the parent picker before a different model can receive its click.
+      if ((event.target as Element).closest(`.${styles.pick}`)) pending.current = null;
+      close();
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -146,11 +155,15 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
   }, [open, mode, isSheet]);
 
   const slider = open && <EffortSlider name={name} levels={levels} selected={current?.effort}
-    initial={initial.effort} onClose={dismiss} onApply={level => { dismiss(); onApply(level); }}
+    initial={initial.effort} onClose={dismiss}
+    onSelect={level => {
+      pending.current = level === selected ? null : () => onApply(level);
+    }}
     onDraggingChange={value => {
       dragging.current = value;
       cancelTimers();
-      if (!value && !anchor.current?.matches(":hover")) leave();
+      // A top-layer popover can be hovered without its parent matching :hover.
+      if (!value && !popup.current?.matches(":hover") && !anchor.current?.matches(":hover")) leave();
     }} />;
 
   return <div className={styles.effortCard} ref={anchor}
@@ -159,7 +172,12 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
       cancelTimers();
       if (!open) setMode("waiting");
     }}
-    onClickCapture={e => { if ((e.target as Element).closest(`.${styles.pick}`)) close(); }}
+    onClickCapture={e => {
+      if (!(e.target as Element).closest(`.${styles.pick}`)) return;
+      // The same card's model-only handler would otherwise restore the old level.
+      if (pending.current) e.stopPropagation();
+      close();
+    }}
     onPointerLeave={leave}
     onBlur={e => {
       if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close();
@@ -188,6 +206,9 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
         {slider}
       </dialog> :
       <div ref={popup} id={id} role="dialog" aria-label={title} className={styles.popup} popover="manual"
+        onPointerDownCapture={event => {
+          if (event.pointerType === "mouse") keyboard.current = false;
+        }}
         onKeyDown={() => { keyboard.current = true; cancelTimers(); }}>
         {slider}
       </div>)}
