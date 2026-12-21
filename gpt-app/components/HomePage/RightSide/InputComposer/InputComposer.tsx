@@ -7,10 +7,10 @@ import ChooseModelColumn from "../ChooseModelColumn/ChooseModelColumn";
 
 import styles from "./InputComposer.module.css";
 import { isSelectableModel } from "@/config/models.config";
-import { requestCostDetail } from "@/config/modelPricing.config";
+import { effortCostLabel, requestCostDetail } from "@/config/modelPricing.config";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useModelSwitch } from "@/hooks/useModelSwitch";
-import { chatLocale, effortLabel } from "@/lib/chat/reasoning";
+import { chatLocale } from "@/lib/chat/reasoning";
 
 type InputComposerProps = React.ComponentProps<typeof InputBar> & {
   feedback?: React.ReactNode;
@@ -41,7 +41,6 @@ export default function InputComposer({
   const modelSwitch = useModelSwitch();
   const locale = chatLocale();
   const effort = modelSwitch.enabled ? modelSwitch.effort : "medium";
-  const level = effort && effortLabel(effort, effort === "none" ? "en" : locale);
   const showCost = showEstimate && estimateSupported && estimatedTokens != null && effort
     && catalog.ids.includes(inputBarProps.selectedModel);
 
@@ -86,9 +85,9 @@ export default function InputComposer({
                 isProject ? styles.estimateProject : ""
               } ${showCost ? "" : styles.estimateHidden}`}
             >
-              {showCost && <>{modelSwitch.enabled
-                ? locale === "uk" ? `Приклад · ${level} ·` : `${level} example ·`
-                : "Estimated cost (Medium):"} ≈ {estimatedTokens.toLocaleString("en-US")} TITI</>}
+              {showCost && (modelSwitch.enabled
+                ? effortCostLabel(effort, estimatedTokens, locale)
+                : `Estimated cost (Medium): ≈ ${estimatedTokens.toLocaleString("en-US")} TITI`)}
             </span>
             {showModelSelection && !discovery && !modelSwitch.enabled && (
               <ChooseModelColumn
