@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
 
 import LeftSide from "../LeftSide";
 import { LeftSideProps } from "@/types/types";
@@ -82,7 +81,9 @@ export default function LeftSideDrawer({
                 aria-label="Close modal"
                 type="button"
               >
-                <Image src="/icons/close.svg" width={20} height={20} alt="" />
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M5 5l14 14M19 5 5 19" />
+                </svg>
               </button>
 
               <LeftSide

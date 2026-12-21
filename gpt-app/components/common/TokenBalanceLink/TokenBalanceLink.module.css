@@ -47,9 +47,28 @@
   flex: 1 1 min-content;
   max-width: 100%;
   padding: 0 8px;
-  border-color: #536173;
+  border-color: var(--sidebar-border);
   border-radius: 8px;
-  background: #0a101c;
+  color: var(--sidebar-ink);
+  background: var(--sidebar-surface);
+  box-shadow: var(--sidebar-shadow);
+}
+
+.sidebar .history {
+  filter: brightness(.56) saturate(1.7);
+}
+
+/* Give reservation details the full row while a request is pending. */
+.sidebar:has(.reservations) {
+  flex-basis: 100%;
+  padding-block: 6px;
+}
+
+.sidebar .reservations { color: var(--sidebar-muted); }
+.sidebar .reservations strong {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--sidebar-ink);
 }
 
 .sidebar .value,
@@ -113,7 +132,12 @@
 }
 
 @media (hover: hover) {
-  .link:hover {
+  .sidebar:hover {
+    border-color: #86aee7;
+    background: #fafdff;
+  }
+
+  .link:not(.sidebar):hover {
     border-color: #4e8cff;
     background: #132034;
     color: #e4e6e9;
@@ -125,18 +149,29 @@
   }
 }
 
-.link:focus-visible {
+.link:not(.sidebar):focus-visible {
   outline: 2px solid #4e8cff;
   outline-offset: 3px;
   background: #132034;
   color: #e4e6e9;
 }
 
-.link:active {
+.link:not(.sidebar):active {
   border-color: #3776df;
   background: #0d1728;
   color: #d5dce8;
   box-shadow: inset 0 2px 5px rgb(0 0 0 / 26%);
+}
+
+.sidebar:focus-visible {
+  border-color: #86aee7;
+  background: #fafdff;
+  outline: 2px solid var(--sidebar-accent);
+  outline-offset: 2px;
+}
+
+.sidebar:active {
+  background: var(--sidebar-hover);
 }
 
 .link:active .value,

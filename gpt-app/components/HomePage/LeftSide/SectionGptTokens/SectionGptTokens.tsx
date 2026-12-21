@@ -43,13 +43,11 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
   return (
     <section className={styles.gptTokens}>
       <article>
-        <div className={styles.gptMini}>
-          <ModelGptitiTitleWithIcon
-            modelRef={modelRef}
-            selectedModel={selectedModel}
-            setIsModalOpen={setIsModalOpen}
-          />
-        </div>
+        <ModelGptitiTitleWithIcon
+          modelRef={modelRef}
+          selectedModel={selectedModel}
+          setIsModalOpen={setIsModalOpen}
+        />
         {estimate && <p className={styles.paragraph}>{estimate}</p>}
       </article>
 
@@ -60,7 +58,7 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
         </article>
       ) : (
         <button
-          className={userStyles.loginBtnBlack}
+          className={userStyles.loginBtn}
           onClick={() => setIsLoginOpen(true)}
         >
           <span className={userStyles.loginBtnSpan}>
@@ -96,7 +94,9 @@ export default function SectionGptTokens(props: SectionGptTokensProps) {
           </span>
         </Link>
         <SendTokensButton className={styles.sendButton} hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS}>
-          <Image src="/icons/send-tokens.svg" alt="" width={15} height={15} />
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 3 3 10.5l7.5 2L13 20 21 3Zm-10.5 9.5L21 3" />
+          </svg>
           <span>Send tokens</span>
         </SendTokensButton>
       </div>

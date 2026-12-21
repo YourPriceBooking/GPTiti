@@ -73,8 +73,8 @@
 .modalContent {
   width: min(386px, 100vw);
   height: 100dvh;
-  background: #0a101c;
-  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.5);
+  background: #f0f5fb;
+  box-shadow: 4px 0 20px #1429432e;
   position: relative;
   transform: translateX(-100%);
   opacity: 0;
@@ -96,16 +96,21 @@
 
 .closeButton {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 2px;
+  right: 8px;
   z-index: 1001;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: 0.5ms all ease-in-out;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: #435d77;
 }
 
 .closeButton:hover {
-  background: rgba(255, 255, 255, 0.2);
+  color: #234fc1;
+  background: #e3edf9;
+}
+.closeButton:focus-visible {
+  outline: 2px solid #234fc1;
 }

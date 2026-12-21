@@ -14,7 +14,7 @@
     font-family: var(--font-family);
     font-weight: 400;
     font-size: 12px;
-    color: var(--main-white);
+    color: var(--sidebar-icon);
 }
 
 .footerLink {
@@ -26,11 +26,11 @@
 .footerLink:hover {
     text-decoration: underline;
     text-decoration-skip-ink: none;
-    color: var(--main-white);
+    color: var(--sidebar-accent);
 }
 
 .footerLink:focus {
-    color: #c2c5cc;
+    color: var(--sidebar-accent);
 }
 
 .footerSection {
@@ -52,7 +52,7 @@
 
 .footerSpan, .footerParagraph {
     font-family: var(--font-family);
-    color:  #82878f;
+    color: var(--sidebar-muted);
 }
 
 .footerParagraph{
