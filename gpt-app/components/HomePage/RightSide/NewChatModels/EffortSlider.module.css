@@ -27,44 +27,76 @@
 .estimate strong { color: #18203b; font-size: 24px; font-weight: 650; letter-spacing: -.7px; }
 .estimate small { font-size: 13px; letter-spacing: .1px; }
 
-/* Align the endpoints with the centers of the first and last price buttons. */
-.rail { position: relative; height: 46px; margin-inline: calc(50% / var(--count)); }
+/* The center of each end cap sits directly over its price label. */
+.rail {
+  --radius: 10px;
+  --ball: 35px;
+  --hue: calc(196 + 116 * var(--fraction));
+  --glow: hsl(var(--hue) 98% 58%);
+  position: relative; height: 48px; margin-inline: calc(50% / var(--count));
+}
 .band {
-  position: absolute; top: 50%; transform: translateY(-50%); left: -11px; right: -11px;
-  height: 22px; border-radius: 16px; overflow: hidden;
-  background: linear-gradient(106deg, #6393ff, #5169f1 21%, #7444ee 52%, #9f60f7 77%, #a398fc);
-  box-shadow: 0 2px 12px #7658fd30, inset 0 1px 2px #fff3;
+  position: absolute; top: 50%; transform: translateY(-50%); overflow: hidden;
+  inset-inline: calc(-1 * var(--radius)); height: calc(2 * var(--radius)); border-radius: 99px;
+  background: linear-gradient(100deg, #97e5fc, #b9bfff 53%, #e5c4f6);
+  box-shadow: 0 0 0 1px #62648c47, 0 1px 0 white, 0 4px 7px -2px #34378452;
 }
 .band::before {
   content: ""; position: absolute; inset: 0;
-  background:
-    radial-gradient(circle at 4px 21%, #fffb 1px, transparent 1.5px),
-    radial-gradient(circle at 13px 68%, #fff8 1px, transparent 1.5px),
-    radial-gradient(circle at 24px 39%, #fffd .75px, transparent 1.2px),
-    radial-gradient(circle at 35px 78%, #fff9 1.25px, transparent 1.8px),
-    radial-gradient(circle at 44px 22%, #fff8 .8px, transparent 1.2px),
-    radial-gradient(circle at 49px 54%, #fffa 1px, transparent 1.5px),
-    radial-gradient(circle at 61px 73%, #fffc .9px, transparent 1.5px),
-    radial-gradient(circle at 69px 33%, #fffb 1px, transparent 1.6px);
-  background-size: 78px 100%;
+  background: linear-gradient(100deg, #00e5dc, #0091ff 19%, #3946ff 38%, #8526ff 60%, #e32cce 82%, #ff835a);
+  clip-path: inset(0 calc(var(--radius) + (100% - 2 * var(--radius)) * (1 - var(--fraction))) 0 0);
 }
+.ribbons {
+  position: absolute; inset: 0; width: 200%; height: 100%; max-width: none; opacity: .77;
+}
+/* Reflections sit above both the moving light and the unfilled glass. */
 .band::after {
-  content: ""; position: absolute; inset: 0 0 0 calc(11px + (100% - 22px) * var(--fraction));
-  background: #ffffff94;
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background:
+    linear-gradient(110deg, transparent 35%, #fff9 48%, transparent 61%) -140% 0 / 54% 100% no-repeat,
+    linear-gradient(#16093959, #fff8 9%, #fff9 14%, #fff1 31%, transparent 47%, #18084040 70%, #cbefff57 86%, #fff9 93%, #37266c50);
+  box-shadow: inset 0 0 3px #1a227baa, inset 2px 1px 3px #fff9, inset -2px 1px 3px #fff9;
 }
 .rail i, .thumb {
   position: absolute; top: 50%; transform: translate(-50%, -50%);
-  width: 5px; aspect-ratio: 1; border-radius: 50%; background: white;
+  aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+}
+.rail i {
+  width: 6px;
+  background: radial-gradient(circle at 35% 28%, white, #9089d4 35%, #4a418d 70%);
+  box-shadow: 0 1px 1px #fffc, 0 -1px 2px #2f267c88;
+}
+.rail i[data-lit=true] {
+  background: radial-gradient(circle at 40% 34%, white 28%, #daffff 52%, #73d2ff 80%);
+  box-shadow: 0 0 6px white, 0 1px 3px #091b99;
 }
 .thumb {
-  left: calc(100% * var(--fraction)); width: 28px; display: grid; place-items: center;
-  box-shadow: 0 1px 4px #28387429, 0 3px 10px #3b208a29, 0 0 0 1px #cecfe2;
+  left: calc(100% * var(--fraction)); width: var(--ball); display: grid; place-items: center;
+  background: conic-gradient(from 20deg, #8296d4, white 15%, #9885cd 29%, #fafaff 44%, #8996d7 60%, #fafaff 69%, #fff 84%, #8296d4);
+  box-shadow: 0 0 0 .8px #46457755, 0 2px 3px #10154166, 0 5px 6px -3px #17144580, 0 3px 15px -5px var(--glow);
 }
-.thumb::before { content: ""; height: 10px; width: 5px; border-inline: 1.5px solid #c1bddb; border-radius: 1px; }
-.rail:hover .thumb, .rail[data-dragging=true] .thumb { box-shadow: 0 0 0 4px #7658fd23, 0 4px 13px #4a32a638, 0 0 0 1px #ccc8eb; }
+.thumb::before, .thumb::after { content: ""; position: absolute; inset: 1.5px; border-radius: inherit; }
+.thumb::before {
+  background:
+    radial-gradient(ellipse 56% 37% at 49% 112%, white 42%, #acffff73 62%, transparent 67%),
+    radial-gradient(ellipse at 50% 98%, var(--glow) 4%, transparent 49%),
+    radial-gradient(circle at 25% 17%, #4dfaff, transparent 41%),
+    radial-gradient(circle at 79% 68%, #ff76e9, transparent 45%),
+    radial-gradient(circle at 59% 46%, #211769 10%, #4734e4 49%, #3386ff 75%);
+  box-shadow: inset 0 0 1px 1px #171170a6, inset 0 -1px 3px 1px #deffff;
+}
+.thumb::after {
+  background:
+    radial-gradient(ellipse 19% 8% at 39% 10%, #fffffff5 38%, transparent 99%),
+    radial-gradient(ellipse 6% 4% at 62% 9%, white 42%, transparent 93%),
+    radial-gradient(ellipse 48% 29% at 47% 7%, #fffc, #fff2 84%, transparent 90%),
+    radial-gradient(ellipse 6% 24% at 94% 56%, #fffc, transparent);
+  transform: rotate(calc(-32deg + 48deg * var(--fraction)));
+}
+.thumb svg { position: relative; width: 56%; color: white; filter: drop-shadow(0 1px 2px #1a0871b0); }
 .rail:has(input:focus-visible) .thumb { outline: 2px solid #485adc; outline-offset: 3px; }
 .rail input {
-  cursor: grab; position: absolute; top: 0; left: -15px; width: calc(100% + 30px);
+  cursor: grab; position: absolute; top: 0; left: calc(-.5 * var(--ball)); width: calc(100% + var(--ball));
   height: 100%; opacity: 0; margin: 0; padding: 0; touch-action: none;
 }
 .rail input:active { cursor: grabbing; }
@@ -100,9 +132,7 @@
   .heading strong { font-size: 15px; }
   .heading button { width: 36px; height: 36px; background: #f3f6fa; }
   .estimate strong { font-size: 26px; }
-  .rail { height: 54px; }
-  .band { height: 24px; }
-  .thumb { width: 31px; }
+  .rail { --radius: 11px; --ball: 38px; height: 54px; }
   .steps button { min-height: 46px; }
   .steps small { font-size: 11px; }
   .steps b, .footer small { font-size: 12px; }
@@ -115,14 +145,35 @@
   .steps b, .footer small { font-size: 11px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .band::before { animation: twinkle 1.8s ease-in-out infinite alternate; }
-  .rail[data-dragging=false] .thumb, .rail[data-dragging=false] .band::after { transition: left .22s var(--snap); }
+  .ribbons { animation: flow 6s linear infinite; }
+  .ribbons path:last-child { animation: ripple 2.8s ease-in-out infinite alternate; }
+  .band::after { animation: glint 4.8s ease-in-out infinite; }
+  .thumb { transition: scale .22s var(--snap); transform-origin: 0 0; }
+  .thumb::after { animation: glimmer 2.6s ease-in-out infinite alternate; }
+  .rail[data-dragging=false] .thumb { transition: left .24s var(--snap), scale .24s var(--snap); }
+  .rail[data-dragging=false] .band::before { transition: clip-path .24s var(--snap); }
+  .rail:hover .thumb { scale: 1.05; }
+  .rail[data-dragging=true] .thumb { scale: 1.12; }
+  .thumb svg { animation: spark .34s ease-out; }
   .steps::before { transition: transform .19s var(--snap); }
   .estimate strong, .heading span { animation: reveal .155s var(--snap); }
 }
-@keyframes twinkle { from { opacity: .42; } to { opacity: 1; } }
+@keyframes flow { to { transform: translateX(-50%); } }
+@keyframes ripple { to { transform: translate(-20px, -3px); } }
+@keyframes glimmer { from { rotate: -7deg; } to { rotate: 6deg; } }
+@keyframes glint { 0%, 58% { background-position-x: -140%, 0; } 100% { background-position-x: 230%, 0; } }
+@keyframes spark {
+  from { transform: rotate(-42deg) scale(.7); }
+  65% { transform: rotate(7deg) scale(1.17); }
+}
 @keyframes reveal { from { opacity: .7; transform: translateY(3px); } }
 @media (forced-colors: active) {
   .heading span { -webkit-text-fill-color: currentColor; }
+  .rail { forced-color-adjust: none; color: CanvasText; }
+  .band::before, .band::after, .ribbons, .thumb::before, .thumb::after { display: none; }
+  .band { background: Canvas; box-shadow: none; }
+  .rail i, .rail i[data-lit=true], .thumb { background: CanvasText; box-shadow: none; }
+  .rail:has(input:focus-visible) .thumb { outline-color: CanvasText; }
+  .thumb svg { color: Canvas; filter: none; }
   .band, .thumb, .steps button[aria-pressed=true] { outline: 1px solid currentColor; }
 }

@@ -42,6 +42,7 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
     uk && effort === "max" ? "Макс." : uk && effort === "xhigh" ? "Дуже вис." : label(effort);
   const title = label(level.effort);
   const amount = level.amount.toLocaleString("en-US");
+  const position = drag?.fraction ?? index / Math.max(1, max);
 
   function choose(effort: ReasoningEffort) {
     setChoice(effort);
@@ -65,7 +66,7 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
   }
 
   return <div className={styles.slider} dir="ltr" style={{
-    "--count": levels.length, "--index": index, "--fraction": drag?.fraction ?? index / Math.max(1, max),
+    "--count": levels.length, "--index": index, "--fraction": position,
   } as CSSProperties}>
     <div className={styles.heading}>
       <Icon size={17} path="M14.5 2 4 13h7l-1.5 9L20 10.5h-7Z" />
@@ -76,10 +77,22 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
     </div>
     <div className={styles.estimate}>≈ <strong key={level.effort}>{amount}</strong> <small>TITI</small></div>
     <div className={styles.rail} data-dragging={!!drag}>
-      <div className={styles.band} aria-hidden="true" />
-      {levels.map((l, i) => <i key={l.effort} aria-hidden="true"
+      <div className={styles.band} aria-hidden="true">
+        {/* Both waves repeat after 240 units so the light can travel without a seam. */}
+        <svg className={styles.ribbons} viewBox="0 0 480 20" preserveAspectRatio="none" fill="none">
+          <path d="M0 10q30-12 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0" stroke="#a3ffff" strokeWidth="3" opacity=".48" />
+          <path d="M0 10q30-12 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0" stroke="white" opacity=".9" />
+          <path d="M0 12q20 9 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#f0dcff" />
+        </svg>
+      </div>
+      {levels.map((l, i) => <i key={l.effort} aria-hidden="true" data-lit={i <= position * max}
         style={{ left: `${i / Math.max(1, max) * 100}%` }} />)}
-      <span className={styles.thumb} aria-hidden="true" />
+      <span className={styles.thumb} aria-hidden="true">
+        <svg key={level.effort} viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11 2c1.3 7.1 2.9 8.7 10 10-7.1 1.3-8.7 2.9-10 10-1.3-7.1-2.9-8.7-10-10C8.1 10.7 9.7 9.1 11 2Z" />
+          <path d="M19 1q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4Z" />
+        </svg>
+      </span>
       <input type="range" min={0} max={max} step={1} value={index} disabled={!max}
         aria-label={uk ? `Складність для ${name}` : `Reasoning effort for ${name}`}
         aria-valuetext={`${title}, ≈ ${amount} TITI`}
