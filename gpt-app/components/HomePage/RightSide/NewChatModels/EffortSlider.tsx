@@ -77,21 +77,13 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
     </div>
     <div className={styles.estimate}>≈ <strong key={level.effort}>{amount}</strong> <small>TITI</small></div>
     <div className={styles.rail} data-dragging={!!drag}>
-      <div className={styles.band} aria-hidden="true">
-        {/* Both waves repeat after 240 units so the light can travel without a seam. */}
-        <svg className={styles.ribbons} viewBox="0 0 480 20" preserveAspectRatio="none" fill="none">
-          <path d="M0 10q30-12 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0" stroke="#a3ffff" strokeWidth="3" opacity=".48" />
-          <path d="M0 10q30-12 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0" stroke="white" opacity=".9" />
-          <path d="M0 12q20 9 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" stroke="#f0dcff" />
-        </svg>
-      </div>
+      <div className={styles.band} aria-hidden="true" />
       {levels.map((l, i) => <i key={l.effort} aria-hidden="true" data-lit={i <= position * max}
         style={{ left: `${i / Math.max(1, max) * 100}%` }} />)}
       <span className={styles.thumb} aria-hidden="true">
-        <svg key={level.effort} viewBox="0 0 24 24" fill="currentColor">
-          <path d="M11 2c1.3 7.1 2.9 8.7 10 10-7.1 1.3-8.7 2.9-10 10-1.3-7.1-2.9-8.7-10-10C8.1 10.7 9.7 9.1 11 2Z" />
-          <path d="M19 1q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4Z" />
-        </svg>
+        <span className={styles.facet} />
+        <span className={styles.core} key={level.effort} />
+        <span className={styles.orbit} />
       </span>
       <input type="range" min={0} max={max} step={1} value={index} disabled={!max}
         aria-label={uk ? `Складність для ${name}` : `Reasoning effort for ${name}`}
