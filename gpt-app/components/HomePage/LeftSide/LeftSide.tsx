@@ -5,7 +5,7 @@ import { LeftSideProps } from "@/types/types";
 import SectionGptUser from "./SectionGptUser/SectionGptUser";
 import SectionGptChats from "./SectionGptChats/SectionGptChats";
 import SectionGptTokens from "./SectionGptTokens/SectionGptTokens";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { selectProjectList } from "@/redux/projects/selectors";
@@ -33,7 +33,24 @@ export default function LeftSide({
   onSelectProject,
   onNavigate,
 }: LeftSideProps & { onNavigate?: () => void }) {
-  const [isOpen, setIsOpen] = useState(true);
+  const sidebar = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<"open" | "closing" | "closed">("open");
+  const isOpen = panel === "open";
+
+  // Let the slide finish before unmounting the panel and its portaled menus.
+  // With reduced motion there is no transition to wait for.
+  useEffect(() => {
+    if (panel !== "closing") return;
+    const slide = sidebar.current?.getAnimations().find(
+      animation => "transitionProperty" in animation && animation.transitionProperty === "width"
+    );
+    let cancelled = false;
+    const finish = () => {
+      if (!cancelled) setPanel("closed");
+    };
+    Promise.resolve(slide?.finished).then(finish, finish);
+    return () => { cancelled = true; };
+  }, [panel]);
 
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -66,21 +83,18 @@ export default function LeftSide({
 
   return (
     <div
+      ref={sidebar}
       className={styles.chatsScrollArea}
       style={{ width: isOpen ? "386px" : "56px" }}
     >
       <NavigationRail
         expanded={isOpen}
-        onToggle={() => setIsOpen(!isOpen)}
+        onToggle={() => setPanel(current => current === "open" ? "closing" : "open")}
         onNavigate={onNavigate}
       />
-      {isOpen && (
-        <div className={styles.container}>
-          <div
-            className={`${styles.panelContent} ${
-              isOpen ? styles.panelContentShow : styles.panelContentHide
-            }`}
-          >
+      <div className={styles.container} inert={!isOpen}>
+        {panel !== "closed" && (
+          <div>
             <SectionGptTokens
               modelRef={modelRef}
               modelMode={modelMode}
@@ -111,8 +125,8 @@ export default function LeftSide({
 
             <FooterLeftSide />
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

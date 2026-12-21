@@ -1,3 +1,10 @@
+/* Interpolate whole frames, including when a gesture reverses mid-animation. */
+@property --gptiti-rail-frame {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+
 .rail {
   width: 56px;
   flex: 0 0 56px;
@@ -23,27 +30,18 @@
   justify-content: center;
   width: 40px;
   height: 40px;
+  padding: 0;
   border: 0;
   border-radius: 11px;
   background: transparent;
   color: inherit;
   cursor: pointer;
   text-decoration: none;
-  transition:
-    background-color var(--sidebar-duration) ease,
-    color var(--sidebar-duration) ease;
-}
-.item:hover {
-  background: #f7fbff;
-  color: var(--sidebar-accent);
+  transition: background-color var(--sidebar-duration) ease;
 }
 .item[aria-current="page"] {
   background: #cfe2ff;
-  color: #1854d5;
-}
-.item[aria-current="page"] svg { stroke-width: 2; }
-.item:active {
-  background: #bfd7fa;
+  box-shadow: inset 0 0 0 1px #b9d4f8;
 }
 .item:focus-visible {
   outline: 2px solid var(--sidebar-accent);
@@ -51,13 +49,95 @@
 }
 .account {
   margin-top: auto;
-  padding-top: 16px;
 }
 .toggle {
   margin-top: 12px;
 }
-@media (max-width: 767px) {
-  .toggle {
-    display: none;
+
+/* 25 frames per row at 3x. The last row follows the actual panel state. */
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  background: url("./navigation-rail.webp") no-repeat;
+  background-size: 2500% 300%;
+  background-position-x: calc(var(--gptiti-rail-frame, 0) * 100% / 24);
+  filter: drop-shadow(0 1px 1px rgb(21 56 105 / 23%));
+}
+.icon[data-rail-icon="files"] {
+  background-position-y: 50%;
+}
+.toggle > .icon {
+  background-position-y: 100%;
+}
+.toggle[aria-expanded="true"] > .icon {
+  --gptiti-rail-frame: 24;
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: #f7fbff;
   }
+  .item[aria-current="page"]:hover {
+    background: #dbeaff;
+  }
+}
+.item:is(:active, [data-pressed]),
+.item[aria-current="page"]:is(:active, [data-pressed]) {
+  background: #bfd7fa;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon {
+    transition:
+      --gptiti-rail-frame 400ms cubic-bezier(.22, .68, .28, 1),
+      transform 360ms cubic-bezier(.22, .68, .28, 1);
+  }
+  .toggle > .icon {
+    transition: --gptiti-rail-frame var(--sidebar-slide), transform 360ms ease;
+  }
+  .item:focus-visible > .icon {
+    transform: translateY(-1px) scale(1.05);
+  }
+  a.item:focus-visible > .icon {
+    --gptiti-rail-frame: 24;
+  }
+  @media (hover: hover) {
+    .item:hover > .icon {
+      transform: translateY(-1px) scale(1.05);
+    }
+    a.item:hover > .icon {
+      --gptiti-rail-frame: 24;
+    }
+  }
+  .item:is(:active, [data-pressed]) > .icon {
+    transform: scale(.93);
+  }
+  a.item:is(:active, [data-pressed]) > .icon {
+    --gptiti-rail-frame: 24;
+    transition-duration: 120ms, 80ms;
+  }
+  .toggle:is(:active, [data-pressed]) > .icon {
+    transition: --gptiti-rail-frame var(--sidebar-slide), transform 80ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .icon { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .item[aria-current="page"] {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+  .item:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+@media (width < 768px) {
+  .toggle { display: none; }
 }
