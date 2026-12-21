@@ -1,0 +1,48 @@
+/* Keep the sprite on a whole frame even if the pointer leaves mid-turn. */
+@property --gptiti-sidebar-frame {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+
+.icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+  /* 31 frames per row, rendered at 2x. */
+  background: url("./sidebar-icons.webp") no-repeat;
+  background-size: 3100% 400%;
+  background-position-x: calc(var(--gptiti-sidebar-frame, 0) * 100% / 30);
+  filter: drop-shadow(0 1.5px 1px rgb(18 54 88 / 12%));
+}
+
+.icon[data-sidebar-icon="newProject"] { background-position-y: calc(100% / 3); }
+.icon[data-sidebar-icon="projects"] { background-position-y: calc(200% / 3); }
+.icon[data-sidebar-icon="chats"] { background-position-y: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon {
+    transition: --gptiti-sidebar-frame calc(var(--icon-duration) * .84) linear;
+  }
+
+  button:focus-visible > .icon,
+  .icon[data-tapped] {
+    --gptiti-sidebar-frame: 30;
+    transition-duration: var(--icon-duration);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  button:enabled:hover > .icon {
+    --gptiti-sidebar-frame: 30;
+    transition-duration: var(--icon-duration);
+  }
+}
+
+/* Both creation actions immediately slide the phone drawer off screen. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .icon[data-tapped]:is([data-sidebar-icon="newChat"], [data-sidebar-icon="newProject"]) {
+    transition-duration: 140ms;
+  }
+}
