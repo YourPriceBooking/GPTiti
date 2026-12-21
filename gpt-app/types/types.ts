@@ -130,8 +130,6 @@ export type ModelConfig = {
   list: ModelItem[];
 };
 
-export type ModelMode = "idle" | "hover" | "click";
-
 export type LeftSideProps = {
   onNewChat: () => void;
   onNewProject?: () => void;
@@ -141,19 +139,6 @@ export type LeftSideProps = {
 
   deleteChat: (id: string, deleteFiles?: boolean) => void;
   renameChat: (id: string, newTitle: string) => void;
-
-  modelRef: React.RefObject<HTMLDivElement | null>;
-  modelMode: ModelMode;
-  setModelMode: React.Dispatch<React.SetStateAction<ModelMode>>;
-
-  selectedModel: string;
-  setSelectedModel: (model: string) => void;
-
-  selectedModelGroup: ModelType;
-  setSelectedModelGroup: (group: ModelType) => void;
-
-  isModalOpen: boolean;
-  setIsModalOpen: (open: boolean) => void;
 
   /** Optional: fires after a project is selected (used to close the mobile drawer). */
   onSelectProject?: () => void;
@@ -215,22 +200,6 @@ export type ModelModalOverlayProps = {
   setSelectedModel: (model: string) => void;
   selectedModelGroup: ModelType;
   setSelectedModelGroup: (group: ModelType) => void;
-};
-
-export type ModelGptitiTitleWithIconProps = Pick<
-  SectionGptTokensProps, "modelRef" | "selectedModel" | "isModalOpen" | "setIsModalOpen"
->;
-
-export type SectionGptTokensProps = {
-  selectedModel: string;
-  modelRef: React.RefObject<HTMLDivElement | null>;
-  modelMode: ModelMode;
-  setModelMode: React.Dispatch<React.SetStateAction<ModelMode>>;
-  selectedModelGroup: ModelType;
-  setSelectedModel: (model: string) => void;
-  setSelectedModelGroup: (group: ModelType) => void;
-  isModalOpen: boolean;
-  setIsModalOpen: (open: boolean) => void;
 };
 
 export interface HeaderRightSideProps {

@@ -21,15 +21,6 @@ export default function LeftSide({
   setActiveChatId,
   deleteChat,
   renameChat,
-  modelRef,
-  modelMode,
-  setModelMode,
-  selectedModel,
-  setSelectedModel,
-  selectedModelGroup,
-  setSelectedModelGroup,
-  isModalOpen,
-  setIsModalOpen,
   onSelectProject,
   onNavigate,
 }: LeftSideProps & { onNavigate?: () => void }) {
@@ -95,17 +86,7 @@ export default function LeftSide({
       <div className={styles.container} inert={!isOpen}>
         {panel !== "closed" && (
           <div>
-            <SectionGptTokens
-              modelRef={modelRef}
-              modelMode={modelMode}
-              setModelMode={setModelMode}
-              selectedModel={selectedModel}
-              setSelectedModel={setSelectedModel}
-              selectedModelGroup={selectedModelGroup}
-              setSelectedModelGroup={setSelectedModelGroup}
-              isModalOpen={isModalOpen}
-              setIsModalOpen={setIsModalOpen}
-            />
+            <SectionGptTokens />
 
             <SectionGptChats
               onNewChat={onNewChat}

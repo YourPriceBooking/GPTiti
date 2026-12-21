@@ -115,10 +115,6 @@ export default function LeftSideDrawer({
                   leftSideProps.onSelectProject?.();
                   closePanel();
                 }}
-                setIsModalOpen={(open) => {
-                  if (open) closeThen(() => leftSideProps.setIsModalOpen(true));
-                  else leftSideProps.setIsModalOpen(false);
-                }}
               />
             </div>
           </div>,

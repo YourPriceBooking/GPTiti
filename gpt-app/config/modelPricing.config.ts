@@ -89,7 +89,7 @@ export function getEstimatedTokens(
   return input > 0 && Number.isFinite(input) ? estimateTiti(model, input, effort) : null;
 }
 
-// The picker and sidebar compare a short prompt before the user starts a draft.
+// The effort picker compares a short prompt before the user starts a draft.
 export function effortExampleTiti(
   model: string, effort: ReasoningEffort, charCount: number, imageCount: number,
 ): number | null {
