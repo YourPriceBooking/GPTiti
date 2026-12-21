@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import Image from "next/image";
 import styles from "./ConfirmModalWindow.module.css";
 
@@ -6,7 +6,7 @@ export type ConfirmVariant = "delete" | "archive" | "move" | "remove";
 
 type ConfirmModalWindowProps = {
   children?: ReactNode;
-  icon: string;
+  icon: string | ReactElement;
   title: string;
   lines: string[];
   confirmLabel: string;
@@ -28,7 +28,7 @@ export default function ConfirmModalWindow({
   return (
     <div className={styles.container}>
       <div className={styles.iconContainer}>
-        <Image src={icon} alt="" width={44} height={44} />
+        {typeof icon === "string" ? <Image src={icon} alt="" width={44} height={44} /> : icon}
       </div>
       <div className={styles.infoContainer}>
         <h2 className={styles.title}>{title}</h2>

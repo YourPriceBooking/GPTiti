@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 import ActionTooltip, { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
 import SidebarIconButton from "./SidebarIconButton";
 import styles from "./SectionGptChats.module.css";
@@ -46,7 +47,7 @@ export default function MyProjectsButton({
         )}
       </SidebarIconButton>
       <button type="button" className={`${styles.addProjectBtn} ${styles.projectsHeaderAdd}`} aria-label={createProjectLabel} onClick={onCreate}>
-        <Image width={12} height={12} src="/icons/plus-thin.svg" alt="" />
+        <ProjectIcon kind="create" size={20} />
         <ActionTooltip label={createProjectLabel} hoverDelayMs={SIDEBAR_TOOLTIP_DELAY_MS} />
       </button>
       <button type="button" className={styles.projectOpenButton} aria-label="Open projects page" onClick={onOpen}>

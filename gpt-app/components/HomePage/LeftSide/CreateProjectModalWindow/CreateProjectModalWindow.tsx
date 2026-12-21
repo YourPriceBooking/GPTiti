@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import ProjectIcon from "@/components/common/ProjectIcon/ProjectIcon";
 import styles from "./CreateProjectModalWindow.module.css";
 
 type CreateProjectModalWindowProps = {
@@ -55,12 +56,7 @@ export default function CreateProjectModalWindow({
     >
       <header className={styles.header}>
           <div className={styles.headerIcon}>
-            <Image
-              src="/icons/projects-overview-folder.svg"
-              alt="create-project"
-              width={36}
-              height={36}
-            />
+            <ProjectIcon kind="create" size={48} />
           </div>
           <div className={styles.headerText}>
             <h2 id="create-project-title" className={styles.title}>

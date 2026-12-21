@@ -45,7 +45,7 @@
 }
 
 /* The original light SVGs also appear on dark surfaces. Tint only sidebar controls. */
-:is(.projectsMainButton, .addProjectBtn, .projectToggle, .quickPinButton) > img,
+:is(.projectsMainButton, .quickPinButton) > img,
 .chatsChevron > img,
 .showMoreChevron,
 .dotsIcon {
@@ -281,10 +281,6 @@
   align-self: stretch;
   cursor: pointer;
   border-radius: 6px;
-}
-
-.projectToggle > img {
-  flex-shrink: 0;
 }
 
 .projectToggle .chatTitle[contenteditable="true"] {
@@ -571,10 +567,6 @@
   color: #173e93;
 }
 
-.chatProjectIcon {
-  flex-shrink: 0;
-}
-
 .chatProjectRow .chatProjectName {
   width: auto;
 }
@@ -789,7 +781,7 @@
 
 .myProjectsButton .projectsHeaderAdd {
   margin: 0;
-  padding: 8px;
+  padding: 4px;
   flex-shrink: 0;
 }
 
