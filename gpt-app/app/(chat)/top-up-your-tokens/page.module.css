@@ -83,9 +83,10 @@
 .balanceActions {
   grid-area: actions;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 140px;
+  grid-template-columns: minmax(min-content, 1fr) 140px;
   gap: 12px;
   width: 375px;
+  min-width: min-content;
   max-width: 100%;
   align-items: stretch;
 }
@@ -621,7 +622,7 @@
   }
 
   .balanceActions {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr);
     gap: 10px;
   }
 

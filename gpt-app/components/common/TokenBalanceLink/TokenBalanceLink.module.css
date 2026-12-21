@@ -52,12 +52,14 @@
   background: #0a101c;
 }
 
-.sidebar .value {
+.sidebar .value,
+.card .value {
   container-type: inline-size;
   min-width: var(--amount-min-width, 0px);
 }
 
-.sidebar .amount {
+.sidebar .amount,
+.card .amount {
   width: max-content;
   font-size: min(var(--amount-size), var(--amount-fit, 20px));
 }
@@ -71,6 +73,7 @@
 
 .card {
   width: 100%;
+  min-width: min-content;
   min-height: 54px;
   padding: 8px 14px;
   gap: 10px;
@@ -100,7 +103,8 @@
   --amount-scale: 0.85;
 }
 
-.amount[data-balance-size="small"] {
+.amount[data-balance-size="small"],
+.card .amount[data-balance-size="smallest"] {
   --amount-scale: 0.7;
 }
 
