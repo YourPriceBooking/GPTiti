@@ -60,6 +60,7 @@
   flex-wrap: wrap;
 }
 .control { font-weight: 600; margin-bottom: 0.75rem; }
+.assumptions { margin-bottom: 0.9rem; color: #526176; font-size: 0.88rem; }
 .toggle { display: flex; gap: 2px; background-color: #e9eff5; border-radius: 0.65rem; padding: 3px; }
 .toggle button { padding: 0.35rem 0.7rem; min-width: 2.75rem; border-radius: 0.5rem; color: #324763; }
 .toggle button[aria-pressed="true"] { background: #254b75; color: white; }
@@ -71,7 +72,7 @@
 .amount i { height: 0.6rem; width: 0.6rem; border-radius: 50%; }
 .gap { margin-top: 0.4rem; font-size: 0.93rem; color: #475c73; }
 .calculator .budgetHeading { margin: 0 0 0.9rem; }
-.budget {
+.effort, .budget {
   width: 10rem;
   max-width: 100%;
   padding: 0.55rem 0.7rem;
@@ -81,7 +82,7 @@
   font-variant-numeric: tabular-nums;
   font-size: 1rem;
 }
-.budget:focus-visible { outline: 2px solid #3169a4; outline-offset: 2px; }
+.effort:focus-visible, .budget:focus-visible { outline: 2px solid #3169a4; outline-offset: 2px; }
 .budget[aria-invalid="true"] { border-color: #95394e; }
 .example + .example { border-top: 1px solid #dce5ee; margin-top: 1.4rem; }
 .prompt {

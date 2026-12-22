@@ -29,7 +29,7 @@ const lunaMini: Comparison = {
     },
   ],
   evidence: "OpenAI recommends Luna for frequent tasks with a clear boundary, including extracting fields. Its GPT-5.4 Mini release describes targeted code changes and reading detailed screenshots. Neither source establishes which model will preserve the tone of your language pair. A short passage with a name, a time and an exception gives you a more useful check.",
-  costNote: "The Medium example puts Mini at about nine times the cost of Luna. GPTiTi runs Luna without an extra reasoning step, so a one-line reply can have a very different cost. For a batch of messages, total the TITI for all attempts and divide by the number of replies you could send without further editing.",
+  costNote: "The Medium example puts Mini at about nine times the cost of Luna. For a one-line reply, compare both models on Instant, which skips extra reasoning. For a batch of messages, total the TITI for all attempts and divide by the number of replies you could send without further editing.",
   examples: [
     {
       title: "Translate a request without confirming it",

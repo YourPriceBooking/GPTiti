@@ -29,7 +29,7 @@ const astra55: Comparison = {
     },
   ],
   evidence: "OpenAI’s GPT-5.5 release describes debugging across large systems and reports a 58.6% score on SWE-Bench Pro Public, a software issue resolution evaluation. Its GPT-6.3 Astra release highlights interface design, following project conventions and recovering from failed tests. Those findings address different questions. A website preference score cannot establish which model will fix your regression.",
-  costNote: "For the example here, Astra costs about a third more than GPT-5.5. The gap changes with the input and output mix. Include time spent adapting generated code to your project. A patch that uses existing components and passes the tests on the first attempt may be cheaper to finish even if its first response costs more.",
+  costNote: "At Medium, the Astra estimate is about a third higher than the GPT-5.5 estimate. The gap changes with the input and output mix. Include time spent adapting generated code to your project. A patch that uses existing components and passes the tests on the first attempt may be cheaper to finish even if its first response costs more.",
   examples: [
     {
       title: "Reproduce a search race without a timer",

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
+import { GUIDE_COST_NOTE } from "../guidePricing";
 import GuideCost from "../GuideCost";
 import styles from "../ModelArticle.module.css";
 
@@ -50,12 +50,9 @@ export default function CompareGpt55VsGpt54() {
       </section>
       <section>
         <h2>Estimated request costs in TITI</h2>
-        <ul className={styles.links}>
-          <li>GPT-5.5 <strong><GuideCost modelId="gpt-5.5" /></strong></li>
-          <li>GPT-5.4 <strong><GuideCost modelId="gpt-5.4" /></strong></li>
-        </ul>
+        <GuideCost modelIds={["gpt-5.5", "gpt-5.4"]} />
         <p>
-          {REQUEST_COST_NOTE} For a comparison on your own task,
+          {GUIDE_COST_NOTE} For a comparison on your own task,
           give each model the same input and output requirements. Review the results against
           the same acceptance check and use the TITI shown under each response to compare
           the actual charges.

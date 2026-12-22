@@ -1,0 +1,66 @@
+.prices {
+  margin-block: 1rem;
+  width: 100%;
+  border: 1px solid #d8e1ea;
+  border-radius: 0.9rem;
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #17375a;
+  background: white;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.prices caption {
+  text-align: left;
+  color: #213b57;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.3rem 0 0.6rem;
+}
+.prices th, .prices td { padding: 0.68rem 0.42rem; font-weight: 600; }
+.prices thead { background: #f2f6fb; color: #435770; font-size: 0.83rem; }
+.prices tbody :is(th, td) { border-top: 1px solid #e1e8ef; }
+.prices tbody th, .prices .model {
+  text-align: left;
+  padding-inline-start: 0.85rem;
+}
+.prices i {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.48rem;
+}
+.prices td > span[aria-hidden] { display: none; }
+.missing { color: #697e93; }
+.unavailable { grid-column: 1 / -1; color: #526176; }
+.note { margin-top: -0.4rem; font-size: 0.88rem; color: #526176; }
+
+@media (max-width: 47.99rem) {
+  .prices, .prices tbody { display: block; }
+  .prices caption { display: block; padding: 0.75rem; background: #f2f6fb; }
+  .prices thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .prices tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #d8e1ea;
+    padding: 0.28rem;
+  }
+  .prices tbody th { grid-column: 1 / -1; padding: 0.52rem 0.46rem 0.24rem; }
+  .prices tbody :is(th, td) { border: none; }
+  .prices td { padding: 0.48rem 0.05rem; font-size: 0.96rem; }
+  .prices td > span[aria-hidden] {
+    display: block;
+    font-size: 0.78rem;
+    color: #526176;
+    font-weight: 500;
+  }
+}

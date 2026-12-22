@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { getModelLimits } from "@/config/modelLimits.config";
-import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
+import { GUIDE_COST_NOTE } from "./guidePricing";
 import { frontendUrl } from "@/config/publicSite.json";
 import { modelCitations, type ModelGuide } from "./modelGuides";
 import { comparisonsFor } from "./comparisons";
@@ -90,9 +90,9 @@ export default function ModelArticle({ guide, slug }: { guide: ModelGuide; slug:
       </section>
       <section aria-labelledby="request-cost">
         <h2 id="request-cost">What does {guide.name} cost in GPTiTi?</h2>
-        <p className={styles.cost}><span>Request estimate</span> <strong><GuideCost modelId={guide.modelId} /></strong></p>
+        <GuideCost modelIds={[guide.modelId]} />
         <p className={styles.inputNote}>
-          {REQUEST_COST_NOTE} Check the TITI shown beneath each reply for the actual charge.
+          {GUIDE_COST_NOTE} Check the TITI shown beneath each reply for the actual charge.
         </p>
       </section>
       <section aria-labelledby="examples">

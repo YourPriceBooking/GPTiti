@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { modelCards } from "@/config/modelDiscovery";
-import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
+import { GUIDE_COST_NOTE } from "./guidePricing";
 import { frontendUrl } from "@/config/publicSite.json";
 import GuideCost from "./GuideCost";
 import { comparisonGroups } from "./comparisons";
@@ -63,14 +63,14 @@ export default function AIModelGuide() {
       <section aria-labelledby="compare-models">
         <h2 id="compare-models">Compare chat models by task and cost</h2>
         <p>
-          {REQUEST_COST_NOTE} Check the TITI shown beneath each reply for the actual charge.
+          {GUIDE_COST_NOTE} Check the TITI shown beneath each reply for the actual charge.
         </p>
+        <GuideCost modelIds={directory.map(card => card.id)} />
         <ul className={styles.directory} aria-label="Chat model guides">
           {directory.map(card => (
             <li key={card.id}>
               <h3><Link href={card.path}>{card.name}</Link></h3>
               <p>{card.detail}</p>
-              <p className={styles.cost}><span>Request estimate</span> <GuideCost modelId={card.id} /></p>
             </li>
           ))}
         </ul>
