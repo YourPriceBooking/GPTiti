@@ -1,4 +1,5 @@
 .slider {
+  container: effort / inline-size;
   --snap: cubic-bezier(.18,.77,.15,1);
   padding: 12px 12px 11px;
   background: radial-gradient(ellipse 92% 62% at 58% 130%, #d6eafa70, transparent);
@@ -16,7 +17,22 @@
 .heading span {
   display: inline-block; margin-left: 2px; font-weight: 610; color: #145999;
 }
-.heading button { display: grid; place-items: center; border-radius: 50%; width: 29px; height: 29px; }
+.close { display: grid; place-items: center; border-radius: 50%; width: 29px; height: 29px; }
+.model {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 30px;
+  gap: 3px;
+  padding-inline: 6px 3px;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  touch-action: manipulation;
+}
+.model svg { color: #52677e; }
+.model:active { background: #e4edf7; }
 .heading button:hover { background: #f1f3fa; color: #152840; }
 .estimate {
   display: flex; align-items: baseline; justify-content: center; gap: 6px;
@@ -103,7 +119,8 @@
   .slider { padding: 17px 13px calc(17px + env(safe-area-inset-bottom)); }
   .heading { grid-template-columns: 36px 1fr 36px; }
   .heading strong { font-size: 15px; }
-  .heading button { width: 36px; height: 36px; background: #f3f6fa; }
+  .model { min-height: 36px; }
+  .close { width: 36px; height: 36px; background: #f3f6fa; }
   .estimate strong { font-size: 26px; }
   .rail { --reach: 19px; height: 54px; }
   .thumb { width: 24px; height: 36px; }
@@ -117,6 +134,13 @@
   .heading strong { font-size: 14px; }
   .steps small { font-size: 10px; }
   .steps b, .footer small { font-size: 11px; }
+}
+@container effort (width < 300px) {
+  .heading strong:has(.model) { display: grid; justify-items: center; }
+}
+@container effort (width < 292px) {
+  .steps:has(> :nth-child(6)) small { white-space: normal; font-size: 9.5px; line-height: 1.1; }
+  .steps b { font-size: 10.5px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .thumb { transform-origin: 0 0; transition: scale .2s var(--snap); }

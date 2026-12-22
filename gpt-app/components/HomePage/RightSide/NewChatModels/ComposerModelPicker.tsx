@@ -3,10 +3,10 @@
 import type { CSSProperties } from "react";
 import EffortIcon from "@/components/common/EffortIcon";
 import { DEFAULT_MODEL } from "@/config/models.config";
-import { effortExampleTiti } from "@/config/modelPricing.config";
+import { composerEffortPrices } from "@/config/modelPricing.config";
 import type { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useModelSwitch } from "@/hooks/useModelSwitch";
-import { chatLocale, effortLabel } from "@/lib/chat/reasoning";
+import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
 import { ModelGlyph } from "./ModelGlyph";
 import PickerMenu from "./PickerMenu";
 import { modelSubtitle, pickerText } from "./pickerText";
@@ -31,21 +31,39 @@ function Check({ text }: { text?: string }) {
 }
 
 export default function ComposerModelPicker({ selected, label, catalog, disabled, onSelect, onOpenCatalog }: Props) {
-  const { enabled, effort, selectEffort, busy, textLength, imageCount } = useModelSwitch();
+  const { enabled, effort, selectModelEffort, busy, textLength, imageCount } = useModelSwitch();
   const active = enabled && catalog.modelSwitchEnabled;
   const locale = chatLocale();
   const uk = locale === "uk";
   const text = pickerText();
   const hasUnavailable = active && catalog.chat.some(card => !catalog.options[card.id]);
   const current = active && catalog.chat.find(card => card.id === selected);
-  const picker = <PickerMenu
-    title={uk ? "Моделі чату" : "Chat models"}
-    label={uk ? `Поточна модель ${label}. Вибрати модель` : `Current model: ${label}. Choose a model`}
+  const options = active && catalog.status === "ready" ? catalog.options[selected] : undefined;
+  const level = effort && options?.reasoningEfforts.includes(effort) ? effort : undefined;
+  const levelName = level ? effortLabel(level, level === "none" ? "en" : locale)
+    : options ? (uk ? "Вибрати рівень" : "Choose level") : text.unavailable;
+  const levels = options ? composerEffortPrices(selected, options.reasoningEfforts, textLength, imageCount) : [];
+  const slider = options && levels.length ? {
+    title: uk ? `Складність і вартість для ${label}` : `Reasoning effort and cost for ${label}`,
+    name: label, levels, selected: level, initial: level ?? options.defaultReasoningEffort,
+    hasDraft: textLength > 0 || imageCount > 0,
+    onApply: (value: ReasoningEffort) => selectModelEffort(selected, value),
+  } : undefined;
+  const modelLabel = uk ? `Поточна модель ${label}` : `Current model: ${label}`;
+  const action = slider
+    ? uk ? `Складність: ${levelName}. Змінити рівень або модель` : `Reasoning effort: ${levelName}. Change effort or model`
+    : uk ? "Вибрати модель" : "Choose a model";
+
+  const picker = <PickerMenu key={selected} slider={slider}
+    title={uk ? "Моделі чату" : "Chat models"} label={`${modelLabel}. ${action}`}
     triggerClass={active ? styles.trigger : inputStyles.currentModel}
     trigger={<>
       {current ? <span className={styles.modelGlyph}><ModelGlyph icon={current.icon} /></span>
         : <span className={inputStyles.modelDot} aria-hidden="true" />}
       <bdi dir="ltr">{label}</bdi>
+      {active && <span className={styles.level}>
+        <EffortIcon className={styles.bars} level={level} />{levelName}
+      </span>}
     </>}
     disabled={disabled || (active && busy)} onOpen={catalog.refreshIfStale}
     footer={close => <button className={styles.footer} type="button" role="menuitem" tabIndex={-1}
@@ -79,38 +97,8 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
   </PickerMenu>;
 
   if (!active) return picker;
-  const options = catalog.options[selected];
-  const level = effort && options?.reasoningEfforts.includes(effort) ? effort : undefined;
-  const title = uk ? "Глибина міркування" : "Reasoning effort";
-  const levelName = level ? effortLabel(level, locale) : !options ? text.unavailable : uk ? "Вибрати рівень" : "Choose level";
-  const shortName = level === "none" ? effortLabel(level, "en") : levelName;
-  const accessibleName = shortName === levelName ? levelName : `${shortName} · ${levelName}`;
-  const hasDraft = textLength > 0 || imageCount > 0;
-  const basis = hasDraft
-    ? uk ? "Приклади для вашої чернетки." : "Examples for your draft."
-    : uk ? "Приклади для короткого запиту." : "Examples for a short prompt.";
   return <div className={styles.controls} data-model-switch
     style={current ? { "--model-color": current.accent } as CSSProperties : undefined}>
     {picker}
-    <span className={styles.divider} aria-hidden="true" />
-    <PickerMenu key={selected} title={title} label={`${title}: ${accessibleName}`}
-      triggerClass={styles.trigger} disabled={disabled || busy || !options} onOpen={catalog.refreshIfStale}
-      trigger={<><EffortIcon className={styles.bars} level={level} /><span>{shortName}</span></>}
-      hint={basis + (uk ? " Вищий рівень може збільшити час відповіді й витрати TITI." : " Higher reasoning effort may increase response time and TITI cost.")}>
-      {close => options?.reasoningEfforts.map(item => {
-        const cost = effortExampleTiti(selected, item, textLength, imageCount);
-        const checked = item === level;
-        return <button key={item} className={`${styles.row} ${styles.effortRow}`} type="button" role="menuitemradio" tabIndex={-1}
-          aria-checked={checked} onClick={() => { close(); selectEffort(item); }}>
-          <EffortIcon className={styles.bars} level={item} />
-          <span>
-            {effortLabel(item, locale)}
-            {!checked && item === options.defaultReasoningEffort && <small className={styles.badge}>{text.default}</small>}
-          </span>
-          {cost !== null && <bdi className={styles.cost} dir="ltr">≈ {cost.toLocaleString("en-US")} TITI</bdi>}
-          {checked && <Check />}
-        </button>;
-      })}
-    </PickerMenu>
   </div>;
 }

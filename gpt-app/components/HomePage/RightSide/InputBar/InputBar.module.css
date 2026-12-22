@@ -627,7 +627,7 @@
   .iconWrapper .inputTooltip { display: none; }
 }
 
-@media (max-width: 767px) and (min-width: 320px) {
+@media (max-width: 767px) {
   .inputContainer {
     min-width: auto;
     max-width: 100%;

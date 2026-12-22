@@ -98,6 +98,16 @@ export function effortExampleTiti(
     : getEstimatedTokens(model, charCount, imageCount, effort);
 }
 
+// Preserve the server's available stops and the composer's precise draft prices.
+export function composerEffortPrices(
+  model: string, efforts: readonly ReasoningEffort[], charCount: number, imageCount: number,
+) {
+  return efforts.flatMap(effort => {
+    const amount = effortExampleTiti(model, effort, charCount, imageCount);
+    return amount === null ? [] : [{ effort, amount }];
+  });
+}
+
 export function effortCostLabel(effort: ReasoningEffort, amount: number, locale = "en"): string {
   const level = effortLabel(effort, effort === "none" ? "en" : locale);
   const label = locale === "uk" ? `Приклад · ${level}` : `${level} example`;
