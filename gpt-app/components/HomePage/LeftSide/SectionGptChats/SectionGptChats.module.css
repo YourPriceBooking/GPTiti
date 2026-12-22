@@ -187,12 +187,18 @@
   opacity: 1;
 }
 
-.chatsChevron {
-  display: flex;
+.chatsChevron,
+.projectOpenButton {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
-  margin: -10px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.chatsChevron {
+  flex-shrink: 0;
   border-radius: 8px;
   opacity: 0.8;
   transition: opacity var(--sidebar-duration) ease,
@@ -300,12 +306,6 @@
 }
 
 .projectOpenButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
   border: 0;
   border-radius: 6px;
   color: var(--sidebar-icon);
@@ -792,6 +792,14 @@
 .myProjectsButton > .projectOpenButton {
   position: relative;
   flex-shrink: 0;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .myProjectsButton:not(:hover, :has(:focus-visible)) > .projectOpenButton,
+  .yourChats:not(:hover, :focus-visible) .chatsChevron {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .projectNewChatButton {
