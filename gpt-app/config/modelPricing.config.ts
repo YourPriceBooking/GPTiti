@@ -54,11 +54,11 @@ function estimateTiti(model: string, inputTokens: number, effort: ReasoningEffor
   return Math.ceil((cost * TITI_PER_USD) / 1_000_000);
 }
 
-export function requestExampleTiti(model: string): number | null {
-  const cost = estimateTiti(model, EXAMPLE_INPUT, "medium");
+export function requestExampleTiti(model: string, effort: ReasoningEffort = "medium"): number | null {
+  const cost = estimateTiti(model, EXAMPLE_INPUT, effort);
   if (cost === null) return null;
-  // Round these catalog examples only. Draft estimates keep their full precision.
-  if (model === "gpt-6.1-terra" || model === "gpt-6-astra") {
+  // The catalog and empty composer share these two rounded Medium examples.
+  if (effort === "medium" && (model === "gpt-6.1-terra" || model === "gpt-6-astra")) {
     return Math.round(cost / 100) * 100;
   }
   return cost;
@@ -73,7 +73,7 @@ export function requestCostLabel(model: string): string {
 // Its Medium stop must match the rounded catalog price on the card.
 export function catalogEffortPrices(model: string, efforts: readonly ReasoningEffort[]) {
   return efforts.flatMap(effort => {
-    const amount = effort === "medium" ? requestExampleTiti(model) : estimateTiti(model, EXAMPLE_INPUT, effort);
+    const amount = requestExampleTiti(model, effort);
     return amount === null ? [] : [{ effort, amount }];
   });
 }
@@ -94,7 +94,7 @@ export function effortExampleTiti(
   model: string, effort: ReasoningEffort, charCount: number, imageCount: number,
 ): number | null {
   return charCount === 0 && imageCount === 0
-    ? estimateTiti(model, EXAMPLE_INPUT, effort)
+    ? requestExampleTiti(model, effort)
     : getEstimatedTokens(model, charCount, imageCount, effort);
 }
 

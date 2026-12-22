@@ -7,7 +7,7 @@ import {
 import { REASONING_EFFORTS } from "../lib/chat/reasoning";
 import { modelSwitchCatalog } from "./fixtures/modelSwitch";
 
-test("catalog sliders show each supported effort with its 30-word example and rounded Medium prices", () => {
+test("catalog and empty composer sliders show the same 30-word examples for every supported effort", () => {
   const expected: Record<string, number[]> = {
     "gpt-6.3-astra": [2256, 5328, 9424, 17616, 34000],
     "gpt-6.2-astra": [2256, 5328, 9424, 17616, 34000],
@@ -26,6 +26,7 @@ test("catalog sliders show each supported effort with its 30-word example and ro
     const prices = catalogEffortPrices(id, reasoningEfforts);
     assert.deepEqual(prices.map(row => row.effort), reasoningEfforts, id);
     assert.deepEqual(prices.map(row => row.amount), expected[id], id);
+    assert.deepEqual(composerEffortPrices(id, reasoningEfforts, 0, 0), prices, id);
     pairs += prices.length;
   }
   assert.equal(pairs, 52);
@@ -62,7 +63,6 @@ test("each offered effort matches the comparison for the same 68-character draft
       assert.equal(effortExampleTiti(id, effort, 68, 0), amount, id + " " + effort);
       assert.equal(getEstimatedTokens(id, 68, 0, effort), amount);
       assert.equal(getEstimatedTokens(id, 0, 0, effort), null);
-      assert.equal(effortExampleTiti(id, effort, 0, 0), getEstimatedTokens(id, 160, 0, effort));
       pairs++;
     }
   }
@@ -94,23 +94,25 @@ test("images replace the empty prompt example and the output is charged once", (
   assert.equal(effortExampleTiti("gpt-6-luna", "low", NaN, 0), null);
 });
 
-test("only catalog examples round to hundreds and legacy drafts keep Medium", () => {
+test("Medium examples round for Astra and Terra while real 160-character drafts keep precise prices", () => {
   assert.equal(requestExampleTiti("gpt-6-astra"), 6700);
-  assert.equal(effortExampleTiti("gpt-6-astra", "medium", 0, 0), 6660);
+  assert.equal(effortExampleTiti("gpt-6-astra", "medium", 0, 0), 6700);
+  assert.equal(effortExampleTiti("gpt-6-astra", "medium", 160, 0), 6660);
   assert.equal(requestExampleTiti("gpt-6.1-terra"), 700);
-  assert.equal(effortExampleTiti("gpt-6.1-terra", "medium", 0, 0), 666);
+  assert.equal(effortExampleTiti("gpt-6.1-terra", "medium", 0, 0), 700);
+  assert.equal(effortExampleTiti("gpt-6.1-terra", "medium", 160, 0), 666);
   assert.equal(getEstimatedTokens("gpt-6-luna", 68, 0), 67);
   assert.match(requestCostDetail("none"), /and 0 reasoning tokens/);
   assert.match(requestCostDetail("max", "uk"), /8,192/);
 });
 
-test("composer slider follows server stops and reprices all levels for text, images and cleared drafts", () => {
+test("composer slider follows server stops and reprices all levels for text and images", () => {
   const { options } = readChatCatalog(modelSwitchCatalog);
   for (const [model, { reasoningEfforts }] of Object.entries(options)) {
-    for (const [chars, images] of [[68, 0], [0, 1], [1600, 2], [0, 0]]) {
+    for (const [chars, images] of [[68, 0], [0, 1], [1600, 2]]) {
       const stops = composerEffortPrices(model, reasoningEfforts, chars, images);
       assert.deepEqual(stops, reasoningEfforts.map(effort => ({
-        effort, amount: getEstimatedTokens(model, chars === 0 && images === 0 ? 160 : chars, images, effort),
+        effort, amount: getEstimatedTokens(model, chars, images, effort),
       })));
     }
   }
