@@ -4,14 +4,16 @@ import { useState, type CSSProperties, type PointerEvent } from "react";
 import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
 import styles from "./EffortSlider.module.css";
 
-type Props = {
+export type EffortSliderProps = {
   name: string;
   levels: readonly { effort: ReasoningEffort; amount: number }[];
   initial: ReasoningEffort;
   selected?: ReasoningEffort;
   onSelect: (effort: ReasoningEffort) => void;
   onClose: () => void;
-  onDraggingChange: (dragging: boolean) => void;
+  onDraggingChange?: (dragging: boolean) => void;
+  onChooseModel?: () => void;
+  hasDraft?: boolean;
 };
 
 function Icon({ path, size = 15 }: { path: string; size?: number }) {
@@ -27,7 +29,9 @@ function fraction(event: PointerEvent<HTMLInputElement>) {
   return Math.min(1, Math.max(0, (event.clientX - rail.left) / rail.width));
 }
 
-export function EffortSlider({ name, levels, initial, selected, onSelect, onClose, onDraggingChange }: Props) {
+export function EffortSlider({
+  name, levels, initial, selected, onSelect, onClose, onDraggingChange, onChooseModel, hasDraft,
+}: EffortSliderProps) {
   const [choice, setChoice] = useState<ReasoningEffort>();
   const [drag, setDrag] = useState<{ pointer: number; fraction: number } | null>(null);
   const max = levels.length - 1;
@@ -54,7 +58,7 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     setDrag({ pointer: event.pointerId, fraction: fraction(event) });
-    onDraggingChange(true);
+    onDraggingChange?.(true);
   }
 
   function finish(event: PointerEvent<HTMLInputElement>) {
@@ -62,7 +66,7 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
     // A cancelled touch reverts to the previous preview without changing the chat.
     if (event.type === "pointerup") choose(levels[Math.round(fraction(event) * max)].effort);
     setDrag(null);
-    onDraggingChange(false);
+    onDraggingChange?.(false);
   }
 
   return <div className={styles.slider} dir="ltr" style={{
@@ -70,8 +74,14 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
   } as CSSProperties}>
     <div className={styles.heading}>
       <Icon size={17} path="M14.5 2 4 13h7l-1.5 9L20 10.5h-7Z" />
-      <strong>{name} <span key={level.effort}>{title}</span></strong>
-      <button type="button" aria-label={uk ? "Закрити" : "Close"} onClick={onClose}>
+      <strong>
+        {onChooseModel ? <button type="button" className={styles.model} onClick={onChooseModel}
+          aria-haspopup="menu" aria-label={uk ? `${name}. Вибрати модель` : `${name}. Choose a model`}>
+          <bdi dir="ltr">{name}</bdi>
+          <Icon size={13} path="m6 9 6 6 6-6" />
+        </button> : name} <span key={level.effort}>{title}</span>
+      </strong>
+      <button type="button" className={styles.close} aria-label={uk ? "Закрити" : "Close"} onClick={onClose}>
         <Icon path="m6 6 12 12M18 6 6 18" />
       </button>
     </div>
@@ -100,7 +110,8 @@ export function EffortSlider({ name, levels, initial, selected, onSelect, onClos
       </button>)}
     </div>
     <div className={styles.footer}>
-      <small>{uk ? "Приклад для 30 слів" : "30-word example"}</small>
+      <small>{hasDraft ? (uk ? "Оцінка для чернетки" : "Draft estimate")
+        : (uk ? "Приклад для 30 слів" : "30-word example")}</small>
       <small role="status">{choice && choice !== selected &&
         (uk ? "Застосується при закритті" : "Applies on close")}</small>
     </div>

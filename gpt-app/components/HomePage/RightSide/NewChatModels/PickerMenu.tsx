@@ -1,7 +1,8 @@
 "use client";
 
 import { autoUpdate, computePosition, flip, hide, offset, shift, size } from "@floating-ui/dom";
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { EffortSlider, type EffortSliderProps } from "./EffortSlider";
 import styles from "./ComposerModelPicker.module.css";
 
 type Props = {
@@ -13,7 +14,10 @@ type Props = {
   onOpen: () => void;
   children: (close: () => void) => ReactNode;
   footer?: (close: () => void) => ReactNode;
-  hint?: string;
+  slider?: Pick<EffortSliderProps, "name" | "levels" | "initial" | "selected" | "hasDraft"> & {
+    title: string;
+    onApply: EffortSliderProps["onSelect"];
+  };
 };
 
 function focusItem(item: HTMLElement, list: HTMLElement) {
@@ -25,17 +29,37 @@ function focusItem(item: HTMLElement, list: HTMLElement) {
   if (offset) list.scrollBy({ top: offset, behavior: "instant" });
 }
 
-export default function PickerMenu({ title, label, triggerClass, trigger, disabled, onOpen, children, footer, hint }: Props) {
+export default function PickerMenu({ title, label, triggerClass, trigger, disabled, onOpen, children, footer, slider }: Props) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const keyboardOpened = useRef(false);
-  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"effort" | "models" | null>(null);
+  const pending = useRef<(() => void) | null>(null);
+  const open = view !== null;
+  const showingEffort = view === "effort" && !!slider;
+
+  // A new set of stops remounts the range. Never apply a preview the user can no longer see.
+  const stops = slider?.levels.map(l => l.effort).join(",");
+  useLayoutEffect(() => { pending.current = null; }, [stops]);
+
+  // Keep the draft scope captured by the last completed slider gesture.
+  // Handoff to the list and native light dismissal can each finish a preview.
+  const finishPreview = useCallback(() => {
+    const apply = pending.current;
+    pending.current = null;
+    if (!disabled && showingEffort) apply?.();
+  }, [disabled, showingEffort]);
+
+  const dismiss = useCallback(() => {
+    finishPreview();
+    setView(null);
+    menu.current?.hidePopover?.();
+  }, [finishPreview]);
 
   function close() {
-    menu.current?.hidePopover?.();
-    setOpen(false);
+    dismiss();
     button.current?.focus({ preventScroll: true });
   }
 
@@ -43,15 +67,21 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
     const panel = menu.current;
     const anchor = button.current;
     const rows = list.current;
-    if (!open || !panel || !anchor || !rows) return;
+    if (!open || !panel || !anchor) return;
     if (disabled) {
+      pending.current = null;
       panel.hidePopover?.();
       return;
     }
     const middleware = [
       offset(5),
       flip({ padding: 8, crossAxis: false, flipAlignment: false }),
-      shift({ padding: 8 }),
+      // In short viewports the list and the slider may need to overlap the trigger.
+      shift(({ rects }) => {
+        const { y, height } = rects.reference;
+        const viewport = window.visualViewport?.height ?? window.innerHeight;
+        return { padding: 8, crossAxis: Math.max(y, viewport - y - height) < 300 };
+      }),
       size({ padding: 8, apply({ availableHeight, availableWidth }) {
         panel.style.maxHeight = Math.max(0, availableHeight) + "px";
         panel.style.maxWidth = Math.max(0, availableWidth) + "px";
@@ -66,37 +96,51 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
       });
       if (current !== revision) return;
       if (middlewareData.hide?.referenceHidden) {
-        panel.hidePopover?.();
-        setOpen(false);
+        dismiss();
         return;
       }
       panel.style.left = x + "px";
       panel.style.top = y + "px";
       if (!panel.dataset.placed) {
         panel.dataset.placed = placement;
+        if (showingEffort) {
+          const control = panel.querySelector<HTMLElement>("input:enabled") ?? panel.querySelector("button");
+          control?.focus({ preventScroll: true });
+          return;
+        }
+        if (!rows) return;
         // A pointer opens the ranked model list at the top. Keyboard users resume at their choice.
-        const checked = keyboardOpened.current || hint ? panel.querySelector<HTMLElement>('button:enabled[aria-checked="true"]') : null;
+        const checked = keyboardOpened.current ? panel.querySelector<HTMLElement>('button:enabled[aria-checked="true"]') : null;
         const first = checked ?? panel.querySelector<HTMLElement>("button:enabled");
         if (first) focusItem(first, rows);
       }
     });
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!panel.contains(target) && !anchor.contains(target)) dismiss();
+    };
+    if (!panel.showPopover) document.addEventListener("pointerdown", outside, true);
     return () => {
+      document.removeEventListener("pointerdown", outside, true);
       ++revision;
       stop();
       delete panel.dataset.placed;
       panel.style.maxHeight = "";
       panel.style.maxWidth = "";
     };
-  }, [open, disabled, hint]);
+  }, [open, disabled, showingEffort, dismiss]);
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
-    // Reverse tabbing lands on the trigger, which otherwise keeps the menu open.
-    if (event.key === "Escape" || (event.key === "Tab" && event.shiftKey)) {
+    // Shift+Tab can move within the slider. At its first button, return to the trigger.
+    const leaving = event.key === "Tab" && event.shiftKey &&
+      (!showingEffort || event.target === event.currentTarget.querySelector("button"));
+    if (event.key === "Escape" || leaving) {
       event.preventDefault();
       event.stopPropagation();
       close();
       return;
     }
+    if (showingEffort) return; // Preserve native range keys and tab order.
     const rows = list.current;
     if (!rows || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
@@ -111,12 +155,15 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
 
   return <>
     <button ref={button} type="button" className={triggerClass} popoverTarget={id}
-      aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={id}
-      aria-describedby={hint ? id + "-hint" : undefined} disabled={disabled}
+      aria-label={label} aria-haspopup={slider && view !== "models" ? "dialog" : "menu"}
+      aria-expanded={open} aria-controls={id} disabled={disabled}
       onClick={event => {
         keyboardOpened.current = event.detail === 0;
         if (!open) onOpen();
-        if (!menu.current?.showPopover) setOpen(!open);
+        if (!menu.current?.showPopover) {
+          if (open) dismiss();
+          else setView(slider ? "effort" : "models");
+        }
       }}
       onKeyDown={event => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -129,26 +176,37 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
         <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </button>
-    <div ref={menu} id={id} popover="auto" role="menu" aria-label={title} className={styles.menu}
-      data-open={open && !disabled} onToggle={event => setOpen(event.newState === "open")} onKeyDown={navigate}
+    <div ref={menu} id={id} popover="auto" role={showingEffort ? "dialog" : "menu"}
+      aria-label={showingEffort ? slider.title : title} className={styles.menu}
+      data-open={open && !disabled} onKeyDown={navigate}
+      onBeforeToggle={event => {
+        if (event.newState === "open") setView(slider ? "effort" : "models");
+        else {
+          finishPreview();
+          setView(null);
+        }
+      }}
       onBlur={event => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== button.current) {
-          event.currentTarget.hidePopover?.();
-          setOpen(false);
+          dismiss();
         }
       }}>
-      <div className={styles.heading} aria-hidden="true">{title}</div>
-      <div ref={list} className={styles.list} role="group" aria-label={title}>
-        {children(close)}
-      </div>
-      {footer?.(close)}
-      {hint && <p id={id + "-hint"} className={styles.hint} dir="auto">
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none"
-          stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
-          <circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v3.4m0-6v.2" />
-        </svg>
-        {hint}
-      </p>}
+      {showingEffort ? <EffortSlider key={stops}
+        name={slider.name} levels={slider.levels} selected={slider.selected} initial={slider.initial}
+        hasDraft={slider.hasDraft} onClose={close}
+        onSelect={level => {
+          pending.current = level === slider.selected ? null : () => slider.onApply(level);
+        }}
+        onChooseModel={() => {
+          finishPreview();
+          setView("models");
+        }} /> : open && <>
+        <div className={styles.heading} aria-hidden="true">{title}</div>
+        <div ref={list} className={styles.list} role="group" aria-label={title}>
+          {children(close)}
+        </div>
+        {footer?.(close)}
+      </>}
     </div>
   </>;
 }

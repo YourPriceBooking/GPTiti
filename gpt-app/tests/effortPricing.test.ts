@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readChatCatalog } from "../config/modelDiscovery";
 import {
-  catalogEffortPrices, effortCostLabel, effortExampleTiti, getEstimatedTokens, requestCostDetail, requestExampleTiti,
+  catalogEffortPrices, composerEffortPrices, effortCostLabel, effortExampleTiti, getEstimatedTokens, requestCostDetail, requestExampleTiti,
 } from "../config/modelPricing.config";
 import { REASONING_EFFORTS } from "../lib/chat/reasoning";
 import { modelSwitchCatalog } from "./fixtures/modelSwitch";
@@ -102,4 +102,21 @@ test("only catalog examples round to hundreds and legacy drafts keep Medium", ()
   assert.equal(getEstimatedTokens("gpt-6-luna", 68, 0), 67);
   assert.match(requestCostDetail("none"), /and 0 reasoning tokens/);
   assert.match(requestCostDetail("max", "uk"), /8,192/);
+});
+
+test("composer slider follows server stops and reprices all levels for text, images and cleared drafts", () => {
+  const { options } = readChatCatalog(modelSwitchCatalog);
+  for (const [model, { reasoningEfforts }] of Object.entries(options)) {
+    for (const [chars, images] of [[68, 0], [0, 1], [1600, 2], [0, 0]]) {
+      const stops = composerEffortPrices(model, reasoningEfforts, chars, images);
+      assert.deepEqual(stops, reasoningEfforts.map(effort => ({
+        effort, amount: getEstimatedTokens(model, chars === 0 && images === 0 ? 160 : chars, images, effort),
+      })));
+    }
+  }
+  assert.deepEqual(composerEffortPrices("gpt-6-luna", ["none", "high"], 0, 0), [
+    { effort: "none", amount: 16 }, { effort: "high", amount: 118 },
+  ]);
+  assert.deepEqual(composerEffortPrices("gpt-6-luna", [], 0, 0), []);
+  assert.deepEqual(composerEffortPrices("unknown", ["high"], 200, 1), []);
 });
