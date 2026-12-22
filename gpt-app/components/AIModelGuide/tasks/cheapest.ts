@@ -36,7 +36,7 @@ const cheapest: TaskGuide = {
     },
   ],
   evidence: "OpenAI recommends Luna for repeatable jobs, Terra for visual interpretation and Sol for everyday work with several steps. Its GPT-5.4 Mini release highlights focused edits and debugging. These are starting points for a trial. The TITI figures below come from the GPTiTi catalog and describe one fixed example.",
-  costNote: "The catalog rounds Terra’s example to the nearest hundred TITI. Luna usually uses a different reasoning setting from this shared example. For short replies, files and long conversations, use the charge shown under each answer to check actual spending.",
+  costNote: "The catalog rounds Terra’s Medium estimate to the nearest hundred TITI. Change the reasoning level above to see how many requests fit the same budget. For short replies, files and long conversations, use the charge shown under each answer to check actual spending.",
   examples: [
     {
       title: "Find expensive mistakes in a low-cost trial",

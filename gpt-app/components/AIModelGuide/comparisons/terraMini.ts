@@ -29,7 +29,7 @@ const terraMini: Comparison = {
     },
   ],
   evidence: "OpenAI recommends Terra for interpreting charts and screenshots. Its release describes how Terra handles technical drawings and tests visual reasoning on MMMU-Pro. OpenAI also highlights Mini’s ability to read dense interfaces. The two releases use different comparisons, so a score from either one cannot tell you which model will read your particular table more accurately.",
-  costNote: "The catalog rounds Terra’s example to the nearest hundred TITI. An attached screenshot changes the input cost. To compare the cost of editing a report, include every follow-up needed to get the headers, values and wording right. A second attempt with a clearer image can cost more than the difference between the two estimates.",
+  costNote: "The catalog rounds Terra’s Medium estimate to the nearest hundred TITI. An attached screenshot changes the input cost. To compare the cost of editing a report, include every follow-up needed to get the headers, values and wording right. A second attempt with a clearer image can cost more than the difference between the two estimates.",
   examples: [
     {
       title: "Find the team that improved but missed its target",

@@ -29,7 +29,7 @@ const lunaTerra: Comparison = {
     },
   ],
   evidence: "OpenAI’s model selection guide recommends Luna for repeated edits and extracting fields with a clear expected result. It points to Terra for interpreting visual information. The Terra release also discusses writing and reading technical drawings. An accurate transcription still depends on the quality of the source. A cropped note or an unreadable digit may require a better copy.",
-  costNote: "The catalog rounds the Terra example to 700 TITI. GPTiTi uses no extra reasoning effort for Luna and low effort for Terra, so the fixed Medium example is only a common basis for comparison. For repeated work, add the actual TITI spent on retries and divide by the number of records you accepted. A single request can cover several records.",
+  costNote: "The catalog rounds Terra’s Medium estimate to 700 TITI. For a short extraction task, try Instant on both models and check the results against the source. For repeated work, add the actual TITI spent on retries and divide by the number of records you accepted. A single request can cover several records.",
   examples: [
     {
       title: "Keep identifiers and missing values intact",

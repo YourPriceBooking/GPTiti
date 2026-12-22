@@ -2,12 +2,13 @@ import Link from "next/link";
 
 import { findModelCard } from "@/config/modelDiscovery";
 import { getModelLimits } from "@/config/modelLimits.config";
-import { REQUEST_COST_DETAIL, requestCostLabel, requestExampleTiti } from "@/config/modelPricing.config";
+import { GUIDE_COST_NOTE } from "./guidePricing";
+import GuideCost, { MediumEstimate } from "./GuideCost";
 import { frontendUrl } from "@/config/publicSite.json";
 import { ModelGlyph } from "@/components/HomePage/RightSide/NewChatModels/ModelGlyph";
 import { comparisonDate, comparisonModels, comparisonName, comparisons, comparisonSources, type Comparison } from "./comparisons";
 import { modelGuides } from "./modelGuides";
-import { CopyPrompt, CostExamples, BudgetExamples } from "./ComparisonTools";
+import { CopyPrompt } from "./ComparisonTools";
 import TryGuideModel from "./TryGuideModel";
 import { SampleFile, TaskAdvice, TaskTable } from "./TaskTable";
 import type { TaskGuide } from "./tasks/types";
@@ -33,9 +34,6 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
       limit: getModelLimits(guide.modelId).maxTextChars,
     };
   });
-  const estimates = models.map(({ guide, card }) => ({
-    name: guide.name, cost: requestExampleTiti(guide.modelId)!, accent: card.accent,
-  }));
   const { citations, furtherReading } = comparisonSources(article);
   const related = [...comparisons].filter(([key, other]) =>
     key !== slug && ("picks" in article
@@ -102,8 +100,8 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">One example request</th>
-                  {models.map(({ key, guide }) => <td key={key}><strong>{requestCostLabel(guide.modelId)}</strong></td>)}
+                  <th scope="row">One request · Medium</th>
+                  {models.map(({ key, guide }) => <td key={key}><strong><MediumEstimate modelId={guide.modelId} /></strong></td>)}
                 </tr>
                 {article.rows.map(([label, left, right]) => (
                   <tr key={label}><th scope="row">{label}</th><td>{left}</td><td>{right}</td></tr>
@@ -114,7 +112,7 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
                 </tr>
               </tbody>
             </table>
-            <p className={styles.inputNote}>Limits apply to one typed message. The <a href="#cost">cost example</a> uses the same number of tokens for both models.</p>
+            <p className={styles.inputNote}>Limits apply to one typed message. See <a href="#cost">costs at every reasoning level</a>.</p>
           </>
         )}
       </section>
@@ -134,15 +132,11 @@ export default function ComparisonArticle({ article, slug }: { article: Comparis
 
       <section aria-labelledby="cost">
         <h2 id="cost">How much do these models cost?</h2>
-        <p>
-          To compare prices, we use the same 30-word English prompt and a fixed token allowance
-          for each model. {REQUEST_COST_DETAIL} This is the catalog’s Medium example.
-          Your chat may use a different reasoning setting and a different number of tokens.
-        </p>
-        <CostExamples models={estimates} />
-        {slug === "cheapest-ai-models-compared" && <BudgetExamples models={estimates} />}
+        <p>{GUIDE_COST_NOTE}</p>
+        <GuideCost modelIds={models.map(({ guide }) => guide.modelId)}
+          calculator={slug === "cheapest-ai-models-compared" ? "budget" : "requests"} />
         <p>{article.costNote}</p>
-        <p className={styles.inputNote}>The calculator multiplies the rounded estimate for one independent request. Check the TITI under each answer for the actual charge.</p>
+        <p className={styles.inputNote}>Check the TITI under each answer for the actual charge.</p>
       </section>
 
       <section aria-labelledby="examples">

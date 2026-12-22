@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { REQUEST_COST_NOTE } from "@/config/modelPricing.config";
+import { GUIDE_COST_NOTE } from "../guidePricing";
 import GuideCost from "../GuideCost";
 import styles from "../ModelArticle.module.css";
 
@@ -20,7 +20,7 @@ export default function BestAiModelForChat() {
           A two-bullet handoff is easy to check against the notes for names, times and
           unresolved questions.
         </p>
-        <p className={styles.cost}><span>Request estimate</span> <strong><GuideCost modelId="gpt-5.4-mini" /></strong></p>
+        <GuideCost modelIds={["gpt-5.4-mini"]} />
         <p><Link href="/ai-models-guide/gpt-5-4-mini">See GPT-5.4 Mini examples</Link></p>
       </section>
       <section>
@@ -32,7 +32,7 @@ export default function BestAiModelForChat() {
           number and leaves any unconfirmed date open. This works especially well when
           you can reuse the same instructions for several short messages.
         </p>
-        <p className={styles.cost}><span>Request estimate</span> <strong><GuideCost modelId="gpt-6-luna" /></strong></p>
+        <GuideCost modelIds={["gpt-6-luna"]} />
         <p><Link href="/ai-models-guide/gpt-6-luna">See GPT-6 Luna examples</Link></p>
       </section>
       <section>
@@ -43,7 +43,7 @@ export default function BestAiModelForChat() {
           an update. Check that owners, dependencies and tentative dates agree in both
           the plan and the message.
         </p>
-        <p className={styles.cost}><span>Request estimate</span> <strong><GuideCost modelId="gpt-6.2-sol" /></strong></p>
+        <GuideCost modelIds={["gpt-6.2-sol"]} />
         <p><Link href="/ai-models-guide/gpt-6-2-sol">See GPT-6.2 Sol examples</Link></p>
       </section>
       <section>
@@ -54,7 +54,7 @@ export default function BestAiModelForChat() {
           For a bug involving several callers, try the <Link href="/ai-models-guide/gpt-5-5">GPT-5.5 guide</Link>.
         </p>
         <p>
-          {REQUEST_COST_NOTE} Check the TITI shown beneath each reply for the actual charge.
+          {GUIDE_COST_NOTE} Check the TITI shown beneath each reply for the actual charge.
         </p>
       </section>
     </>

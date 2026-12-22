@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { ModelGlyph } from "@/components/HomePage/RightSide/NewChatModels/ModelGlyph";
 import { findModelCard } from "@/config/modelDiscovery";
-import { requestCostLabel } from "@/config/modelPricing.config";
+import { MediumEstimate } from "./GuideCost";
 import { frontendUrl } from "@/config/publicSite.json";
 import { modelGuides } from "./modelGuides";
 import type { TaskGuide } from "./tasks/types";
@@ -19,7 +19,7 @@ export function TaskTable({ task }: { task: TaskGuide }) {
             <th scope="col">Model</th>
             <th scope="col">Best for</th>
             <th scope="col">What to check</th>
-            <th scope="col">Example cost</th>
+            <th scope="col">Medium cost</th>
           </tr>
         </thead>
         <tbody>
@@ -36,14 +36,14 @@ export function TaskTable({ task }: { task: TaskGuide }) {
                 </th>
                 <td><span aria-hidden="true">Best for</span>{pick.task}</td>
                 <td><span aria-hidden="true">Check</span>{pick.caution}</td>
-                <td>{requestCostLabel(guide.modelId)}</td>
+                <td><span aria-hidden="true">Medium</span><MediumEstimate modelId={guide.modelId} /></td>
               </tr>
             );
           })}
         </tbody>
       </table>
       <p className={styles.inputNote}>
-        Select a model name for guidance. Each <a href="#cost">cost estimate</a> uses the same example request.
+        Select a model name for guidance. See <a href="#cost">costs at every reasoning level</a>.
       </p>
     </>
   );

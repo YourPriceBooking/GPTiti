@@ -29,7 +29,7 @@ const astraUpgrade: Comparison = {
     },
   ],
   evidence: "In its GPT-6 Astra launch report, OpenAI gives a FrontierMath Tier 4 (v2) score of 97.6%. This was the best result across the reasoning settings tested. That result measures advanced mathematics. The GPT-6.3 Astra model reference highlights following project conventions, checking work and changing approach after a failed check. Neither source establishes which model will handle your particular business rules more accurately.",
-  costNote: "The catalog rounds the GPT-6 Astra example to the nearest hundred TITI. GPTiTi currently uses medium reasoning effort for GPT-6 Astra and low for GPT-6.3 Astra. Count every follow-up when comparing the cost of a completed task.",
+  costNote: "The catalog rounds GPT-6 Astra’s Medium estimate to the nearest hundred TITI. Compare both models at the same level before trying a higher setting for a difficult step. Count every follow-up when comparing the cost of a completed task.",
   examples: [
     {
       title: "Find the cheapest mix of full packs",

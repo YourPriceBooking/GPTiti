@@ -28,7 +28,7 @@ const astraSol: Comparison = {
       body: "Treat a failed test as evidence. If Sol missed an explicit condition, return the failing input and expected output. If the attempted fix breaks a different screen or exposes a missing contract, start an investigation with Astra. Carry over the original requirement and trace so that the next answer can question the previous diagnosis.",
     },
   ],
-  evidence: "OpenAI’s model selection guide recommends GPT-6.2 Sol for everyday development and GPT-6.3 Astra for tasks such as tracing a bug through several services. In GPTiTi, Sol uses medium reasoning effort and 6.3 Astra uses low. The model name alone cannot predict which answer will need fewer rounds of review.",
+  evidence: "OpenAI’s model selection guide recommends GPT-6.2 Sol for everyday development and GPT-6.3 Astra for tasks such as tracing a bug through several services. In GPTiTi, both models offer Low through Maximum. The model name alone cannot predict which answer will need fewer rounds of review.",
   costNote: "At this fixed length, four Sol requests cost as much as one Astra request. A real follow-up can include the earlier conversation and a long failure log. Record the total for the initial answer, the fixes and the final successful check. If a cheap patch takes an extra hour to verify, include that time in your decision.",
   examples: [
     {

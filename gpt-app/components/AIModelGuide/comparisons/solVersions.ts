@@ -29,7 +29,7 @@ const solVersions: Comparison = {
     },
   ],
   evidence: "OpenAI evaluated GPT-6.1 Sol on complex PDF questions and business workflows. In the GPT-6.2 release, OpenAI reports a 5.3 percentage point gain for 6.2 Sol over 6.1 Sol on its internal GDPval v2 evaluation of extended professional tasks. That comparison supports testing the newer model on multi-step work. It says little about which draft will sound like your editor.",
-  costNote: "GPTiTi uses medium reasoning effort for both Sol versions. A long brief, a detailed schedule and a second revision can change the actual charge even when the starting rates match. Compare the combined TITI for the first draft and all corrections, then count the edits you still had to make by hand.",
+  costNote: "Both Sol versions have the same estimated cost at each shared level. A long brief, a detailed schedule and a second revision can change the actual charge even when the starting rates match. Compare the combined TITI for the first draft and all corrections, then count the edits you still had to make by hand.",
   examples: [
     {
       title: "Make a policy change easy to act on",

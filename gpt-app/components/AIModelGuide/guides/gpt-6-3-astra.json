@@ -41,7 +41,7 @@
   "steps": [
     "Select GPT-6.3 Astra in the model picker. Describe one outcome you can check and one behavior that must stay unchanged.",
     "Paste the smallest relevant snippet or attach a screenshot. Remove credentials and personal information. Include an example that already works.",
-    "Ask for a proposed change, the reason for it and a test that would fail on the original version. GPTiTi uses the low reasoning effort setting for this model, so give each step a clear goal.",
+    "Ask for a proposed change, the reason for it and a test that would fail on the original version. Start with Low for a focused change. If several parts of the system interact, try a higher level and compare the test results.",
     "Run the check. If it fails, reply with the exact result and ask which assumption the new evidence rules out."
   ],
   "examples": [
