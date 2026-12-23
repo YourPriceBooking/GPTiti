@@ -1,10 +1,8 @@
 import { isTerminalTurn, reconcileTurnSnapshot } from "../../lib/chat/chatCancellation";
 import { isActiveChatTurn, matchesPendingTurnEvent } from "../../lib/chat/chatDelivery";
 import { newestRequestAt } from "../../lib/projects/projectChatOrder";
-import { readComputation } from "../../lib/computation/status";
-import { historyAppTokens } from "../../lib/chat/historyBilling";
-import { readWebSources } from "../../lib/web/sources";
-import { readFiles, readFileResult } from "@/lib/files/types";
+import { readFiles } from "@/lib/files/types";
+import { readHistoryMessage } from "../../lib/chat/branch";
 import { createSlice, isAnyOf, type PayloadAction } from "@reduxjs/toolkit";
 import type { Chat, ChatProject, Message, PendingChatTurn } from "@/types/types";
 import type { ConversationProject } from "@/types/api.types";
@@ -635,6 +633,7 @@ const chatSlice = createSlice({
               existing.lastMessageAt = newestRequestAt(existing.lastMessageAt, conversation.lastMessageAt);
             }
             existing.lastRequestAt = newestRequestAt(existing.lastRequestAt, conversation.lastRequestAt);
+            existing.fork = conversation.fork;
             existing.project = toChatProject(conversation.project);
             existing.pinnedAt = conversation.pinnedAt ?? null;
             return existing;
@@ -642,6 +641,7 @@ const chatSlice = createSlice({
           return {
             id: conversation._id,
             title: conversation.title,
+            fork: conversation.fork,
             messages: [],
             messagesStatus: "idle" as const,
             ...selection,
@@ -685,28 +685,7 @@ const chatSlice = createSlice({
         delete state.messageRequests[payload.id];
         const chat = findChat(state, payload.id);
         if (!chat) return;
-        const serverMessages: Message[] = payload.messages.map((message) => ({
-          id: message._id,
-          role: message.role,
-          content: message.content,
-          attachments: readFiles(message.attachments),
-          fileResult: readFileResult(message.fileResult),
-          computation: readComputation(message.computation),
-          computationStatus: null,
-          webSources: readWebSources(message.webSources),
-          images: undefined,
-          tokens: historyAppTokens(message),
-          ...confirmedSelection(message),
-          updatedAt: message.updatedAt ?? message.createdAt,
-          clientMessageId: message.clientMessageId ?? undefined,
-          turnId: message.turnId ?? undefined,
-          attempt: message.attempt ?? undefined,
-          streaming: false,
-          deliveryStatus:
-            message.role === "user" && message.clientMessageId
-              ? "accepted"
-              : undefined,
-        }));
+        const serverMessages = payload.messages.map(readHistoryMessage);
         const selection = historySelection(chat, serverMessages);
         if (selection && !request.confirmed) {
           chat.modelId = selection.modelId;

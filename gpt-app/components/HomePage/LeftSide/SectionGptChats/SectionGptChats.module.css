@@ -842,3 +842,14 @@
     pointer-events: auto;
   }
 }
+
+.branchTitle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+
+.branchTitle > svg {
+  flex: none;
+}

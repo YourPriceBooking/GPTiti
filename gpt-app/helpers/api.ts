@@ -127,10 +127,20 @@ export const api = {
     );
     return res.data;
   },
-  getConversationMessages: async (id: string, signal?: AbortSignal) => {
+  forkConversation: async (id: string, messageId: string, requestId: string, signal: AbortSignal) => {
+    const res = await axiosInstance.post<{ conversationId: string }>(
+      `/conversations/${encodeURIComponent(id)}/fork`,
+      { messageId, requestId },
+      { signal, timeout: 30_000 },
+    );
+    return res.data.conversationId;
+  },
+  getConversationMessages: async (
+    id: string, signal?: AbortSignal, params?: { around: string } | { before: string },
+  ) => {
     const res = await axiosInstance.get<ConversationMessage[]>(
       `/conversations/${id}/messages`,
-      { signal, timeout: 15_000 },
+      { signal, params, timeout: 15_000 },
     );
     return res.data;
   },

@@ -33,6 +33,7 @@ import { sortChatsByActivity } from "@/lib/projects/projectChatOrder";
 import ProjectNewChatButton from "./ProjectNewChatButton";
 import ProjectChatList from "./ProjectChatList";
 import SidebarChatIndicator from "./SidebarChatIndicator";
+import BranchIcon from "@/components/common/BranchIcon";
 import SidebarTitle from "./SidebarTitle";
 import ActionTooltip, { SIDEBAR_TOOLTIP_DELAY_MS } from "@/components/common/ActionTooltip/ActionTooltip";
 
@@ -541,6 +542,11 @@ export default function SectionGptChats({
                         }}
                       >
                         {chat.title}
+                      </span>
+                    ) : chat.fork ? (
+                      <span className={styles.branchTitle}>
+                        <BranchIcon size={14} />
+                        <SidebarTitle title={chat.title ?? ""} className={styles.chatTitle} />
                       </span>
                     ) : (
                       <SidebarTitle title={chat.title ?? ""} className={styles.chatTitle} />
