@@ -48,14 +48,8 @@ export default function AIResponse({
 
   return (
     <div className={styles.aiBlock}>
-      <h2 className={styles.aiTitle}>
-        <Image
-          src="/icons/rabbit.svg"
-          alt="logo-rabbit"
-          height={23}
-          width={41}
-        />
-        <span className={styles.aiParagraph}>GPTiTi</span>
+      <header className={styles.aiTitle}>
+        <h2 className="sr-only">{chatLocale() === "uk" ? "Відповідь GPTiTi" : "GPTiTi response"}</h2>
         {(modelId || updatedLabel) && (
           <span className={styles.aiMetadata}>
             {modelId && (
@@ -102,7 +96,7 @@ export default function AIResponse({
             )}
           </button>
         </span>
-      </h2>
+      </header>
 
       <MarkdownContent className={styles.aiContent} content={withoutComputationNotice(withoutWebFooter(content, webSources), computation)} />
       <ComputationResult result={computation} />
