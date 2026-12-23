@@ -227,11 +227,15 @@ export default function MessageList({
         const alreadyContinued = continuation && messages.some(m =>
           m.role === "user" && (m.clientMessageId === continuation || m.clientMessageId === continueId));
         const isWaiting = message.streaming && message.content.length === 0;
+        const showTyping = !!isWaiting && !message.computationStatus && !message.webStatus;
+        // The server replaces the temporary assistant ID when a turn completes.
+        const replyKey = message.clientMessageId ? `client-assistant:${message.clientMessageId}` : key;
         return (
-          <div key={key} className={styles.aiMessage}
+          <div key={replyKey} className={styles.aiMessage}
             ref={unreadId && message.id === unreadId ? observeUnread : undefined}>
+            <TypingPlaceholder active={showTyping} />
             {isWaiting ? (
-              message.computationStatus ? <ComputationProgress status={message.computationStatus} /> : message.webStatus ? <WebProgress status={message.webStatus} /> : <TypingPlaceholder />
+              message.computationStatus ? <ComputationProgress status={message.computationStatus} /> : message.webStatus && <WebProgress status={message.webStatus} />
             ) : (
               <>
                 {message.streaming && message.computationStatus && <ComputationProgress status={message.computationStatus} />}
