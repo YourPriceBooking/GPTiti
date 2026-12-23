@@ -129,6 +129,28 @@ export default function SectionGptChats({
   const hiddenChatsCount = chatsCount - MAX_VISIBLE_CHATS;
   const isHeaderInteractive = hasMoreChats;
   const headerExpanded = showAllChats;
+  const chatListRef = useRef<HTMLUListElement>(null);
+
+  // The first five chats can mix one- and two-line rows. Keep both ends of
+  // the expand/collapse transition independent of the rest of the list.
+  useLayoutEffect(() => {
+    const list = chatListRef.current;
+    const area = list?.parentElement;
+    if (!list || !area || !hasMoreChats) return;
+    const rows = Array.from(list.children).slice(0, MAX_VISIBLE_CHATS);
+    const measure = () => {
+      const height = rows[MAX_VISIBLE_CHATS - 1].getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+      area.style.setProperty("--preview-height", `${height}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    rows.forEach(row => observer.observe(row));
+    return () => {
+      observer.disconnect();
+      area.style.removeProperty("--preview-height");
+    };
+  }, [chatList, hasMoreChats]);
+
   const handleYourChatsClick = () => {
     if (hasMoreChats) setShowAllChats((prev) => !prev);
   };
@@ -475,8 +497,8 @@ export default function SectionGptChats({
             showAllChats && hasMoreChats ? styles.chatsScrollAreaScroll : ""
           }`}
         >
-          <ul className={styles.chatsList}>
-            {visibleChats.map((chat) => {
+          <ul className={styles.chatsList} ref={chatListRef}>
+            {visibleChats.map((chat, index) => {
               const isActive = chat.id === activeChatId && !activeProjectId;
               const chatProject = chat.project;
               const isPinned = Boolean(chat.pinnedAt);
@@ -487,6 +509,7 @@ export default function SectionGptChats({
               return (
                 <li
                   key={chat.id}
+                  inert={!showAllChats && index >= MAX_VISIBLE_CHATS}
                   className={`${styles.chatsListItem} ${
                     isActive
                       ? styles.chatsListItemActive
