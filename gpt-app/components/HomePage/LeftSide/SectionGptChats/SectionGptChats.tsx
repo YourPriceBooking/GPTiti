@@ -26,7 +26,7 @@ import { selectActiveChatId } from "@/redux/chat/selectors";
 import { updateConversationPin } from "@/redux/chat/operations";
 import { updateProjectPin } from "@/redux/projects/operations";
 import { selectActiveProjectId } from "@/redux/ui/selectors";
-import { toggleSidebarProject, toggleSidebarProjectsList } from "@/redux/ui/slice";
+import { toggleSidebarChatsList, toggleSidebarProject, toggleSidebarProjectsList } from "@/redux/ui/slice";
 import MyProjectsButton from "./MyProjectsButton";
 import SidebarIconButton from "./SidebarIconButton";
 import { sortChatsByActivity } from "@/lib/projects/projectChatOrder";
@@ -110,7 +110,7 @@ export default function SectionGptChats({
     null,
   );
   const [movingChatId, setMovingChatId] = useState<string | null>(null);
-  const [showAllChats, setShowAllChats] = useState(false);
+  const showAllChats = useAppSelector((state) => state.ui.sidebarShowAllChats);
   const { moveToProject, removeFromProject } = useChatProjectMove();
   const activeChatId = useAppSelector(selectActiveChatId);
   const activeProjectId = useAppSelector(selectActiveProjectId);
@@ -152,7 +152,7 @@ export default function SectionGptChats({
   }, [chatList, hasMoreChats]);
 
   const handleYourChatsClick = () => {
-    if (hasMoreChats) setShowAllChats((prev) => !prev);
+    if (hasMoreChats) dispatch(toggleSidebarChatsList());
   };
   const handleOpenProjects = () => router.push("/projects");
   const handleCreateProject = () => onNewProject?.();
@@ -355,6 +355,7 @@ export default function SectionGptChats({
 
       {hasProjects && showAllProjects && (
         <div
+          data-sidebar-scroll="projects"
           className={`${styles.projectsScrollArea} ${styles.projectsScrollAreaScroll}`}
         >
           <ul className={styles.chatsList}>
@@ -493,6 +494,7 @@ export default function SectionGptChats({
 
       {listVisible && (
         <div
+          data-sidebar-scroll="chats"
           className={`${styles.chatsScrollArea} ${
             showAllChats && hasMoreChats ? styles.chatsScrollAreaScroll : ""
           }`}
@@ -610,7 +612,7 @@ export default function SectionGptChats({
         <button
           type="button"
           className={styles.showMoreBtn}
-          onClick={() => setShowAllChats((prev) => !prev)}
+          onClick={handleYourChatsClick}
           aria-label={showAllChats ? "Show fewer chats" : "Show more chats"}
         >
           {!showAllChats && (

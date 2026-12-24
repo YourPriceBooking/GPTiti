@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import MobileChatAccount from "@/components/HomePage/common/MobileChatAccount/MobileChatAccount";
@@ -22,6 +22,7 @@ import { ModelSwitchContext } from "@/hooks/useModelSwitch";
 import HomeModals from "./HomeModals";
 import { useHomeController, type HomeController } from "./useHomeController";
 import styles from "../page.module.css";
+import "./newChatTransition.css";
 
 type AppShellProps = {
   chatId?: string;
@@ -52,7 +53,7 @@ function ShellContent({
   const sessionExpired = useAppSelector(selectSessionExpired);
   const [loginDismissed, setLoginDismissed] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     dispatch(setActiveProjectId(projectId ?? null));
     if (chatId) dispatch(setActiveChatId(chatId));
   }, [chatId, projectId, dispatch]);
@@ -105,11 +106,12 @@ function ShellContent({
         className={styles.appContainer}
         data-flow={getFlowThemeId(ctrl.selectedModel)}
       >
-        <div className={styles.leftSideContainer}>
+        <div className={styles.leftSideContainer} data-desktop-sidebar>
           <LeftSide {...leftSideProps} />
         </div>
 
         <div
+          data-chat-pane
           className={`${styles.rightSection} ${
             chatLayout || libraryLayout ? styles.rightSectionChat : ""
           }`}

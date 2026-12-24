@@ -83,7 +83,7 @@ export default function LeftSide({
         onToggle={() => setPanel(current => current === "open" ? "closing" : "open")}
         onNavigate={onNavigate}
       />
-      <div className={styles.container} inert={!isOpen}>
+      <div className={styles.container} data-sidebar-scroll="panel" inert={!isOpen}>
         {panel !== "closed" && (
           <div>
             <SectionGptTokens />
