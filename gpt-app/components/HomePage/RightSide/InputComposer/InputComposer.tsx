@@ -54,8 +54,8 @@ export default function InputComposer({
     <div
       className={`${styles.composer} ${animReady ? "" : styles.noAnimation}`}
     >
-      {showDisclaimer && (
-        <span className={discovery ? styles.discoveryDisclaimer : styles.disclaimer}>
+      {showDisclaimer && !discovery && (
+        <span className={styles.disclaimer}>
           AI systems may make mistakes, so we recommend verifying important
           information.
         </span>
@@ -75,9 +75,9 @@ export default function InputComposer({
       </div>
 
       <div
-        className={`${styles.metaWrap} ${isProject ? styles.metaWrapPlain : ""}`}
+        className={discovery ? styles.discoveryMeta : `${styles.metaWrap} ${isProject ? styles.metaWrapPlain : ""}`}
       >
-        {modelAvailable ? (
+        {modelAvailable && (!discovery || showCost) && (
           <div className={styles.metaRow}>
             <span
               title={effort && requestCostDetail(effort, locale)}
@@ -98,7 +98,14 @@ export default function InputComposer({
               />
             )}
           </div>
-        ) : null}
+        )}
+        {discovery && showDisclaimer && (
+          <span className={styles.discoveryDisclaimer} data-draft={inputBarProps.hasInput || showEstimate}>
+            {locale === "uk"
+              ? "ШІ може помилятися. Перевіряйте важливі дані."
+              : "AI can make mistakes. Verify important details."}
+          </span>
+        )}
       </div>
     </div>
   );
