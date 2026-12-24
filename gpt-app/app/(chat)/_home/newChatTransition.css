@@ -1,0 +1,66 @@
+/* Only the conversation changes. Keep the desktop sidebar live. */
+:root[data-new-chat-transition] {
+  view-transition-name: none;
+}
+
+:root[data-new-chat-transition] [data-chat-pane] {
+  view-transition-name: chat-pane;
+}
+
+:root[data-new-chat-transition] [data-chat-backdrop] {
+  view-transition-name: chat-backdrop;
+}
+
+:root[data-new-chat-transition] [data-chat-drawer] {
+  view-transition-name: chat-drawer;
+}
+
+::view-transition-group(chat-pane),
+::view-transition-group(chat-backdrop),
+::view-transition-group(chat-drawer) {
+  animation: none;
+}
+
+/* Keep the light canvas visible between the two layers. */
+::view-transition-group(chat-pane) {
+  background: #f8fafc;
+}
+
+::view-transition-old(chat-pane) {
+  animation: chat-fade-out 120ms ease-out both;
+}
+
+::view-transition-old(chat-backdrop) {
+  animation: chat-fade-out 200ms ease-in-out both;
+}
+
+::view-transition-new(chat-pane) {
+  animation: chat-fade-in 145ms ease-in-out 55ms both;
+}
+
+::view-transition-old(chat-drawer) {
+  animation: chat-drawer-out 220ms ease both;
+}
+
+@keyframes chat-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes chat-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes chat-drawer-out {
+  to { opacity: 0; transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(chat-pane),
+  ::view-transition-new(chat-pane),
+  ::view-transition-old(chat-backdrop),
+  ::view-transition-old(chat-drawer) {
+    animation: none;
+  }
+}
