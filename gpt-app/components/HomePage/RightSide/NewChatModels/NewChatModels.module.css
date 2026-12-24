@@ -90,9 +90,45 @@
 .filters button { padding: 6px 10px; background: transparent; border: 0; border-radius: 12px; color: #425d7b; font-size: 13px; cursor: pointer; }
 .filters button[aria-pressed=true] { background: #e5edf7; color: #18314d; }
 
-/* The sidebar can leave less room for the grid than the viewport suggests. */
-@media (min-width: 1001px) {
-  .library .grid:has(.effortCard) { grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr)); }
+/* Keep the full catalog dialog independent of the welcome screen. The
+   sidebar can leave less room for the inline grid than the viewport suggests. */
+.library { container-type: inline-size; }
+.loading { margin: 0; font-size: 13px; color: #506780; }
+.library .unit { border-radius: 15px; }
+.library .unit:where([data-selected="false"]) { border-bottom-color: transparent; }
+.library .mark {
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px #163c5507, inset 0 -2px 4px #27456907, inset 0 2px 2px #ffffffb5;
+}
+@media (min-width: 641px) {
+  .library .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr));
+    column-gap: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading { animation: catalogFade 120ms ease-out 240ms backwards; }
+  .library[data-late] { animation: catalogFade 150ms ease-out; }
+  @keyframes catalogFade { from { opacity: 0; } }
+  [data-chat-intro] .library:not([data-late]) .unit {
+    animation: welcomeModel 180ms ease-out calc(var(--row-delay, 170ms) - var(--catalog-wait, 0ms)) backwards;
+  }
+  /* Stagger rows according to the available pane width. A single column
+     appears as one group, and the delay is capped even for long catalogs. */
+  @media (min-width: 641px) {
+    @container (483px <= width < 731px) {
+      .library .unit:nth-child(n + 3) { --row-delay: 190ms; }
+      .library .unit:nth-child(n + 5) { --row-delay: 210ms; }
+      .library .unit:nth-child(n + 7) { --row-delay: 230ms; }
+    }
+    @container (min-width: 731px) {
+      .library .unit:nth-child(n + 4) { --row-delay: 190ms; }
+      .library .unit:nth-child(n + 7) { --row-delay: 210ms; }
+      .library .unit:nth-child(n + 10) { --row-delay: 230ms; }
+    }
+  }
+  @keyframes welcomeModel { from { opacity: 0; transform: translateY(5px); } }
 }
 
 /* The price and model remain separate buttons with independent hit targets. */

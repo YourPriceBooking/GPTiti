@@ -15,6 +15,55 @@
   border-color: color-mix(in srgb, var(--flow-fill) 20%, transparent);
 }
 
+.discovery {
+  background: white;
+  border-color: color-mix(in srgb, var(--flow-fill) 25%, #f5f8fa);
+  box-shadow: 0 3px 5px -4px #1f546730, 0 16px 35px -21px #14536636;
+}
+
+.discovery:focus-within {
+  border-color: color-mix(in srgb, var(--flow-fill) 55%, white);
+}
+
+.discovery .input::placeholder {
+  color: #7b8da2;
+  font-weight: 500;
+}
+
+/* The light is decorative. Its footprint follows the bar, even for a
+   multiline draft, without transforming the editor or any of its popovers. */
+.modelLight {
+  position: absolute;
+  inset: auto 5% -1px;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--flow-fill) 26%,
+    color-mix(in srgb, var(--flow-fill) 65%, white), var(--flow-fill) 74%, transparent);
+}
+
+.modelLight::before {
+  content: "";
+  position: absolute;
+  inset: -18px 0 -23px;
+  background: radial-gradient(ellipse closest-side,
+    color-mix(in srgb, var(--flow-fill) 23%, transparent), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .discovery { transition: border-color 170ms ease-out; }
+  [data-chat-intro] .discovery { animation: welcomeInput 165ms ease-out 55ms backwards; }
+  [data-chat-intro] .modelLight { animation: shine 355ms ease-out 85ms; }
+  [data-model-changed] .modelLight { animation: shine 280ms ease-out; }
+  @keyframes welcomeInput { from { opacity: 0; } }
+  @keyframes shine {
+    0% { opacity: 0; transform: scaleX(.08); }
+    45% { opacity: 1; transform: scaleX(.9); }
+    100% { opacity: 0; transform: scaleX(1); }
+  }
+}
+
 .currentModel {
   align-self: flex-start;
   display: inline-flex;
@@ -326,10 +375,16 @@
   border-radius: 28px;
 }
 
-.inputContainer [data-model-switch] ~ .composerBody {
+.inputContainer [data-model-switch] ~ .composerBody,
+.discovery .currentModel ~ .composerBody {
   padding: 0 10px 8px;
   padding-inline-start: 13px;
   column-gap: 10px;
+}
+
+/* Match the eventual model switch while the catalog is loading. */
+@media (pointer: fine), (pointer: none) {
+  .discovery .currentModel { margin-top: 8px; min-height: 32px; }
 }
 
 /* Keep actions beside the draft where there is room. On phones a wrapped
@@ -665,7 +720,8 @@
     flex-wrap: wrap;
   }
 
-  .inputContainer [data-model-switch] ~ .composerBody {
+  .inputContainer [data-model-switch] ~ .composerBody,
+  .discovery .currentModel ~ .composerBody {
     padding: 0 8px 6px;
     min-height: 0;
     gap: 6px;

@@ -247,15 +247,16 @@
 }
 
 .focusInputWrap {
-  --discovery-gap: 92px;
+  --discovery-gap: 80px;
+  --welcome-accent: #197b91;
   margin: 0 auto;
   width: 100%;
   max-width: 816px;
   min-width: 0;
-  flex: 1 0 auto;
+  /* Anchor the composer independently of how many catalog rows arrive. */
+  flex: none;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   padding-bottom: 24px;
 }
 
@@ -263,29 +264,78 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-height: 76px;
+  min-height: 90px;
   margin: 0 0 var(--discovery-gap);
   font-family: var(--font-family);
-  font-weight: 500;
-  font-size: 18px;
-  line-height: 26px;
-  color: #47596f;
+  font-weight: 550;
+  font-size: 25px;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+  color: #1e3953;
   text-align: center;
   text-wrap: balance;
 }
 
+.greeting {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.emblem {
+  display: inline-grid;
+  vertical-align: middle;
+  margin-inline-end: .43em;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  color: color-mix(in srgb, var(--welcome-accent) 89%, #10263a);
+  background: radial-gradient(circle at 32% 0%, white, color-mix(in srgb, var(--welcome-accent) 5%, white) 28%,
+    color-mix(in srgb, var(--welcome-accent) 28%, white));
+  box-shadow: 0 2px 4px -1px color-mix(in srgb, var(--welcome-accent) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--welcome-accent) 19%, transparent),
+    inset 0 2px 4px white, inset 0 -4px 5px color-mix(in srgb, var(--welcome-accent) 13%, transparent);
+}
+
+.emblem svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 1px 0 white);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-chat-intro] .greeting { animation: welcomeTitle 145ms ease-out; }
+  [data-chat-intro] .emblem { animation: welcomeIcon 200ms ease-out; }
+  .focusInputWrap[data-model-changed] .greeting { animation: modelTitle 160ms ease-out; }
+  @keyframes welcomeTitle { from { opacity: 0; transform: translateY(4px); } }
+  @keyframes welcomeIcon { from { transform: scale(.9) rotate(-9deg); } }
+  @keyframes modelTitle { from { opacity: .4; } }
+}
+
+@media (min-width: 1025px) {
+  .focusInputWrap { width: calc(100% - 40px); }
+}
+
 @media (max-width: 1024px) {
   .focusInputWrap { --discovery-gap: 78px; }
+  .focusTitle { font-size: 22px; }
 }
 
 @media (max-width: 767px) {
   .focusInputWrap { --discovery-gap: 72px; }
-  .focusTitle { min-height: 90px; }
+  .focusTitle { font-size: 20px; }
+}
+
+@media (max-width: 360px) {
+  .focusTitle { font-size: 18px; }
+  .emblem { width: 30px; height: 30px; border-radius: 10px; }
+  .emblem svg { width: 21px; height: 21px; }
 }
 
 @media (max-height: 460px) and (orientation: landscape) {
   .focusInputWrap { --discovery-gap: 56px; }
-  .focusTitle { min-height: 58px; }
+  .focusTitle { min-height: 58px; font-size: 19px; }
 }
 
 .hiddenCenterSection {
