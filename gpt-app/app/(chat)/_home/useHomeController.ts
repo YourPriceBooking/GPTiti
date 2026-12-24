@@ -80,7 +80,7 @@ export function useHomeController() {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const pathname = usePathname();
-  const transitionToNewChat = useNewChatTransition();
+  const transitionChat = useNewChatTransition();
 
   const sortedChatList = useAppSelector(selectSortedChatList);
   const activeChat = useAppSelector(selectActiveChat);
@@ -186,11 +186,11 @@ export function useHomeController() {
     }
     // Home creates the draft before paint. Doing it here as well would show
     // the new composer underneath the outgoing conversation's breadcrumbs.
-    transitionToNewChat(() => {
+    transitionChat(() => {
       reset();
       router.push("/");
     });
-  }, [clearDraft, clearStreamError, discardPreparation, dispatch, pathname, router, transitionToNewChat]);
+  }, [clearDraft, clearStreamError, discardPreparation, dispatch, pathname, router, transitionChat]);
 
   const handleAddChatsToProject = useCallback(
     (projectId: string) => dispatch(setAddChatsProjectId(projectId)),
@@ -221,8 +221,6 @@ export function useHomeController() {
     [activeProjectId, dispatch, router],
   );
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pendingProjectConversationRef = useRef<{
     generation: number;
     projectId: string;
@@ -248,12 +246,6 @@ export function useHomeController() {
     dispatch(setIsSectionVisible(showStartSection));
     dispatch(setFocusMode(false));
   }, [composerKey, showStartSection, dispatch]);
-
-  useEffect(() => {
-    if (isNewChat || restoringActiveChat || activeChatMessageCount === 0) return;
-    // Position the conversation immediately on load and message delivery.
-    messagesEndRef.current?.scrollIntoView({ behavior: "instant", block: "end" });
-  }, [activeChatId, activeChatMessageCount, restoringActiveChat, isNewChat]);
 
   const ensureConversationId = useCallback(
     async (draftText: string, modelId: string): Promise<string | null> => {
@@ -433,11 +425,18 @@ export function useHomeController() {
 
   const handleSelectChat = useCallback(
     (id: string) => {
+      const target = `/chats/${id}`;
+      if (pathname === "/") {
+        // The destination shell selects the chat before paint. Selecting it on
+        // Home would mount history without its header and start a second restore.
+        transitionChat(() => router.push(target));
+        return;
+      }
       dispatch(setActiveProjectId(null));
       dispatch(setActiveChatId(id));
-      router.push(`/chats/${id}`);
+      router.push(target);
     },
-    [dispatch, router],
+    [dispatch, pathname, router, transitionChat],
   );
 
   const handleRetryStream = useCallback(async () => {
@@ -528,8 +527,6 @@ export function useHomeController() {
     estimatedTokens: draft.estimatedTokens,
     // refs
     inputRef: draft.inputRef,
-    messagesEndRef,
-    scrollContainerRef,
     // setters
     setInputImageCount: draft.setInputImageCount,
     // handlers

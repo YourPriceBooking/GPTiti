@@ -64,6 +64,13 @@ export default function LeftSideDrawer({
   };
   const closePanel = () => closeThen();
 
+  const openChat = (navigate: () => void) => {
+    // Without a drawer snapshot the slide must finish before the route unmounts.
+    if (!document.startViewTransition) return closeThen(navigate);
+    navigate();
+    closePanel();
+  };
+
   return (
     <>
       <div className={`${styles.triggerBar} ${className ?? ""}`}>
@@ -108,16 +115,9 @@ export default function LeftSideDrawer({
               <LeftSide
                 {...leftSideProps}
                 onNavigate={closePanel}
-                onNewChat={() => {
-                  if (!document.startViewTransition) return closeThen(leftSideProps.onNewChat);
-                  leftSideProps.onNewChat();
-                  closePanel();
-                }}
+                onNewChat={() => openChat(leftSideProps.onNewChat)}
                 onNewProject={() => closeThen(leftSideProps.onNewProject)}
-                setActiveChatId={(id) => {
-                  leftSideProps.setActiveChatId(id);
-                  closePanel();
-                }}
+                setActiveChatId={(id) => openChat(() => leftSideProps.setActiveChatId(id))}
                 onSelectProject={() => {
                   leftSideProps.onSelectProject?.();
                   closePanel();
