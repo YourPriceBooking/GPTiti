@@ -12,7 +12,7 @@ type Props = {
   trigger: ReactNode;
   disabled: boolean;
   onOpen: () => void;
-  children: (close: () => void) => ReactNode;
+  children: (close: () => void, showEffort: () => void) => ReactNode;
   footer?: (close: () => void) => ReactNode;
   slider?: Pick<EffortSliderProps, "name" | "levels" | "initial" | "selected" | "hasDraft"> & {
     title: string;
@@ -40,9 +40,9 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
   const open = view !== null;
   const showingEffort = view === "effort" && !!slider;
 
-  // A new set of stops remounts the range. Never apply a preview the user can no longer see.
-  const stops = slider?.levels.map(l => l.effort).join(",");
-  useLayoutEffect(() => { pending.current = null; }, [stops]);
+  // Keep the popover mounted, but scope previews to one model and its available stops.
+  const sliderKey = slider && `${slider.name}:${slider.levels.map(l => l.effort).join(",")}`;
+  useLayoutEffect(() => { pending.current = null; }, [sliderKey]);
 
   // Keep the draft scope captured by the last completed slider gesture.
   // Handoff to the list and native light dismissal can each finish a preview.
@@ -191,7 +191,7 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
           dismiss();
         }
       }}>
-      {showingEffort ? <EffortSlider key={stops}
+      {showingEffort ? <EffortSlider key={sliderKey}
         name={slider.name} levels={slider.levels} selected={slider.selected} initial={slider.initial}
         hasDraft={slider.hasDraft} onClose={close}
         onSelect={level => {
@@ -203,7 +203,7 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
         }} /> : open && <>
         <div className={styles.heading} aria-hidden="true">{title}</div>
         <div ref={list} className={styles.list} role="group" aria-label={title}>
-          {children(close)}
+          {children(close, () => setView("effort"))}
         </div>
         {footer?.(close)}
       </>}
