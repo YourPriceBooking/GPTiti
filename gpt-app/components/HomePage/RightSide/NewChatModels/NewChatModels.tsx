@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { discoveryGroups, modelCards, type ModelCard, type DiscoveryGroup } from "@/config/modelDiscovery";
 import { catalogEffortPrices, requestCostLabel } from "@/config/modelPricing.config";
 import { useChatCatalog } from "@/hooks/useChatCatalog";
@@ -183,27 +183,8 @@ function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void)
   return { catalog, chat: catalog.chat, choices, unavailable };
 }
 
-function ExploreDivider({ openPicker, children }: { openPicker: () => void; children: ReactNode }) {
-  const title = chatLocale() === "uk" ? "Огляд моделей" : "Explore models";
-  return <div className={styles.explore}>
-    {/* Reserve the previous intro's natural height, including wrapping at each width and locale. */}
-    <div className={styles.exploreSize} aria-hidden="true">
-      <div className={styles.heading}><span>{title}</span><span>{pickerText().allModels}</span></div>
-      <div className={styles.group}>{children}</div>
-    </div>
-    <h2 className={styles.divider}>
-      <button type="button" onClick={openPicker} aria-haspopup="dialog">
-        {title}
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path d="m5 3 4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-    </h2>
-  </div>;
-}
-
-function ModelGroups({ catalog, chat, choices, unavailable, openPicker, query = "", category = "All" }:
-  ReturnType<typeof useModelChoices> & { openPicker?: () => void; query?: string; category?: DiscoveryGroup | "All" }) {
+function ModelGroups({ catalog, chat, choices, unavailable, inline = false, query = "", category = "All" }:
+  ReturnType<typeof useModelChoices> & { inline?: boolean; query?: string; category?: DiscoveryGroup | "All" }) {
   const term = query.trim().toLowerCase();
   const uk = chatLocale() === "uk";
   const text = pickerText();
@@ -212,12 +193,9 @@ function ModelGroups({ catalog, chat, choices, unavailable, openPicker, query = 
     const cards = (group === "Chat" ? chat : modelCards.filter(c => c.group === group))
       .filter(card => !term || (card.name + " " + modelSubtitle(card)).toLowerCase().includes(term));
     if (!cards.length && (term || group !== "Chat")) return [];
-    const intro = <>
-      <h3>{text.group(group)}</h3>
-      {group === "Chat" && cards.length > 0 && <p className={styles.basis}>{catalog.modelSwitchEnabled ? text.levelNote : text.costNote}</p>}
-    </>;
     return [<section key={group} aria-label={text.group(group)} className={styles.group}>
-      {group === "Chat" && openPicker ? <ExploreDivider openPicker={openPicker}>{intro}</ExploreDivider> : intro}
+      {(!inline || group !== "Chat") && <h3>{text.group(group)}</h3>}
+      {!inline && group === "Chat" && cards.length > 0 && <p className={styles.basis}>{catalog.modelSwitchEnabled ? text.levelNote : text.costNote}</p>}
       {group === "Chat" && (catalog.status === "error" || cards.some(unavailable)) && <p role="status">
         {catalog.status === "error" && text.error}
         <button type="button" onClick={catalog.retry}>
@@ -231,15 +209,13 @@ function ModelGroups({ catalog, chat, choices, unavailable, openPicker, query = 
   return regions.length ? regions : <p role="status">{uk ? "Моделей не знайдено." : "No matching models."}</p>;
 }
 
-export default function NewChatModels({ selected, onSelect, openPicker, children }:
-  Selection & { openPicker: () => void; children: ReactNode }) {
-  const list = useModelChoices({ selected, onSelect });
-  return <>
-    {children}
+export default function NewChatModels(props: Selection) {
+  const list = useModelChoices(props);
+  return (
     <div className={styles.library}>
-      <ModelGroups {...list} openPicker={openPicker} />
+      <ModelGroups {...list} inline />
     </div>
-  </>;
+  );
 }
 
 export function AllModelsDialog({ selected, onSelect, onClose }: Selection & { onClose: () => void }) {
