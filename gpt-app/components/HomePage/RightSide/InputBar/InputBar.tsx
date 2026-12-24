@@ -722,9 +722,9 @@ export default function InputBar({
           label={modelCard?.name ?? selectedModel}
           catalog={catalog}
           disabled={voiceBusy || isSending || isPreparing || isAiResponding || choice.rollback}
-          onSelect={id => {
+          onSelect={(id, showEffort) => {
             onSelectModel(id);
-            inputRef.current?.focus({ preventScroll: true });
+            if (!showEffort) inputRef.current?.focus({ preventScroll: true });
           }}
           onOpenCatalog={onOpenModelPicker}
         />
