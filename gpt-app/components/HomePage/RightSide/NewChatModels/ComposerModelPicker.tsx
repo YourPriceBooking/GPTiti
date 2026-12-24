@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import EffortIcon from "@/components/common/EffortIcon";
 import { DEFAULT_MODEL } from "@/config/models.config";
-import { composerEffortPrices } from "@/config/modelPricing.config";
+import { composerEffortPrices, modelSupportsEstimate } from "@/config/modelPricing.config";
 import type { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useModelSwitch } from "@/hooks/useModelSwitch";
 import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
@@ -18,7 +18,7 @@ type Props = {
   label: string;
   catalog: ReturnType<typeof useChatCatalog>;
   disabled: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, showEffort: boolean) => void;
   onOpenCatalog: () => void;
 };
 
@@ -38,7 +38,8 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
   const text = pickerText();
   const hasUnavailable = active && catalog.chat.some(card => !catalog.options[card.id]);
   const current = active && catalog.chat.find(card => card.id === selected);
-  const options = active && catalog.status === "ready" ? catalog.options[selected] : undefined;
+  const ready = active && catalog.status === "ready";
+  const options = ready ? catalog.options[selected] : undefined;
   const level = effort && options?.reasoningEfforts.includes(effort) ? effort : undefined;
   const levelName = level ? effortLabel(level, level === "none" ? "en" : locale)
     : options ? (uk ? "Вибрати рівень" : "Choose level") : text.unavailable;
@@ -54,7 +55,7 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
     ? uk ? `Складність: ${levelName}. Змінити рівень або модель` : `Reasoning effort: ${levelName}. Change effort or model`
     : uk ? "Вибрати модель" : "Choose a model";
 
-  const picker = <PickerMenu key={selected} slider={slider}
+  const picker = <PickerMenu slider={slider}
     title={uk ? "Моделі чату" : "Chat models"} label={`${modelLabel}. ${action}`}
     triggerClass={active ? styles.trigger : inputStyles.currentModel}
     trigger={<>
@@ -70,13 +71,18 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
       onClick={() => { close(); onOpenCatalog(); }}>
       {text.allModels} <span aria-hidden="true">→</span>
     </button>}>
-    {close => <>
+    {(close, showEffort) => <>
       {catalog.chat.map(card => {
         const invalid = active && !catalog.options[card.id];
         const checked = !invalid && card.id === selected;
+        const canAdjust = ready && !invalid && modelSupportsEstimate(card.id);
         return <button key={card.id} type="button" role="menuitemradio" tabIndex={-1}
           aria-checked={checked} disabled={invalid} className={styles.row}
-          onClick={() => { close(); onSelect(card.id); }}>
+          onClick={() => {
+            if (canAdjust) showEffort();
+            else close();
+            onSelect(card.id, canAdjust);
+          }}>
           <span className={styles.icon} style={{ "--accent": card.accent } as CSSProperties}><ModelGlyph icon={card.icon} /></span>
           <span>
             <bdi dir="ltr">{card.name}</bdi>
