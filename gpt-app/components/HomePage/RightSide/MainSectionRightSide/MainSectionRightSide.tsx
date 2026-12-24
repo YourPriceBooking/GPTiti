@@ -122,42 +122,38 @@ export default function MainSectionRightSide(props: MainSectionRightSideProps) {
           </section>
         </section>
       ) : (
-        <>
-          <div className={styles.focusInputWrap}>
-            <div className={styles.focusHeader}>
-              <h2 className={styles.focusTitle}>{flow.header}</h2>
-              <p className={styles.focusSubtitle}>{flow.subtitle}</p>
-            </div>
-            {onSelectModel && (
-              <NewChatModels selected={selectedModel} onSelect={onSelectModel} openPicker={onChooseModel}>
-                <InputComposer
-                  discovery
-                  onSelectModel={onSelectModel}
-                  feedback={feedback}
-                  showDisclaimer
-                  hasInput={hasInput}
-                  onChange={onChange}
-                  onSend={onSend}
-                  inputRef={inputRef}
-                  onHideSection={onHideSection}
-                  templateTick={templateTick}
-                  setHasFirstRequest={setHasFirstRequest}
-                  hasFirstRequest={hasFirstRequest}
-                  selectedModel={selectedModel}
-                  onImagesChange={onImagesChange}
-                  showEstimate={showEstimate}
-                  estimateSupported={estimateSupported}
-                  estimatedTokens={estimatedTokens}
-                  onChooseModel={onChooseModel}
-                  sendDisabled={sendDisabled}
-                  isAiResponding={isAiResponding}
-                  onStop={onStop}
-                  stopState={stopState}
-                />
-              </NewChatModels>
-            )}
-          </div>
-        </>
+        <div className={styles.focusInputWrap}>
+          <h2 className={styles.focusTitle}>{flow.header}</h2>
+          {onSelectModel && (
+            <>
+              <InputComposer
+                discovery
+                onSelectModel={onSelectModel}
+                feedback={feedback}
+                showDisclaimer
+                hasInput={hasInput}
+                onChange={onChange}
+                onSend={onSend}
+                inputRef={inputRef}
+                onHideSection={onHideSection}
+                templateTick={templateTick}
+                setHasFirstRequest={setHasFirstRequest}
+                hasFirstRequest={hasFirstRequest}
+                selectedModel={selectedModel}
+                onImagesChange={onImagesChange}
+                showEstimate={showEstimate}
+                estimateSupported={estimateSupported}
+                estimatedTokens={estimatedTokens}
+                onChooseModel={onChooseModel}
+                sendDisabled={sendDisabled}
+                isAiResponding={isAiResponding}
+                onStop={onStop}
+                stopState={stopState}
+              />
+              <NewChatModels selected={selectedModel} onSelect={onSelectModel} />
+            </>
+          )}
+        </div>
       )}
     </div>
   );
