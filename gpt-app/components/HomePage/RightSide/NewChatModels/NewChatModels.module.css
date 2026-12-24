@@ -67,40 +67,7 @@
     transition-delay: calc((var(--sequence) - var(--phrase-start) - var(--phrase-fade)) * var(--phase-scale));
   }
 }
-.library { margin-top: 18px; }
 .library > .group:first-child { margin-top: 0; }
-.explore { display: grid; grid-template-columns: minmax(0, 1fr); }
-.exploreSize, .divider { grid-area: 1 / 1; }
-.exploreSize { visibility: hidden; }
-.divider {
-  display: flex; align-items: center; justify-content: center;
-  margin: 0; padding-inline: 3%; gap: clamp(4px, 3%, 24px);
-}
-.divider::before, .divider::after {
-  content: ""; flex: 1; height: 1px;
-  background: linear-gradient(to right, transparent, #d9e2ec);
-}
-.divider::after { transform: scaleX(-1); }
-.divider button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px;
-  background: transparent; color: #50677e; cursor: pointer;
-  font-size: 15px; font-weight: 400; line-height: 1.4; letter-spacing: -0.1px;
-}
-.divider svg { flex: none; }
-.divider button:focus-visible { outline: 2px solid #325e94; outline-offset: 2px; }
-.divider button:is(:focus-visible, :active) { color: #18314d; }
-@media (hover: hover) {
-  .divider button:hover { color: #18314d; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .divider button { transition: color 180ms ease-out; }
-  .divider svg { transition: transform 180ms ease-out; }
-  .divider button:focus-visible svg { transform: translateX(3px); }
-  @media (hover: hover) {
-    .divider button:hover svg { transform: translateX(3px); }
-  }
-}
 .heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .heading > :first-child { font-size: 19px; color: #18314d; }
 .heading > :last-child, .group p button { color: #355d8a; font-size: 13px; padding: 6px 9px; border-radius: 8px; }
