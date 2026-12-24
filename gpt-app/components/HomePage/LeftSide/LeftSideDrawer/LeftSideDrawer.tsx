@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import LeftSide from "../LeftSide";
@@ -24,6 +24,8 @@ export default function LeftSideDrawer({
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   // The drawer is a portal, so the desktop breakpoint cannot hide it with the trigger.
   useEffect(() => {
@@ -44,21 +46,23 @@ export default function LeftSideDrawer({
     requestAnimationFrame(() => setVisible(true));
   };
 
-  const closePanel = () => {
-    setClosing(true);
-    setVisible(false);
-    window.setTimeout(() => {
+  const closeThen = (action?: () => void) => {
+    if (closeTimer.current !== undefined) return;
+    const finish = () => {
+      closeTimer.current = undefined;
       setMounted(false);
       setClosing(false);
-    }, ANIM_MS);
+      action?.();
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    setClosing(true);
+    setVisible(false);
+    closeTimer.current = window.setTimeout(finish, ANIM_MS);
   };
-
-  // Close the panel first, then run an action once the slide-out finished
-  // (so a newly opened modal doesn't stack on top of the drawer).
-  const closeThen = (fn?: () => void) => {
-    closePanel();
-    if (fn) window.setTimeout(fn, ANIM_MS);
-  };
+  const closePanel = () => closeThen();
 
   return (
     <>
@@ -77,12 +81,14 @@ export default function LeftSideDrawer({
       {mounted &&
         createPortal(
           <div
+            data-chat-backdrop
             className={`${styles.modalOverlay} ${
               visible ? styles.modalOverlayOpen : ""
             } ${closing ? styles.modalOverlayClosing : ""}`}
             onClick={closePanel}
           >
             <div
+              data-chat-drawer
               className={`${styles.modalContent} ${
                 visible ? styles.modalContentOpen : ""
               } ${closing ? styles.modalContentClosing : ""}`}
@@ -103,6 +109,7 @@ export default function LeftSideDrawer({
                 {...leftSideProps}
                 onNavigate={closePanel}
                 onNewChat={() => {
+                  if (!document.startViewTransition) return closeThen(leftSideProps.onNewChat);
                   leftSideProps.onNewChat();
                   closePanel();
                 }}

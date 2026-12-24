@@ -150,7 +150,7 @@ export default function ChatView({
           onChooseModel={ctrl.chooseCheaperModel}
         />
       )}
-      {showBreadcrumbs && (
+      {showBreadcrumbs && !ctrl.isNewChat && (
         <ChatBreadcrumbs chat={activeChat} onRename={ctrl.handleRenameChat} />
       )}
 

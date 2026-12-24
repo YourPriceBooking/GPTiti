@@ -3,7 +3,8 @@
 import type { LibraryFile } from "@/lib/files/library";
 import { LIBRARY_ENABLED } from "@/lib/files/library";
 import { useRef, useEffect, useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useNewChatTransition } from "./useNewChatTransition";
 import { composerIdentity, isUnsentPromotedDraft } from "@/lib/chat/composerIdentity";
 
 import { useComposerControls } from "@/components/HomePage/RightSide/NewChatModels/ComposerControls";
@@ -78,6 +79,8 @@ import { selectProjectsStatus } from "@/redux/projects/selectors";
 export function useHomeController() {
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const pathname = usePathname();
+  const transitionToNewChat = useNewChatTransition();
 
   const sortedChatList = useAppSelector(selectSortedChatList);
   const activeChat = useAppSelector(selectActiveChat);
@@ -171,13 +174,23 @@ export function useHomeController() {
   const projects = useProjectChats();
 
   const handleStartNewChat = useCallback(() => {
-    clearStreamError();
-    discardPreparation();
-    clearDraft();
-    dispatch(setActiveProjectId(null));
-    dispatch(handleNewChat());
-    router.push("/");
-  }, [clearDraft, clearStreamError, discardPreparation, dispatch, router]);
+    const reset = () => {
+      clearStreamError();
+      discardPreparation();
+      clearDraft();
+    };
+    if (pathname === "/") {
+      reset();
+      dispatch(handleNewChat());
+      return;
+    }
+    // Home creates the draft before paint. Doing it here as well would show
+    // the new composer underneath the outgoing conversation's breadcrumbs.
+    transitionToNewChat(() => {
+      reset();
+      router.push("/");
+    });
+  }, [clearDraft, clearStreamError, discardPreparation, dispatch, pathname, router, transitionToNewChat]);
 
   const handleAddChatsToProject = useCallback(
     (projectId: string) => dispatch(setAddChatsProjectId(projectId)),

@@ -9,6 +9,7 @@ interface UiState {
   activeProjectId: string | null;
   expandedSidebarProjects: Record<string, boolean>;
   sidebarShowAllProjects: boolean;
+  sidebarShowAllChats: boolean;
   addChatsProjectId: string | null;
   focusMode: boolean;
   isSectionVisible: boolean;
@@ -24,6 +25,7 @@ const initialState: UiState = {
   activeProjectId: null,
   expandedSidebarProjects: {},
   sidebarShowAllProjects: false,
+  sidebarShowAllChats: false,
   addChatsProjectId: null,
   focusMode: false,
   isSectionVisible: true,
@@ -40,6 +42,9 @@ const uiSlice = createSlice({
     toggleSidebarProject(state, { payload }: PayloadAction<string>) {
       if (state.expandedSidebarProjects[payload]) delete state.expandedSidebarProjects[payload];
       else state.expandedSidebarProjects[payload] = true;
+    },
+    toggleSidebarChatsList(state) {
+      state.sidebarShowAllChats = !state.sidebarShowAllChats;
     },
     toggleSidebarProjectsList(state) {
       state.sidebarShowAllProjects = !state.sidebarShowAllProjects;
@@ -92,6 +97,7 @@ const uiSlice = createSlice({
       (state) => {
         state.expandedSidebarProjects = {};
         state.sidebarShowAllProjects = false;
+        state.sidebarShowAllChats = false;
       },
     );
   },
@@ -100,6 +106,7 @@ const uiSlice = createSlice({
 export const {
   toggleSidebarProject,
   toggleSidebarProjectsList,
+  toggleSidebarChatsList,
   setIsModalOpen,
   setIsCreateProjectModalOpen,
   setActiveProjectId,
