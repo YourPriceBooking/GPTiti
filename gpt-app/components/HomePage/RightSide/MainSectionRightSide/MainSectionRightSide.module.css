@@ -247,7 +247,8 @@
 }
 
 .focusInputWrap {
-  margin: 0px auto;
+  --discovery-gap: 92px;
+  margin: 0 auto;
   width: 100%;
   max-width: 816px;
   min-width: 0;
@@ -255,35 +256,36 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0;
-  padding: 24px 0;
+  padding-bottom: 24px;
 }
 
-.focusHeader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-}
 .focusTitle {
-  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 76px;
+  margin: 0 0 var(--discovery-gap);
   font-family: var(--font-family);
-  font-style: normal;
   font-weight: 500;
   font-size: 18px;
+  line-height: 26px;
   color: #47596f;
   text-align: center;
+  text-wrap: balance;
 }
-.focusSubtitle {
-  margin: 0;
-  font-family: var(--font-family);
-  font-style: normal;
-  font-weight: 400;
-  font-size: 13px;
-  color: #596c80;
-  text-align: center;
-  max-width: 560px;
+
+@media (max-width: 1024px) {
+  .focusInputWrap { --discovery-gap: 78px; }
+}
+
+@media (max-width: 767px) {
+  .focusInputWrap { --discovery-gap: 72px; }
+  .focusTitle { min-height: 90px; }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .focusInputWrap { --discovery-gap: 56px; }
+  .focusTitle { min-height: 58px; }
 }
 
 .hiddenCenterSection {
