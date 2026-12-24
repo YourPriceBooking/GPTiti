@@ -211,9 +211,28 @@ function ModelGroups({ catalog, chat, choices, unavailable, inline = false, quer
 
 export default function NewChatModels(props: Selection) {
   const list = useModelChoices(props);
+  const loading = list.catalog.status === "loading" && !list.chat.length;
+  const library = useRef<HTMLDivElement>(null);
+  const waitingSince = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const node = library.current;
+    if (!node) return;
+    if (loading) {
+      waitingSince.current ??= performance.now();
+    } else if (waitingSince.current !== null) {
+      // Count network time toward the stagger. Late results fade together
+      // instead of waiting for the page intro to run a second time.
+      const elapsed = performance.now() - waitingSince.current;
+      waitingSince.current = null;
+      if (elapsed >= 170) node.dataset.late = "";
+      else node.style.setProperty("--catalog-wait", `${elapsed}ms`);
+    }
+  }, [loading]);
+
   return (
-    <div className={styles.library}>
-      <ModelGroups {...list} inline />
+    <div className={styles.library} ref={library}>
+      {loading ? <p className={styles.loading} role="status">{pickerText().loading}</p>
+        : <ModelGroups {...list} inline />}
     </div>
   );
 }

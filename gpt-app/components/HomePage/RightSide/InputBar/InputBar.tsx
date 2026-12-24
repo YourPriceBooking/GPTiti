@@ -685,7 +685,7 @@ export default function InputBar({
 
   return (
     <div
-      className={`${styles.inputContainer} ${
+      className={`${styles.inputContainer} ${discovery ? styles.discovery : ""} ${
         isMultiline && !waveVisible ? styles.multiline : ""
       } ${variant === "project" ? styles.project : ""} ${waveVisible ? styles.dictating : ""}`}
       onDragEnter={event => {
@@ -716,6 +716,7 @@ export default function InputBar({
       style={modelAccent ? { "--flow-fill": modelAccent, "--flow-bg": "color-mix(in srgb, var(--flow-fill) 12%, transparent)" } as React.CSSProperties : undefined}
       data-input-bar
     >
+      {discovery && modelAccent && <span key={selectedModel} className={styles.modelLight} aria-hidden="true" />}
       {onOpenModelPicker && onSelectModel && !isUnavailable && (
         <ComposerModelPicker
           selected={selectedModel}
