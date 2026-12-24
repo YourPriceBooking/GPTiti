@@ -31,8 +31,9 @@ export default function ChatView({
   ctrl: HomeController;
   showBreadcrumbs?: boolean;
 }) {
-  const { dispatch, activeChat, inputRef, scrollContainerRef, messagesEndRef } =
-    ctrl;
+  const { dispatch, activeChat, inputRef } = ctrl;
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
 
   const showQuickTasks = useQuickTasksAccess();
@@ -40,7 +41,8 @@ export default function ChatView({
 
   const showMainSection =
     !ctrl.restoringActiveChat && !ctrl.isOverlayOpen && ctrl.isNewChat;
-  const hasMessages = Boolean(activeChat && activeChat.messages.length > 0);
+  const messageCount = activeChat?.messages.length ?? 0;
+  const hasMessages = messageCount > 0;
   const focusMode = focusOnly ? true : ctrl.focusMode;
   const isSectionVisible = focusOnly ? true : ctrl.isSectionVisible;
 
@@ -57,7 +59,7 @@ export default function ChatView({
       // who have scrolled up should stay exactly where they are.
       const atBottom = container.scrollHeight - container.scrollTop - container.clientHeight <= 32;
       anchor.style.minHeight = `${dock.offsetHeight + 12}px`;
-      if (atBottom) container.scrollTop = container.scrollHeight;
+      if (atBottom) container.scrollTo({ top: container.scrollHeight, behavior: "instant" });
     };
     reserveSpace();
     const observer = new ResizeObserver(reserveSpace);
@@ -66,7 +68,15 @@ export default function ChatView({
       observer.disconnect();
       anchor.style.removeProperty("min-height");
     };
-  }, [dockHidden, hasMessages, messagesEndRef, scrollContainerRef]);
+  }, [activeChat?.id, dockHidden, hasMessages]);
+
+  // Position the history after reserving the dock and before the first frame.
+  // The end marker precedes the scroll container's bottom padding.
+  useLayoutEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container || ctrl.isNewChat || ctrl.restoringActiveChat || !messageCount) return;
+    container.scrollTo({ top: container.scrollHeight, behavior: "instant" });
+  }, [activeChat?.id, messageCount, ctrl.isNewChat, ctrl.restoringActiveChat]);
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -95,9 +105,8 @@ export default function ChatView({
     };
   }, [
     activeChat?.id,
-    activeChat?.messages.length,
+    messageCount,
     ctrl.isTyping,
-    scrollContainerRef,
   ]);
 
   const feedback = <>

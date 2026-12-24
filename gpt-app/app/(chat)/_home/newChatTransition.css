@@ -3,6 +3,10 @@
   view-transition-name: none;
 }
 
+:root[data-new-chat-transition]::view-transition {
+  pointer-events: none;
+}
+
 :root[data-new-chat-transition] [data-chat-pane] {
   view-transition-name: chat-pane;
 }
