@@ -1,20 +1,25 @@
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useId, useLayoutEffect, useRef } from "react";
 
 function sidebarAreas() {
   return document.querySelectorAll<HTMLElement>("[data-desktop-sidebar] [data-sidebar-scroll]");
 }
 
 export function useNewChatTransition() {
+  const owner = useId();
   // App Router's push() has no completion promise. The old shell unmounts
-  // in the same commit that mounts Home. Run after its layout effects, before paint.
+  // when the destination mounts. Run after its layout effects, before paint.
   const onCommit = useRef<(() => void) | null>(null);
   useLayoutEffect(() => () => {
-    if (onCommit.current) queueMicrotask(onCommit.current);
+    const commit = onCommit.current;
+    onCommit.current = null;
+    if (commit) queueMicrotask(commit);
   }, []);
 
   return useCallback((navigate: () => void) => {
     const root = document.documentElement;
-    if (root.hasAttribute("data-new-chat-transition")) return;
+    // Ignore a double click on this page, but let the next page start its own
+    // transition even if the previous fade is still finishing.
+    if (root.dataset.newChatTransition === owner) return;
 
     const positions = new Map(Array.from(sidebarAreas(), el => [el.dataset.sidebarScroll, el.scrollTop]));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -38,7 +43,7 @@ export function useNewChatTransition() {
       return;
     }
 
-    root.dataset.newChatTransition = "";
+    root.dataset.newChatTransition = owner;
     const transition = document.startViewTransition(() => new Promise<void>((resolve) => {
       // Release the snapshot if the route isn't cached. The incoming pane
       // still fades in once the router commits, without delaying navigation.
@@ -56,8 +61,8 @@ export function useNewChatTransition() {
 
     const cleanup = () => {
       finish?.();
-      delete root.dataset.newChatTransition;
+      if (root.dataset.newChatTransition === owner) delete root.dataset.newChatTransition;
     };
     void transition.finished.then(cleanup, cleanup);
-  }, []);
+  }, [owner]);
 }
