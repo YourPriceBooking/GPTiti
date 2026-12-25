@@ -97,10 +97,10 @@ function Choice({ card, selected, onPick, busy, unavailable, active, efforts, ef
     </button>;
   return <div className={styles.unit} style={{ "--accent": card.accent } as CSSProperties}
     data-selected={checked} data-unavailable={unavailable}>
-    {levels.length ? <CardEffort name={card.name} levels={levels} selected={checked ? effort : undefined}
+    {levels.length ? <CardEffort model={card} levels={levels} selected={checked ? effort : undefined}
       key={`${efforts?.join(",")}:${busy}`} busy={busy} onApply={apply}>{pick}</CardEffort> : pick}
-    <div className={styles.info} ref={wrap} onPointerEnter={e => {
-      if (e.pointerType !== "mouse" || e.buttons || !window.matchMedia("(any-hover: hover)").matches) return;
+    <div className={styles.info} ref={wrap} onPointerMove={e => {
+      if (hover.current || e.pointerType !== "mouse" || e.buttons || !window.matchMedia("(any-hover: hover)").matches) return;
       window.clearTimeout(hoverTimer.current);
       hover.current = true;
       if (phase === "closing") setPhase("open");
