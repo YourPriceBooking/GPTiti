@@ -1,6 +1,6 @@
 import React from "react";
 import type { ReasoningEffort } from "@/lib/chat/reasoning";
-import type { ProjectConversation, UploadedFile } from "@/types/api.types";
+import type { ChatFork, ProjectConversation, UploadedFile } from "@/types/api.types";
 
 export interface CustomScrollBarProps {
   scrollTargetClass: string;
@@ -42,6 +42,8 @@ export type PendingChatTurn = {
 };
 
 export type Message = {
+  inherited?: boolean;
+  forkPoint?: boolean;
   attachments?: import("@/lib/files/types").ManagedFile[];
   computation?: import("@/lib/computation/status").Computation | null;
   webSources?: import("@/lib/web/sources").WebSource[];
@@ -76,6 +78,7 @@ export type ChatProject = {
 export type MessagesStatus = "idle" | "loading" | "loaded" | "error";
 
 export type Chat = {
+  fork?: ChatFork;
   composerKey?: string;
   projectPinnedAt?: string | null;
   id: string;

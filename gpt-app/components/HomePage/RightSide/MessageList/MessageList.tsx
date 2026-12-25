@@ -1,9 +1,15 @@
 import { ComputationProgress } from "@/components/Computation/Computation";
 import { WebProgress } from "@/components/Web/WebSources";
 import { FileCards } from "@/components/Files/FileWorkspace";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { selectUnreadReplies } from "@/redux/chat/selectors";
+import Link from "next/link";
+import { useContinueChat } from "@/hooks/useContinueChat";
+import { useBranchHistory } from "@/hooks/useBranchHistory";
+import { canFork, isServerId } from "@/lib/chat/branch";
+import BranchIcon from "@/components/common/BranchIcon";
+import type { ChatFork } from "@/types/api.types";
 import { markReplyRead } from "@/redux/chat/slice";
 
 import styles from "./MessageList.module.css";
@@ -18,6 +24,7 @@ import type { Message } from "@/types/types";
 
 type MessageListProps = {
   chatId: string;
+  fork?: ChatFork;
   messages: Message[];
   isTyping?: boolean;
   onRetry: () => void;
@@ -180,13 +187,21 @@ function UserMessage({ message }: { message: Message }) {
 
 export default function MessageList({
   chatId,
-  messages,
+  fork,
+  messages: live,
   isTyping = false,
   onRetry,
   onCancelPending,
   onContinueReading,
 }: MessageListProps) {
   const dispatch = useAppDispatch();
+  const branch = useContinueChat(chatId);
+  const history = useBranchHistory(chatId, live);
+  const { messages } = history;
+  const uk = chatLocale() === "uk";
+  const parent = useAppSelector(state => fork && state.chat.chatList.find(c => c.id === fork.conversationId));
+  const origin = fork && parent && isServerId(parent.id) && isServerId(fork.messageId)
+    ? `/chats/${parent.id}#reply-${fork.messageId}` : null;
   const unreadId = useAppSelector(state => selectUnreadReplies(state)[chatId]);
   // Opening a folder or loading a chat in a hidden tab does not count as reading.
   const observeUnread = useCallback((node: HTMLDivElement | null) => {
@@ -209,21 +224,37 @@ export default function MessageList({
     };
   }, [chatId, unreadId, dispatch]);
 
+  const loadEarlier = history.showControl && (
+    <div className={styles.historyNav}>
+      {history.error && <span role="alert">{history.error === "source"
+        ? (uk ? "Вихідна відповідь недоступна." : "Original reply unavailable.")
+        : (uk ? "Не вдалося завантажити повідомлення." : "Couldn’t load messages.")}</span>}
+      <button type="button" onClick={history.load} disabled={history.loading}>
+        {history.loading ? (uk ? "Завантажую…" : "Loading…")
+          : history.error ? (uk ? "Повторити" : "Retry")
+          : history.gap ? (uk ? "Показати пропущені повідомлення" : "Show messages in between")
+          : (uk ? "Показати попередні повідомлення" : "Show earlier messages")}
+      </button>
+    </div>
+  );
+
   return (
     <div className={styles.messageList}>
+      {history.controlIndex === 0 && loadEarlier}
       {messages.map((message, index) => {
         const key = message.id ?? index;
+        const navigation = index > 0 && index === history.controlIndex && loadEarlier;
 
         if (message.role === "user") {
           const hasImages = !message.attachments?.length && !!message.images && message.images.length > 0;
-          if (!message.content && !hasImages && !message.attachments?.length) return null;
-          return <UserMessage key={key} message={message} />;
+          if (!message.content && !hasImages && !message.attachments?.length) return navigation ? <Fragment key={key}>{navigation}</Fragment> : null;
+          return <Fragment key={key}>{navigation}<UserMessage message={message} /></Fragment>;
         }
 
         const { modelId, reasoningEffort } = message;
         const continueId = message.webSources?.find(s => s.reading?.continueId)?.reading?.continueId;
         // Older history can expose the original turn ID only in the reading metadata.
-        const continuation = continueId && (message.turnId ?? continueId);
+        const continuation = !message.inherited && continueId && (message.turnId ?? continueId);
         const alreadyContinued = continuation && messages.some(m =>
           m.role === "user" && (m.clientMessageId === continuation || m.clientMessageId === continueId));
         const isWaiting = message.streaming && message.content.length === 0;
@@ -231,7 +262,10 @@ export default function MessageList({
         // The server replaces the temporary assistant ID when a turn completes.
         const replyKey = message.clientMessageId ? `client-assistant:${message.clientMessageId}` : key;
         return (
-          <div key={replyKey} className={styles.aiMessage}
+          <Fragment key={replyKey}>
+          {navigation}
+          <div className={styles.aiMessage}
+            id={message.id ? `reply-${message.id}` : undefined} tabIndex={-1}
             ref={unreadId && message.id === unreadId ? observeUnread : undefined}>
             <TypingPlaceholder active={showTyping} />
             {isWaiting ? (
@@ -241,6 +275,10 @@ export default function MessageList({
                 {message.streaming && message.computationStatus && <ComputationProgress status={message.computationStatus} />}
                 {(message.content || message.attachments?.length || message.fileResult || message.computation) && (
                   <AIResponse
+                    continuing={!!branch.pending && branch.pending === message.id}
+                    continueFailed={!!branch.failed && branch.failed === message.id}
+                    onContinue={!branch.pending && isServerId(chatId) && canFork(message)
+                      ? () => void branch.start(message.id) : undefined}
                     attachments={message.attachments}
                     fileResult={message.fileResult}
                     computation={message.computation}
@@ -299,7 +337,7 @@ export default function MessageList({
                     )}
                   </div>
                 )}
-                {!message.error &&
+                {!message.error && !message.inherited &&
                   typeof message.tokens === "number" &&
                   Number.isFinite(message.tokens) &&
                   message.tokens >= 0 && (
@@ -313,6 +351,19 @@ export default function MessageList({
               </>
             )}
           </div>
+          {message.forkPoint && fork && (
+            <div className={styles.origin}>
+              <BranchIcon size={16} />
+              <span>{uk ? "Продовжено з" : "Continued from"}</span>
+              {origin ? (
+                <Link href={origin} prefetch={false} scroll={false}>
+                  <bdi>{parent?.title || fork.title || (uk ? "Вихідний чат" : "Original chat")}</bdi>
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              ) : <span>{uk ? "недоступного чату" : "an unavailable chat"}</span>}
+            </div>
+          )}
+          </Fragment>
         );
       })}
     </div>

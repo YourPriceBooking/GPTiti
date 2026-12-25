@@ -6,6 +6,7 @@ import WebSources from "@/components/Web/WebSources";
 import { withoutWebFooter, type WebSource } from "@/lib/web/sources";
 import { FileCards } from "@/components/Files/FileWorkspace";
 import Image from "next/image";
+import BranchIcon from "@/components/common/BranchIcon";
 import { useCallback, useMemo, useState } from "react";
 import { formatActivity } from "@/lib/formatActivity";
 import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
@@ -20,6 +21,9 @@ type AIResponseProps = {
   webSources?: WebSource[];
   computation?: Computation | null;
   content: string;
+  onContinue?: () => void;
+  continuing?: boolean;
+  continueFailed?: boolean;
   modelId?: string;
   reasoningEffort?: ReasoningEffort;
   updatedAt?: string;
@@ -27,6 +31,9 @@ type AIResponseProps = {
 
 export default function AIResponse({
   content,
+  onContinue,
+  continuing,
+  continueFailed,
   modelId,
   reasoningEffort,
   updatedAt,
@@ -37,6 +44,8 @@ export default function AIResponse({
 }: AIResponseProps) {
   const updatedLabel = useMemo(() => formatActivity(updatedAt), [updatedAt]);
 
+  const uk = chatLocale() === "uk";
+  const continueLabel = uk ? "Продовжити в новому чаті" : "Continue in a new chat";
   const [copied, setCopied] = useState(false);
 
   const handleCopyResponse = useCallback(() => {
@@ -66,15 +75,14 @@ export default function AIResponse({
           <button
             type="button"
             className={`${styles.actionBtn} ${styles.continueBtn}`}
-            aria-label="Continue in a new chat"
+            aria-label={continueLabel}
+            aria-busy={!!continuing}
+            disabled={!onContinue}
+            onClick={onContinue}
           >
-            <Image
-              src="/icons/continue-in-new-chat.svg"
-              alt=""
-              width={22}
-              height={22}
-            />
-            <ActionTooltip label="Continue in a new chat" hoverDelayMs={TOOLTIP_OPEN_DELAY_MS} />
+            <BranchIcon />
+            {continuing && <span role="status" className="sr-only">{uk ? "Створюю чат…" : "Creating chat…"}</span>}
+            {onContinue && <ActionTooltip label={continueLabel} hoverDelayMs={TOOLTIP_OPEN_DELAY_MS} />}
           </button>
 
           <button
@@ -96,6 +104,12 @@ export default function AIResponse({
             )}
           </button>
         </span>
+        {continueFailed && (
+          <span role="alert" className={styles.forkError}>
+            {uk ? "Не вдалося відкрити новий чат." : "Couldn’t open the new chat."}
+            <button type="button" onClick={onContinue} disabled={!onContinue}>{uk ? "Повторити" : "Retry"}</button>
+          </span>
+        )}
       </header>
 
       <MarkdownContent className={styles.aiContent} content={withoutComputationNotice(withoutWebFooter(content, webSources), computation)} />
