@@ -5,12 +5,10 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { TOOLTIP_CLOSE_DELAY_MS, TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
 import { EffortSlider } from "./EffortSlider";
+import { useModelPanels } from "./ComposerControls";
 import styles from "./NewChatModels.module.css";
 
-export type ShowCardPanel = (dismiss: () => void) => () => void;
-
 type Props = {
-  showPanel: ShowCardPanel;
   name: string;
   levels: readonly { effort: ReasoningEffort; amount: number }[];
   selected?: ReasoningEffort;
@@ -21,7 +19,8 @@ type Props = {
 
 const mobile = "(max-width: 640px)";
 
-export function CardEffort({ showPanel, name, levels, selected, onApply, busy, children }: Props) {
+export function CardEffort({ name, levels, selected, onApply, busy, children }: Props) {
+  const panels = useModelPanels();
   const [mode, setMode] = useState<"waiting" | "hover" | "pinned" | "sheet" | null>(null);
   const id = useId();
   const anchor = useRef<HTMLDivElement>(null);
@@ -78,16 +77,17 @@ export function CardEffort({ showPanel, name, levels, selected, onApply, busy, c
     if (mode !== "waiting") return;
     const cancel = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
     document.addEventListener("keydown", cancel);
-    const delay = window.setTimeout(() => setMode("hover"), TOOLTIP_OPEN_DELAY_MS);
+    const stillCurrent = panels.beginHover();
+    const delay = window.setTimeout(() => setMode(stillCurrent() ? "hover" : null), TOOLTIP_OPEN_DELAY_MS);
     return () => {
       document.removeEventListener("keydown", cancel);
       window.clearTimeout(delay);
     };
-  }, [mode, close]);
+  }, [mode, close, panels]);
   useEffect(() => cancelTimers, [cancelTimers]);
   useLayoutEffect(() => {
-    if (open) return showPanel(close);
-  }, [open, showPanel, close]);
+    if (open) return panels.show(close);
+  }, [open, panels, close]);
   useLayoutEffect(() => {
     if (!open) return;
     const media = window.matchMedia(mobile);

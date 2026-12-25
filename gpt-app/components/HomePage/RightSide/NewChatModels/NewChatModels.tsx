@@ -7,19 +7,19 @@ import { catalogEffortPrices, requestCostLabel } from "@/config/modelPricing.con
 import { useChatCatalog } from "@/hooks/useChatCatalog";
 import { useModelSwitch } from "@/hooks/useModelSwitch";
 import { chatLocale, type ReasoningEffort } from "@/lib/chat/reasoning";
-import { useComposerControls } from "./ComposerControls";
-import { CardEffort, type ShowCardPanel } from "./CardEffort";
+import { useComposerControls, useModelPanels } from "./ComposerControls";
+import { CardEffort } from "./CardEffort";
 import { ModelGlyph } from "./ModelGlyph";
 import { modelSubtitle, pickerText } from "./pickerText";
 import { TOOLTIP_CLOSE_DELAY_MS, TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./NewChatModels.module.css";
 
-function Choice({ card, selected, onPick, busy, unavailable, active, efforts, effort, apply, showPanel }: {
+function Choice({ card, selected, onPick, busy, unavailable, active, efforts, effort, apply }: {
   card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean; unavailable: boolean; active: boolean;
-  showPanel: ShowCardPanel;
   efforts?: readonly ReasoningEffort[]; effort?: ReasoningEffort; apply: (level: ReasoningEffort) => void;
 }) {
+  const panels = useModelPanels();
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const mounted = phase !== "closed";
   const isChat = card.group === "Chat";
@@ -41,11 +41,11 @@ function Choice({ card, selected, onPick, busy, unavailable, active, efforts, ef
   const hoverTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   useLayoutEffect(() => {
-    if (mounted) return showPanel(() => {
+    if (mounted) return panels.show(() => {
       window.clearTimeout(hoverTimer.current);
       setPhase("closed");
     });
-  }, [mounted, showPanel]);
+  }, [mounted, panels]);
   const close = useCallback(() => {
     window.clearTimeout(hoverTimer.current);
     setPhase(current => isChat && current !== "closed" ? "closing" : "closed");
@@ -98,13 +98,18 @@ function Choice({ card, selected, onPick, busy, unavailable, active, efforts, ef
   return <div className={styles.unit} style={{ "--accent": card.accent } as CSSProperties}
     data-selected={checked} data-unavailable={unavailable}>
     {levels.length ? <CardEffort name={card.name} levels={levels} selected={checked ? effort : undefined}
-      key={`${efforts?.join(",")}:${busy}`} busy={busy} onApply={apply} showPanel={showPanel}>{pick}</CardEffort> : pick}
+      key={`${efforts?.join(",")}:${busy}`} busy={busy} onApply={apply}>{pick}</CardEffort> : pick}
     <div className={styles.info} ref={wrap} onPointerEnter={e => {
-      if (e.pointerType !== "mouse" || !window.matchMedia("(any-hover: hover)").matches) return;
+      if (e.pointerType !== "mouse" || e.buttons || !window.matchMedia("(any-hover: hover)").matches) return;
       window.clearTimeout(hoverTimer.current);
       hover.current = true;
       if (phase === "closing") setPhase("open");
-      if (!mounted) hoverTimer.current = window.setTimeout(() => setPhase("open"), TOOLTIP_OPEN_DELAY_MS);
+      if (!mounted) {
+        const stillCurrent = panels.beginHover();
+        hoverTimer.current = window.setTimeout(() => {
+          if (stillCurrent()) setPhase("open");
+        }, TOOLTIP_OPEN_DELAY_MS);
+      }
     }} onPointerLeave={e => {
       window.clearTimeout(hoverTimer.current);
       hover.current = false;
@@ -148,13 +153,6 @@ function Choice({ card, selected, onPick, busy, unavailable, active, efforts, ef
 type Selection = { selected: string; onSelect: (id: string) => void };
 
 function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void) {
-  // One open panel per grid, including a guide fading out or a pinned price.
-  const activePanel = useRef<(() => void) | null>(null);
-  const showPanel = useCallback<ShowCardPanel>(dismiss => {
-    activePanel.current?.();
-    activePanel.current = dismiss;
-    return () => { if (activePanel.current === dismiss) activePanel.current = null; };
-  }, []);
   const catalog = useChatCatalog();
   const controls = useComposerControls();
   const modelSwitch = useModelSwitch();
@@ -177,7 +175,7 @@ function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void)
   const choices = (cards: ModelCard[]) => cards.map(card =>
     <Choice key={card.id} card={card} selected={selected} onPick={pick} unavailable={unavailable(card)} active={active}
       efforts={active && catalog.status === "ready" ? catalog.options[card.id]?.reasoningEfforts : undefined}
-      effort={modelSwitch.effort} showPanel={showPanel}
+      effort={modelSwitch.effort}
       apply={level => { if (!busy && modelSwitch.selectModelEffort(card.id, level)) onPick?.(); }}
       busy={busy || (card.id === "dictation" && (!controls || controls.mic.disabled))} />);
   return { catalog, chat: catalog.chat, choices, unavailable };

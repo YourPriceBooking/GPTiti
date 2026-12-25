@@ -3,6 +3,7 @@
 import { autoUpdate, computePosition, flip, hide, offset, shift, size } from "@floating-ui/dom";
 import { useCallback, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { EffortSlider, type EffortSliderProps } from "./EffortSlider";
+import { useModelPanels } from "./ComposerControls";
 import styles from "./ComposerModelPicker.module.css";
 
 type Props = {
@@ -31,6 +32,7 @@ function focusItem(item: HTMLElement, list: HTMLElement) {
 
 export default function PickerMenu({ title, label, triggerClass, trigger, disabled, onOpen, children, footer, slider }: Props) {
   const id = useId();
+  const panels = useModelPanels();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -62,6 +64,11 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
     dismiss();
     button.current?.focus({ preventScroll: true });
   }
+
+  useLayoutEffect(() => {
+    // Handoff commits a finished gesture without moving focus back to the trigger.
+    if (open && !disabled) return panels.show(dismiss);
+  }, [open, disabled, panels, dismiss]);
 
   useLayoutEffect(() => {
     const panel = menu.current;
