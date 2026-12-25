@@ -5,14 +5,14 @@ import {
   TouchSensor, useSensor, useSensors, type Announcements, type CollisionDetection,
 } from "@dnd-kit/core";
 import { restrictToParentElement } from "@dnd-kit/modifiers";
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
+import { SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { ModelCard } from "@/config/modelDiscovery";
 import { useLayoutPreference } from "@/hooks/useLayoutPreference";
 import { chatLocale } from "@/lib/chat/reasoning";
 import { useModelPanels } from "./ComposerControls";
-import { isModelOrder, mergeModelOrder, orderedCards } from "./modelOrder";
+import { isModelOrder, mergeModelOrder, modelCardSlot, moveModelCard, orderedCards } from "./modelOrder";
 import styles from "./NewChatModels.module.css";
 
 export type CardDrag = ReturnType<typeof useCardDrag>;
@@ -25,8 +25,19 @@ const destination: CollisionDetection = args => {
   return hits.length ? hits : closestCenter(args);
 };
 
-function useCardDrag(id: string) {
-  const { attributes, setActivatorNodeRef, setNodeRef, isDragging, listeners, transform, transition } = useSortable({ id });
+function useCardDrag(id: string, columns: number) {
+  const { attributes, setActivatorNodeRef, setNodeRef, isDragging, listeners, transform, transition } = useSortable({
+    id,
+    strategy: ({ index, activeIndex, overIndex, rects }) => {
+      const next = modelCardSlot(index, activeIndex, overIndex, columns);
+      const start = rects[index];
+      const end = rects[next];
+      if (index === next || !start || !end) return null;
+      return { x: end.left - start.left, y: end.top - start.top, scaleX: 1, scaleY: 1 };
+    },
+    getNewIndex: ({ items, activeIndex, overIndex }) =>
+      modelCardSlot(items.indexOf(id), activeIndex, overIndex, columns),
+  });
   return {
     setNodeRef,
     isDragging,
@@ -45,13 +56,15 @@ function useCardDrag(id: string) {
   };
 }
 
-function SortableCard({ card, render }: { card: ModelCard; render: RenderCard }) {
-  return render(card, useCardDrag(card.id));
+function SortableCard({ card, render, columns }: { card: ModelCard; render: RenderCard; columns: number }) {
+  return render(card, useCardDrag(card.id, columns));
 }
 
 export function ModelOrderGrid({ cards, render }: { cards: ModelCard[]; render: RenderCard }) {
   const [saved, save] = useLayoutPreference<string[]>("model-order", [], isModelOrder);
   const ordered = orderedCards(cards, saved);
+  const grid = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState(1);
   const suppressClick = useRef(false);
   const ids = ordered.map(card => card.id);
   const panels = useModelPanels();
@@ -79,6 +92,13 @@ export function ModelOrderGrid({ cards, render }: { cards: ModelCard[]; render: 
     accessibility={{ screenReaderInstructions: { draggable }, announcements }}
     autoScroll={{ activator: AutoScrollActivator.DraggableRect, interval: 12, acceleration: 6, threshold: { x: .05, y: .08 } }}
     onDragStart={({ activatorEvent }) => {
+      // Measure each time: resizing the sidebar can reflow the grid without
+      // resizing the window. offsetTop ignores the animated translations.
+      const cells = grid.current?.querySelectorAll<HTMLElement>(":scope > [data-model-dragging]");
+      if (cells?.length) {
+        const row = Array.from(cells).filter(cell => cell.offsetTop === cells[0].offsetTop);
+        setColumns(row.length);
+      }
       panels.dismiss();
       suppressClick.current = !(activatorEvent instanceof KeyboardEvent);
     }}
@@ -86,10 +106,10 @@ export function ModelOrderGrid({ cards, render }: { cards: ModelCard[]; render: 
       if (!over || active.id === over.id) return;
       const from = ids.indexOf(String(active.id));
       const to = ids.indexOf(String(over.id));
-      if (from >= 0 && to >= 0) save(mergeModelOrder(saved, arrayMove(ids, from, to)));
+      if (from >= 0 && to >= 0) save(mergeModelOrder(saved, moveModelCard(ids, from, to, columns)));
     }}>
     <SortableContext items={ids}>
-      <div className={styles.grid}
+      <div ref={grid} className={`${styles.grid} ${styles.orderGrid}`}
         // Escape can end a drag long before mouseup. Ignore the resulting
         // click until a fresh press, but never swallow a keyboard selection.
         onPointerDownCapture={() => { suppressClick.current = false; }}
@@ -99,7 +119,7 @@ export function ModelOrderGrid({ cards, render }: { cards: ModelCard[]; render: 
             event.stopPropagation();
           }
         }}>
-        {ordered.map(card => <SortableCard key={card.id} card={card} render={render} />)}
+        {ordered.map(card => <SortableCard key={card.id} card={card} render={render} columns={columns} />)}
       </div>
     </SortableContext>
   </DndContext>;
