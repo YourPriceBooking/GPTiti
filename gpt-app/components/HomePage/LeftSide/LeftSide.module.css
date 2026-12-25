@@ -29,8 +29,6 @@
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  max-width: 330px;
-  width: 330px;
   flex: 1;
   min-width: 0;
   padding: 38px 12px 20px 12px;
@@ -60,9 +58,62 @@
 
 /* Keep the contents at their final size while sliding behind the rail. */
 @media (min-width: 768px) {
+  .chatsScrollArea {
+    --sidebar-growth: max(0px, var(--sidebar-width) - 386px);
+    --resize-inset: 4px;
+    width: var(--sidebar-width);
+  }
+  .chatsScrollArea[data-expanded="false"] { width: 56px; }
   .container {
     position: absolute;
     right: 0;
+    width: calc(var(--sidebar-width) - 56px);
+    border-right: var(--resize-inset) solid transparent;
+    padding-right: calc(12px - var(--resize-inset));
+  }
+  /* The hit area starts beyond the scrollbar, even when the thumb is visible. */
+  .resizer {
+    position: absolute;
+    z-index: 10;
+    inset-block: 0;
+    left: calc(100% - var(--resize-inset));
+    width: 10px;
+    cursor: col-resize;
+    user-select: none;
+    touch-action: none;
+    outline: none;
+  }
+  .resizer::before, .resizer::after {
+    content: "";
+    position: absolute;
+    border-radius: 4px;
+    background: var(--sidebar-accent);
+  }
+  .resizer::before {
+    left: 3px;
+    inset-block: 0;
+    width: 2px;
+    opacity: 0;
+  }
+  .resizer::after {
+    left: 2px;
+    width: 4px;
+    top: 50%;
+    height: 40px;
+    transform: translateY(-50%);
+    opacity: .18;
+  }
+  .resizer:is(:hover, :focus-visible, [data-resizing])::before { opacity: .25; }
+  .resizer:is(:hover, :focus-visible, [data-resizing])::after {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1.25);
+  }
+  .resizer:is(:focus-visible, [data-resizing])::before { opacity: .65; }
+  @media (pointer: coarse) {
+    .resizer { width: 20px; }
+  }
+  @media (forced-colors: active) {
+    .resizer:focus-visible { outline: 2px solid Highlight; }
   }
 }
 
@@ -71,7 +122,8 @@
 }
 
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .chatsScrollArea { transition: width var(--sidebar-slide); }
+  .chatsScrollArea[data-sliding] { transition: width var(--sidebar-slide); }
+  .resizer::before, .resizer::after { transition: opacity 160ms ease, transform 160ms ease; }
   .container { transition: visibility var(--sidebar-slide); }
 }
 
@@ -82,7 +134,8 @@
 }
 
 @media (width < 768px) {
-  .chatsScrollArea { width: 100% !important; }
+  .chatsScrollArea { width: 100%; }
+  .resizer { display: none; }
 
   /* The close button stays above the scrolling content. */
   .container {

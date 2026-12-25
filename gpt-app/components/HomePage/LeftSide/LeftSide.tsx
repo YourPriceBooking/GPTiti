@@ -1,3 +1,4 @@
+import SidebarFrame from "./SidebarFrame";
 import NavigationRail from "./NavigationRail";
 import styles from "./LeftSide.module.css";
 import FooterLeftSide from "./FooterLeftSide/FooterLeftSide";
@@ -25,23 +26,24 @@ export default function LeftSide({
   onNavigate,
 }: LeftSideProps & { onNavigate?: () => void }) {
   const sidebar = useRef<HTMLDivElement>(null);
-  const [panel, setPanel] = useState<"open" | "closing" | "closed">("open");
-  const isOpen = panel === "open";
+  const [panel, setPanel] = useState<"open" | "closing" | "closed" | "opening">("open");
+  const isOpen = panel === "open" || panel === "opening";
+  const sliding = panel === "closing" || panel === "opening";
 
   // Let the slide finish before unmounting the panel and its portaled menus.
   // With reduced motion there is no transition to wait for.
   useEffect(() => {
-    if (panel !== "closing") return;
+    if (!sliding) return;
     const slide = sidebar.current?.getAnimations().find(
       animation => "transitionProperty" in animation && animation.transitionProperty === "width"
     );
     let cancelled = false;
     const finish = () => {
-      if (!cancelled) setPanel("closed");
+      if (!cancelled) setPanel(isOpen ? "open" : "closed");
     };
     Promise.resolve(slide?.finished).then(finish, finish);
     return () => { cancelled = true; };
-  }, [panel]);
+  }, [sliding, isOpen]);
 
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -73,14 +75,10 @@ export default function LeftSide({
     dispatch(setAddChatsProjectId(id));
 
   return (
-    <div
-      ref={sidebar}
-      className={styles.chatsScrollArea}
-      style={{ width: isOpen ? "386px" : "56px" }}
-    >
+    <SidebarFrame sidebar={sidebar} expanded={isOpen} sliding={sliding}>
       <NavigationRail
         expanded={isOpen}
-        onToggle={() => setPanel(current => current === "open" ? "closing" : "open")}
+        onToggle={() => setPanel(isOpen ? "closing" : "opening")}
         onNavigate={onNavigate}
       />
       <div className={styles.container} data-sidebar-scroll="panel" inert={!isOpen}>
@@ -108,6 +106,6 @@ export default function LeftSide({
           </div>
         )}
       </div>
-    </div>
+    </SidebarFrame>
   );
 }

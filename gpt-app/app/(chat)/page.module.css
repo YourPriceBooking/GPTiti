@@ -279,6 +279,12 @@
   scrollbar-gutter: stable both-edges;
 }
 
+/* Drag scrolling advances in small steps. Smooth scrolling would restart
+   on every frame and keep the far rows out of reach. */
+.scrollableContent:has([data-model-dragging="true"]) {
+  scroll-behavior: auto;
+}
+
 .projectMenuTrigger {
   color: #c8d2e2;
   background: var(--chat-bg);
@@ -403,11 +409,8 @@
 .streamNotice button:hover { background: #fbe5e1; }
 
 .overlayContent {
-  position: fixed;
-  top: 0;
-  left: 300px;
-  right: 0;
-  bottom: 0;
+  position: absolute;
+  inset: 0;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -489,9 +492,6 @@
 
   .breadcrumbRenameInput {
     font-size: 16px;
-  }
-  .overlayContent {
-    left: 0;
   }
   .overlayContentInner {
     min-width: 400px;

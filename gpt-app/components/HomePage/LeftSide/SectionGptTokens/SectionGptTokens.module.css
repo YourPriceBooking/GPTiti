@@ -9,7 +9,7 @@
   --wallet-line: #dbe6f2;
   --wallet-hover: #e8f1fd;
   --wallet-pressed: #d8e8fb;
-  max-width: 275px;
+  max-width: calc(275px + var(--sidebar-growth, 0px));
   border: 1px solid rgb(197 215 234 / 42%);
   border-radius: var(--wallet-radius);
   background: rgb(255 255 255 / 56%);
@@ -99,6 +99,10 @@
 }
 @container wallet (width < 218px) {
   .suffix { display: none; }
+}
+
+@media (min-width: 768px) {
+  .gptTokens { padding-left: clamp(8px, var(--sidebar-width) - 332px, 28px); }
 }
 
 @media (max-width: 359px) {
