@@ -15,7 +15,7 @@ type Props = {
   onOpen: () => void;
   children: (close: () => void, showEffort: () => void) => ReactNode;
   footer?: (close: () => void) => ReactNode;
-  slider?: Pick<EffortSliderProps, "name" | "levels" | "initial" | "selected" | "hasDraft"> & {
+  slider?: Pick<EffortSliderProps, "model" | "levels" | "initial" | "selected" | "hasDraft"> & {
     title: string;
     onApply: EffortSliderProps["onSelect"];
   };
@@ -43,7 +43,7 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
   const showingEffort = view === "effort" && !!slider;
 
   // Keep the popover mounted, but scope previews to one model and its available stops.
-  const sliderKey = slider && `${slider.name}:${slider.levels.map(l => l.effort).join(",")}`;
+  const sliderKey = slider && `${slider.model.id}:${slider.levels.map(l => l.effort).join(",")}`;
   useLayoutEffect(() => { pending.current = null; }, [sliderKey]);
 
   // Keep the draft scope captured by the last completed slider gesture.
@@ -199,7 +199,7 @@ export default function PickerMenu({ title, label, triggerClass, trigger, disabl
         }
       }}>
       {showingEffort ? <EffortSlider key={sliderKey}
-        name={slider.name} levels={slider.levels} selected={slider.selected} initial={slider.initial}
+        model={slider.model} levels={slider.levels} selected={slider.selected} initial={slider.initial}
         hasDraft={slider.hasDraft} onClose={close}
         onSelect={level => {
           pending.current = level === slider.selected ? null : () => slider.onApply(level);

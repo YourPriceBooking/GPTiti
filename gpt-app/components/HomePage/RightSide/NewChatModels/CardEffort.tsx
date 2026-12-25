@@ -3,13 +3,14 @@
 import { autoUpdate, computePosition, flip, hide, offset, shift, size } from "@floating-ui/dom";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { TOOLTIP_CLOSE_DELAY_MS, TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
+import type { ModelCard } from "@/config/modelDiscovery";
 import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
 import { EffortSlider } from "./EffortSlider";
 import { useModelPanels } from "./ComposerControls";
 import styles from "./NewChatModels.module.css";
 
 type Props = {
-  name: string;
+  model: ModelCard;
   levels: readonly { effort: ReasoningEffort; amount: number }[];
   selected?: ReasoningEffort;
   busy: boolean;
@@ -19,7 +20,7 @@ type Props = {
 
 const mobile = "(max-width: 640px)";
 
-export function CardEffort({ name, levels, selected, onApply, busy, children }: Props) {
+export function CardEffort({ model, levels, selected, onApply, busy, children }: Props) {
   const panels = useModelPanels();
   const [mode, setMode] = useState<"waiting" | "hover" | "pinned" | "sheet" | null>(null);
   const id = useId();
@@ -31,6 +32,7 @@ export function CardEffort({ name, levels, selected, onApply, busy, children }: 
   // Only a completed interaction queues a change. Keep the original draft scope
   // and consume the choice once, even when the same dismissal also causes blur.
   const pending = useRef<(() => void) | null>(null);
+  const overPrice = useRef(false);
   const dragging = useRef(false);
   const keyboard = useRef(false);
   const exit = useRef<Animation | undefined>(undefined);
@@ -38,7 +40,7 @@ export function CardEffort({ name, levels, selected, onApply, busy, children }: 
   const initial = current ?? levels.find(l => l.effort === "medium") ?? levels[0];
   const locale = chatLocale();
   const label = effortLabel(initial.effort, initial.effort === "none" ? "en" : locale);
-  const title = locale === "uk" ? `Вартість і складність для ${name}` : `Cost and effort for ${name}`;
+  const title = locale === "uk" ? `Вартість і складність для ${model.name}` : `Cost and effort for ${model.name}`;
   const open = mode !== null && mode !== "waiting" && !busy;
   const isSheet = mode === "sheet";
 
@@ -155,7 +157,7 @@ export function CardEffort({ name, levels, selected, onApply, busy, children }: 
     }
   }, [open, mode, isSheet]);
 
-  const slider = open && <EffortSlider name={name} levels={levels} selected={current?.effort}
+  const slider = open && <EffortSlider model={model} levels={levels} selected={current?.effort}
     initial={initial.effort} onClose={dismiss}
     onSelect={level => {
       pending.current = level === selected ? null : () => onApply(level);
@@ -184,12 +186,18 @@ export function CardEffort({ name, levels, selected, onApply, busy, children }: 
     <button ref={button} type="button" className={styles.price} disabled={busy}
       aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
       aria-label={`${title}, ${label}, ≈ ${initial.amount.toLocaleString("en-US")} TITI`}
-      onPointerEnter={event => {
-        if (event.pointerType !== "mouse" || event.buttons || busy || window.matchMedia(mobile).matches) return;
+      // Collapsing the composer list can uncover a price under a stationary mouse.
+      // Arm once per visit so Escape stays effective until the pointer leaves.
+      onPointerMove={event => {
+        if (overPrice.current || event.pointerType !== "mouse" || event.buttons || busy || window.matchMedia(mobile).matches) return;
+        overPrice.current = true;
         cancelTimers();
         if (!open) setMode("waiting");
       }}
-      onPointerLeave={leave}
+      onPointerLeave={() => {
+        overPrice.current = false;
+        leave();
+      }}
       onClick={() => {
         cancelTimers();
         if (mode === "pinned") close();

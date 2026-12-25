@@ -44,9 +44,9 @@ export default function ComposerModelPicker({ selected, label, catalog, disabled
   const levelName = level ? effortLabel(level, level === "none" ? "en" : locale)
     : options ? (uk ? "Вибрати рівень" : "Choose level") : text.unavailable;
   const levels = options ? composerEffortPrices(selected, options.reasoningEfforts, textLength, imageCount) : [];
-  const slider = options && levels.length ? {
+  const slider = current && options && levels.length ? {
     title: uk ? `Складність і вартість для ${label}` : `Reasoning effort and cost for ${label}`,
-    name: label, levels, selected: level, initial: level ?? options.defaultReasoningEffort,
+    model: current, levels, selected: level, initial: level ?? options.defaultReasoningEffort,
     hasDraft: textLength > 0 || imageCount > 0,
     onApply: (value: ReasoningEffort) => selectModelEffort(selected, value),
   } : undefined;

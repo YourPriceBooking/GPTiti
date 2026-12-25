@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type CSSProperties, type PointerEvent } from "react";
+import type { ModelCard } from "@/config/modelDiscovery";
 import { chatLocale, effortLabel, type ReasoningEffort } from "@/lib/chat/reasoning";
+import { ModelGlyph } from "./ModelGlyph";
 import styles from "./EffortSlider.module.css";
 
 export type EffortSliderProps = {
-  name: string;
+  model: ModelCard;
   levels: readonly { effort: ReasoningEffort; amount: number }[];
   initial: ReasoningEffort;
   selected?: ReasoningEffort;
@@ -30,7 +32,7 @@ function fraction(event: PointerEvent<HTMLInputElement>) {
 }
 
 export function EffortSlider({
-  name, levels, initial, selected, onSelect, onClose, onDraggingChange, onChooseModel, hasDraft,
+  model, levels, initial, selected, onSelect, onClose, onDraggingChange, onChooseModel, hasDraft,
 }: EffortSliderProps) {
   const [choice, setChoice] = useState<ReasoningEffort>();
   const [drag, setDrag] = useState<{ pointer: number; fraction: number } | null>(null);
@@ -47,6 +49,13 @@ export function EffortSlider({
   const title = label(level.effort);
   const amount = level.amount.toLocaleString("en-US");
   const position = drag?.fraction ?? index / Math.max(1, max);
+  const { name, icon, accent } = model;
+  const identity = <>
+    <span className={styles.emblem} style={{ color: accent }} aria-hidden="true">
+      <ModelGlyph icon={icon} />
+    </span>
+    <bdi dir="ltr">{name}</bdi>
+  </>;
 
   function choose(effort: ReasoningEffort) {
     setChoice(effort);
@@ -73,19 +82,16 @@ export function EffortSlider({
     "--count": levels.length, "--index": index, "--fraction": position,
   } as CSSProperties}>
     <div className={styles.heading}>
-      <Icon size={17} path="M14.5 2 4 13h7l-1.5 9L20 10.5h-7Z" />
-      <strong>
-        {onChooseModel ? <button type="button" className={styles.model} onClick={onChooseModel}
-          aria-haspopup="menu" aria-label={uk ? `${name}. Вибрати модель` : `${name}. Choose a model`}>
-          <bdi dir="ltr">{name}</bdi>
-          <Icon size={13} path="m6 9 6 6 6-6" />
-        </button> : name} <span key={level.effort}>{title}</span>
-      </strong>
+      {onChooseModel ? <button type="button" className={styles.model} onClick={onChooseModel}
+        aria-haspopup="menu" aria-label={uk ? `${name}. Вибрати модель` : `${name}. Choose a model`}>
+        {identity}
+        <Icon size={15} path="m6 9 6 6 6-6" />
+      </button> : <strong className={styles.model}>{identity}</strong>}
       <button type="button" className={styles.close} aria-label={uk ? "Закрити" : "Close"} onClick={onClose}>
         <Icon path="m6 6 12 12M18 6 6 18" />
       </button>
     </div>
-    <div className={styles.estimate}>≈ <strong key={level.effort}>{amount}</strong> <small>TITI</small></div>
+    <div className={styles.estimate} key={level.effort}>{title} · ≈ {amount} TITI</div>
     <div className={styles.rail} data-dragging={!!drag}>
       <div className={styles.band} aria-hidden="true" />
       {levels.map((l, i) => <i key={l.effort} aria-hidden="true" data-lit={i <= position * max}
