@@ -248,7 +248,6 @@
 
 .focusInputWrap {
   --discovery-gap: 80px;
-  --welcome-accent: #197b91;
   margin: 0 auto;
   width: 100%;
   max-width: 816px;
@@ -281,35 +280,10 @@
   overflow-wrap: anywhere;
 }
 
-.emblem {
-  display: inline-grid;
-  vertical-align: middle;
-  margin-inline-end: .43em;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  color: color-mix(in srgb, var(--welcome-accent) 89%, #10263a);
-  background: radial-gradient(circle at 32% 0%, white, color-mix(in srgb, var(--welcome-accent) 5%, white) 28%,
-    color-mix(in srgb, var(--welcome-accent) 28%, white));
-  box-shadow: 0 2px 4px -1px color-mix(in srgb, var(--welcome-accent) 22%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--welcome-accent) 19%, transparent),
-    inset 0 2px 4px white, inset 0 -4px 5px color-mix(in srgb, var(--welcome-accent) 13%, transparent);
-}
-
-.emblem svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 1.8;
-  filter: drop-shadow(0 1px 0 white);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   [data-chat-intro] .greeting { animation: welcomeTitle 145ms ease-out; }
-  [data-chat-intro] .emblem { animation: welcomeIcon 200ms ease-out; }
   .focusInputWrap[data-model-changed] .greeting { animation: modelTitle 160ms ease-out; }
   @keyframes welcomeTitle { from { opacity: 0; transform: translateY(4px); } }
-  @keyframes welcomeIcon { from { transform: scale(.9) rotate(-9deg); } }
   @keyframes modelTitle { from { opacity: .4; } }
 }
 
@@ -329,8 +303,6 @@
 
 @media (max-width: 360px) {
   .focusTitle { font-size: 18px; }
-  .emblem { width: 30px; height: 30px; border-radius: 10px; }
-  .emblem svg { width: 21px; height: 21px; }
 }
 
 @media (max-height: 460px) and (orientation: landscape) {
