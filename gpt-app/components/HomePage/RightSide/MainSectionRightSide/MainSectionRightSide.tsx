@@ -1,8 +1,6 @@
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef } from "react";
 import styles from "./MainSectionRightSide.module.css";
 import NewChatModels from "../NewChatModels/NewChatModels";
-import { ModelGlyph } from "../NewChatModels/ModelGlyph";
-import { findModelCard } from "@/config/modelDiscovery";
 import Image from "next/image";
 import { MainSectionRightSideProps } from "@/types/types";
 import InputComposer from "@/components/HomePage/RightSide/InputComposer/InputComposer";
@@ -38,7 +36,6 @@ export default function MainSectionRightSide(props: MainSectionRightSideProps) {
   } = props;
 
   const flow = getModelFlow(selectedModel);
-  const card = findModelCard(selectedModel);
   const welcome = useRef<HTMLDivElement>(null);
   const previousModel = useRef(selectedModel);
   useLayoutEffect(() => {
@@ -136,13 +133,9 @@ export default function MainSectionRightSide(props: MainSectionRightSideProps) {
           </section>
         </section>
       ) : (
-        <div ref={welcome} className={styles.focusInputWrap}
-          style={card ? { "--welcome-accent": card.accent } as CSSProperties : undefined}>
+        <div ref={welcome} className={styles.focusInputWrap}>
           <h2 className={styles.focusTitle}>
-            <span key={selectedModel} className={styles.greeting}>
-              {card && <span className={styles.emblem} aria-hidden="true"><ModelGlyph icon={card.icon} /></span>}
-              <span>{flow.header}</span>
-            </span>
+            <span key={selectedModel} className={styles.greeting}>{flow.header}</span>
           </h2>
           {onSelectModel && (
             <>
