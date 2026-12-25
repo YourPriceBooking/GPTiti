@@ -33,3 +33,15 @@ test("leaving a card and opening a different chat shell do not suppress the next
   createModelPanels().show(() => {});
   assert.equal(stillCurrent(), true);
 });
+
+test("dragging dismisses an open panel and cancels pending hovers", () => {
+  const panels = createModelPanels();
+  let closes = 0;
+  panels.show(() => { closes++; });
+  const waiting = panels.beginHover();
+  panels.dismiss();
+  panels.dismiss();
+  assert.equal(closes, 1);
+  assert.equal(waiting(), false);
+  assert.equal(panels.beginHover()(), true);
+});

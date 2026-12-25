@@ -170,3 +170,34 @@
   .sheet[open] { --shift: 28px; }
   @keyframes revealEffort { from { opacity: 0; transform: translateY(var(--shift,0)) scale(.97); } }
 }
+
+/* Only the welcome grid is sortable. Keep the price, guide and modal controls independent. */
+.unit[data-model-dragging] .pick:not(:disabled) {
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.unit[data-model-dragging] .pick :is(.copy, .mark) { cursor: pointer; }
+.unit[data-model-dragging] .effortCard { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.unit[data-model-dragging] .effortCard .price { align-self: flex-start; }
+/* Cover the empty corners above and below the 32px guide button. */
+.unit[data-model-dragging] .effortCard .pick::after { inset-inline-end: -32px; }
+.unit[data-model-dragging] .eye { position: relative; }
+.unit[data-model-dragging]:has(.pick:active), .library .unit[data-model-dragging=true] {
+  background: color-mix(in srgb, var(--accent) 6%, white);
+  border-color: color-mix(in srgb, var(--accent) 54%, white);
+  box-shadow: 0 6px 18px #18375b18;
+}
+.library .unit[data-model-dragging=true] {
+  z-index: 5;
+  box-shadow: 0 14px 30px -6px #18375b30, 0 2px 6px #18375b0d;
+}
+.grid:has(> .unit[data-model-dragging=true]), .grid:has(> .unit[data-model-dragging=true]) .unit * {
+  cursor: grabbing;
+  user-select: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .unit[data-model-dragging] {
+    transition: var(--sort-motion, transform 0s), background-color 150ms, border-color 150ms, box-shadow 150ms;
+  }
+}

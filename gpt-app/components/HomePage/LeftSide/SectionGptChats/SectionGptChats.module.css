@@ -6,7 +6,7 @@
   gap: 4px;
   flex-shrink: 0;
   min-height: 0;
-  max-width: 288px;
+  max-width: calc(288px + var(--sidebar-growth, 0px));
   overflow: hidden;
 }
 
@@ -21,7 +21,6 @@
   align-items: center;
   padding-inline: 4px 12px;
   border-radius: 11px;
-  max-width: 288px;
   width: 100%;
   min-height: 48px;
   transition: background-color var(--sidebar-duration) ease;
@@ -276,7 +275,6 @@
   list-style: none;
   min-width: 0;
   width: 100%;
-  max-width: 288px;
 }
 
 .chatsListItem.projectRow {
@@ -520,7 +518,6 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  max-width: 288px;
   width: 100%;
   min-height: 42px;
   font-family: var(--font-family);
@@ -772,8 +769,20 @@
   cursor: pointer;
 }
 
+/* Keep both header actions reachable when the panel is narrow. */
 .projectsMainButton .labelLeft {
+  min-width: 0;
   gap: 5px;
+}
+
+.projectsMainButton .span {
+  white-space: normal;
+}
+
+@media (min-width: 768px) {
+  .myProjectsButton, .yourChats {
+    padding-inline-end: clamp(2px, var(--sidebar-width) - 334px, 12px);
+  }
 }
 
 .projectsMainButton:focus-visible {

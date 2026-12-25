@@ -9,13 +9,15 @@ import { useModelSwitch } from "@/hooks/useModelSwitch";
 import { chatLocale, type ReasoningEffort } from "@/lib/chat/reasoning";
 import { useComposerControls, useModelPanels } from "./ComposerControls";
 import { CardEffort } from "./CardEffort";
+import { ModelOrderGrid, type CardDrag } from "./ModelOrderGrid";
 import { ModelGlyph } from "./ModelGlyph";
 import { modelSubtitle, pickerText } from "./pickerText";
 import { TOOLTIP_CLOSE_DELAY_MS, TOOLTIP_OPEN_DELAY_MS } from "@/components/common/ActionTooltip/hoverTooltip";
 import { watchTooltipPosition } from "../watchTooltipPosition";
 import styles from "./NewChatModels.module.css";
 
-function Choice({ card, selected, onPick, busy, unavailable, active, efforts, effort, apply }: {
+function Choice({ card, selected, onPick, busy, unavailable, active, efforts, effort, apply, drag }: {
+  drag?: CardDrag;
   card: ModelCard; selected: string; onPick: (card: ModelCard) => void; busy: boolean; unavailable: boolean; active: boolean;
   efforts?: readonly ReasoningEffort[]; effort?: ReasoningEffort; apply: (level: ReasoningEffort) => void;
 }) {
@@ -81,7 +83,7 @@ function Choice({ card, selected, onPick, busy, unavailable, active, efforts, ef
     };
   }, [mounted, close]);
   const levels = efforts && isChat ? catalogEffortPrices(card.id, efforts) : [];
-  const pick = <button className={styles.pick} type="button" disabled={planned || busy || unavailable}
+  const pick = <button {...drag?.pick} className={styles.pick} type="button" disabled={planned || busy || unavailable}
       aria-pressed={isChat ? checked : undefined} onClick={() => onPick(card)}>
       <span className={styles.mark}><ModelGlyph icon={card.icon} /></span>
       <span className={styles.copy}><strong><bdi dir="ltr">{card.name}</bdi></strong>
@@ -95,7 +97,8 @@ function Choice({ card, selected, onPick, busy, unavailable, active, efforts, ef
       {checked && <span className={styles.tick} aria-hidden="true">✓</span>}
       {planned && <small className={styles.planned}>{uk ? "У планах" : "Planned"}</small>}
     </button>;
-  return <div className={styles.unit} style={{ "--accent": card.accent } as CSSProperties}
+  return <div className={styles.unit} ref={drag?.setNodeRef} data-model-dragging={drag?.isDragging}
+    style={{ "--accent": card.accent, transform: drag?.transform, "--sort-motion": drag?.transition } as CSSProperties}
     data-selected={checked} data-unavailable={unavailable}>
     {levels.length ? <CardEffort model={card} levels={levels} selected={checked ? effort : undefined}
       key={`${efforts?.join(",")}:${busy}`} busy={busy} onApply={apply}>{pick}</CardEffort> : pick}
@@ -172,16 +175,16 @@ function useModelChoices({ selected, onSelect }: Selection, onPick?: () => void)
       onPick?.();
     }
   };
-  const choices = (cards: ModelCard[]) => cards.map(card =>
-    <Choice key={card.id} card={card} selected={selected} onPick={pick} unavailable={unavailable(card)} active={active}
+  const choice = (card: ModelCard, drag?: CardDrag) => (
+    <Choice key={card.id} card={card} drag={drag} selected={selected} onPick={pick} unavailable={unavailable(card)} active={active}
       efforts={active && catalog.status === "ready" ? catalog.options[card.id]?.reasoningEfforts : undefined}
       effort={modelSwitch.effort}
       apply={level => { if (!busy && modelSwitch.selectModelEffort(card.id, level)) onPick?.(); }}
       busy={busy || (card.id === "dictation" && (!controls || controls.mic.disabled))} />);
-  return { catalog, chat: catalog.chat, choices, unavailable };
+  return { catalog, chat: catalog.chat, choice, unavailable };
 }
 
-function ModelGroups({ catalog, chat, choices, unavailable, inline = false, query = "", category = "All" }:
+function ModelGroups({ catalog, chat, choice, unavailable, inline = false, query = "", category = "All" }:
   ReturnType<typeof useModelChoices> & { inline?: boolean; query?: string; category?: DiscoveryGroup | "All" }) {
   const term = query.trim().toLowerCase();
   const uk = chatLocale() === "uk";
@@ -201,7 +204,9 @@ function ModelGroups({ catalog, chat, choices, unavailable, inline = false, quer
         </button>
       </p>}
       {group === "Chat" && !chat.length && catalog.status !== "error" && <p role="status">{catalog.status === "loading" ? text.loading : text.empty}</p>}
-      <div className={styles.grid}>{choices(cards)}</div>
+      {inline && group === "Chat" && cards.length > 1
+        ? <ModelOrderGrid cards={cards} render={choice} />
+        : <div className={styles.grid}>{cards.map(card => choice(card))}</div>}
     </section>];
   });
   return regions.length ? regions : <p role="status">{uk ? "Моделей не знайдено." : "No matching models."}</p>;

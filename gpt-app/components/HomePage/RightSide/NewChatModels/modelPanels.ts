@@ -14,6 +14,14 @@ export function createModelPanels() {
       };
     },
 
+    // Starting a drag also invalidates any tooltip still waiting to appear.
+    dismiss() {
+      ++revision;
+      const previous = active;
+      active = undefined;
+      previous?.();
+    },
+
     // A delayed hover must not replace a newer click or keyboard selection.
     // A normal fade-out of the preceding card still allows the hover to finish.
     beginHover() {
