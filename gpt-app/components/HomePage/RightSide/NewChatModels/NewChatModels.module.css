@@ -171,6 +171,9 @@
   @keyframes revealEffort { from { opacity: 0; transform: translateY(var(--shift,0)) scale(.97); } }
 }
 
+/* A wrapped subtitle must not change the height of either row on drop. */
+.orderGrid { grid-auto-rows: 1fr; }
+
 /* Only the welcome grid is sortable. Keep the price, guide and modal controls independent. */
 .unit[data-model-dragging] .pick:not(:disabled) {
   cursor: grab;
