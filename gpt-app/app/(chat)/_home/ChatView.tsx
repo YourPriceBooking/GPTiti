@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { supportsBranching } from "@/lib/chat/branch";
 import { composerIdentity } from "@/lib/chat/composerIdentity";
 import { chatLocale, effortLabel } from "@/lib/chat/reasoning";
 
@@ -48,6 +49,16 @@ export default function ChatView({
 
   const dockHidden = focusOnly ? showMainSection : ctrl.dockHidden;
   const dockRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!activeChat?.fork || !hasMessages || ctrl.restoringActiveChat ||
+        location.hash !== "#continue" || !location.pathname.endsWith("/chats/" + activeChat.id)) return;
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true });
+      window.history.replaceState(window.history.state, "", location.pathname + location.search);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeChat?.id, activeChat?.fork, ctrl.restoringActiveChat, hasMessages, inputRef]);
 
   useLayoutEffect(() => {
     const dock = dockRef.current;
@@ -163,7 +174,7 @@ export default function ChatView({
         <ChatBreadcrumbs chat={activeChat} onRename={ctrl.handleRenameChat} />
       )}
 
-      <div className={styles.scrollableContent} ref={scrollContainerRef}>
+      <div className={styles.scrollableContent} data-chat-scroll="" ref={scrollContainerRef}>
         {showMainSection && (
           <MainSectionRightSide
             feedback={feedback}
@@ -215,7 +226,10 @@ export default function ChatView({
           activeChat &&
           activeChat.messages.length > 0 && (
             <MessageList
+              key={activeChat.id}
               chatId={activeChat.id}
+              branching={supportsBranching(activeChat)}
+              fork={activeChat.fork}
               messages={activeChat.messages}
               isTyping={ctrl.isTyping}
               onContinueReading={ctrl.continueReading}

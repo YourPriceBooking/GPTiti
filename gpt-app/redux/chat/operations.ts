@@ -11,14 +11,15 @@ const errMessage = (e: unknown, fallback: string) => {
 /** Load the user's conversation list for the sidebar. */
 export const fetchConversations = createAsyncThunk<
   Conversation[],
-  void,
-  { rejectValue: string }
->("chat/fetchConversations", async (_, thunkApi) => {
+  { inlineError: true } | void,
+  { rejectValue: string; rejectedMeta: { inlineError: boolean } }
+>("chat/fetchConversations", async (options, thunkApi) => {
   try {
     return await api.getConversations();
   } catch (e) {
     return thunkApi.rejectWithValue(
       errMessage(e, "Failed to load conversations"),
+      { inlineError: !!options?.inlineError },
     );
   }
 });
