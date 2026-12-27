@@ -395,3 +395,79 @@
   font-size: 11px;
   color: #64748b;
 }
+
+.aiMessage:focus { outline: none; }
+.aiMessage[data-located]:focus > :first-child {
+  outline: 2px solid #91b7ed;
+  outline-offset: 2px;
+}
+
+.origin,
+.historyNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  color: #556882;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.origin::before,
+.origin::after {
+  content: "";
+  flex: 1 0 8px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #bed4ee);
+}
+.origin::after { transform: scaleX(-1); }
+.origin svg { flex: none; }
+.origin a,
+.historyNav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 50%;
+  min-height: 36px;
+  color: #295f9f;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.origin a bdi {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.origin a:hover,
+.historyNav button:hover { text-decoration: underline; }
+.origin a:focus-visible,
+.historyNav button:focus-visible { outline: 2px solid #3b77c5; outline-offset: 3px; }
+
+.historyNav { flex-wrap: wrap; }
+.historyNav button {
+  padding: 4px 12px;
+  max-width: 100%;
+  background: #ecf4fc;
+}
+.historyNav button:disabled { cursor: progress; }
+
+@media (pointer: coarse) {
+  .origin a, .historyNav button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .origin { animation: revealBranch .32s ease-out; }
+  .origin a span { transition: transform .18s ease; }
+  .origin a:is(:hover, :focus-visible) span { transform: translate(1px,-2px); }
+  .aiMessage[data-located]:focus > :first-child { animation: locateReply 2.4s ease-out forwards; }
+}
+@keyframes revealBranch {
+  from { transform: translateY(5px); opacity: 0; }
+}
+@keyframes locateReply {
+  0%, 40% { outline-color: #759de4; }
+  to { outline-color: transparent; }
+}

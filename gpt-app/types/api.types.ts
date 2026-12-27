@@ -23,7 +23,15 @@ export interface ConversationProject {
   color?: string;
 }
 
+export type ChatFork = {
+  conversationId: string;
+  messageId: string;
+  title: string;
+};
+
 export interface Conversation {
+  canFork?: boolean;
+  fork?: ChatFork;
   _id: string;
   title: string | null;
   modelId?: string;
@@ -39,6 +47,8 @@ export interface Conversation {
 }
 
 export interface ConversationMessage {
+  inherited?: boolean;
+  forkPoint?: boolean;
   billing?: { appTokensSpent: number } | null;
   meta?: { appTokens?: number };
   attachments?: import("@/lib/files/types").ManagedFile[];

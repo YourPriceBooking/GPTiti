@@ -268,6 +268,7 @@ export function useHomeController() {
             title: conv.title ?? (draftText || null),
             modelId: conv.modelId ?? modelId,
             reasoningEffort: conv.reasoningEffort,
+            canFork: conv.canFork,
           }),
         );
         return conv._id;
@@ -385,6 +386,7 @@ export function useHomeController() {
               title: conv.title ?? (text || null),
               modelId: conv.modelId ?? request.modelId,
               reasoningEffort: conv.reasoningEffort,
+              canFork: conv.canFork,
             }),
           );
 

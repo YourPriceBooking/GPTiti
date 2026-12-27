@@ -17,6 +17,7 @@ export const errorToastMiddleware: Middleware =
       !isLogoutPending() &&
       !action.meta.aborted &&
       !hasDedicatedErrorUi(action.type) &&
+      !("inlineError" in action.meta && action.meta.inlineError === true) &&
       typeof action.payload === "string"
     ) {
       dispatch(showErrorToast(action.payload));

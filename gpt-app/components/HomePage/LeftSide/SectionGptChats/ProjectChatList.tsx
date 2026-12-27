@@ -7,6 +7,7 @@ import { fetchProject } from "@/redux/projects/operations";
 import { newestRequestAt, sortProjectChats } from "@/lib/projects/projectChatOrder";
 import ProjectChatActions from "./ProjectChatActions";
 import SidebarChatIndicator from "./SidebarChatIndicator";
+import BranchIcon from "@/components/common/BranchIcon";
 import SidebarTitle from "./SidebarTitle";
 import styles from "./SectionGptChats.module.css";
 
@@ -88,7 +89,12 @@ export default function ProjectChatList({
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onOpenChat(chat._id)}
                 >
-                  <SidebarTitle title={title} />
+                  {chatsById.get(chat._id)?.fork ? (
+                    <span className={styles.branchTitle}>
+                      <BranchIcon size={14} />
+                      <SidebarTitle title={title} />
+                    </span>
+                  ) : <SidebarTitle title={title} />}
                 </button>
                 )}
                 <ProjectChatActions project={project} chat={chat} onRename={() => {
