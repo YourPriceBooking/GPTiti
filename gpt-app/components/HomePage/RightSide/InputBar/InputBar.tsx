@@ -9,6 +9,8 @@ import {
   useCallback,
 } from "react";
 
+import { isMaintenancePaused, maintenanceEpoch } from "@/lib/release/maintenance";
+import { useMaintenance } from "@/lib/release/useMaintenance";
 import { useLibraryDraft } from "@/hooks/useLibraryDraft";
 import { LIBRARY_ENABLED, libraryInput, type LibraryFile } from "@/lib/files/library";
 import LibraryPicker from "@/components/Files/LibraryPicker";
@@ -130,6 +132,7 @@ export default function InputBar({
   stopState?: "ready" | "stopping" | null;
   sendDisabled?: boolean;
 }) {
+  const paused = useMaintenance();
   const library = useLibraryDraft();
   const savedFiles = useMemo(() => LIBRARY_ENABLED ? library.draft.files : [], [library.draft.files]);
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -373,7 +376,7 @@ export default function InputBar({
   useLayoutEffect(() => {
     const textarea = inputRef.current;
     if (!textarea) return;
-    if (LIBRARY_ENABLED && !textarea.value) textarea.value = readLibraryDraft(library.owner,library.path).text;
+    if (!textarea.value) textarea.value = readLibraryDraft(library.owner,library.path).text;
     onChange({
       target: textarea,
     } as React.ChangeEvent<HTMLTextAreaElement>);
@@ -381,7 +384,7 @@ export default function InputBar({
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    if (isSendingRef.current || voiceBusy) return;
+    if ((isSendingRef.current && !paused) || voiceBusy) return;
     setVoiceNotice(null);
     setAttachmentError(null);
     onChange(e);
@@ -389,7 +392,7 @@ export default function InputBar({
   };
 
   const addAttachments = async (incoming: File[], imagesOnly = false) => {
-    if (isSendingRef.current || preparingRef.current || voiceBusy || !incoming.length) return;
+    if (isMaintenancePaused() || isSendingRef.current || preparingRef.current || voiceBusy || !incoming.length) return;
     if (!isLoggedIn) { setIsLoginOpen(true); return; }
     if (isUnavailable) return;
     setAttachmentError(null);
@@ -425,7 +428,7 @@ export default function InputBar({
   const addImageFiles = (incoming: File[]) => addAttachments(incoming, true);
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    if (isSendingRef.current) {
+    if (isSendingRef.current && !paused) {
       e.preventDefault();
       return;
     }
@@ -505,7 +508,7 @@ export default function InputBar({
   };
 
   const handleSend = async () => {
-    if (isUnavailable || choice.blocked || catalogPending || chatPreparing || isSendingRef.current || preparingRef.current || isAiResponding)
+    if (isMaintenancePaused() || isUnavailable || choice.blocked || catalogPending || chatPreparing || isSendingRef.current || preparingRef.current || isAiResponding)
       return;
     const textarea = inputRef.current;
     if (textarea) {
@@ -533,7 +536,6 @@ export default function InputBar({
         }
         setAttachmentError(null);
         isSendingRef.current = true;
-        textarea.readOnly = true;
         setIsSending(true);
         setShowAddInput(false);
         setEditingImage(null);
@@ -544,17 +546,17 @@ export default function InputBar({
             attachmentFiles, // Legacy onSend argument carries all upload types through V2.
             savedFiles,
           );
+          // The controller only consumes the submitted revision. Writing an
+          // empty draft here again can erase edits made while the ACK was in flight.
           if (!accepted) return;
           images.forEach((image) => URL.revokeObjectURL(image.url));
-          setImages([]);
-          setFiles([]);
-          if (LIBRARY_ENABLED) library.update({files:[],text:"",local:{images:[],files:[]},lostLocal:false});
+          if (inputRef.current !== textarea) return;
+          if (!LIBRARY_ENABLED) {
+            setLocalImages([]);
+            setLocalFiles([]);
+          }
           onHideSection();
           if (!hasFirstRequest) setHasFirstRequest(true);
-          textarea.value = "";
-          onChange({
-            target: textarea,
-          } as React.ChangeEvent<HTMLTextAreaElement>);
           setIsMultiline(false);
           resizeTextarea();
         } catch {
@@ -565,7 +567,6 @@ export default function InputBar({
           });
         } finally {
           isSendingRef.current = false;
-          textarea.readOnly = false;
           setIsSending(false);
         }
       }
@@ -574,6 +575,7 @@ export default function InputBar({
 
   const startDictation = () => {
     if (
+      isMaintenancePaused() ||
       isSendingRef.current ||
       voiceBusy ||
       dictation.recording ||
@@ -600,11 +602,12 @@ export default function InputBar({
   const finishDictation = async (action: "edit" | "send") => {
     if (
       voiceActionRef.current.busy ||
-      (action === "send" && (chatPreparing || isAiResponding))
+      (action === "send" && (isMaintenancePaused() || chatPreparing || isAiResponding))
     )
       return;
     const textarea = inputRef.current;
     if (!textarea) return;
+    const epoch = maintenanceEpoch();
     const token = voiceActionRef.current.token + 1;
     voiceActionRef.current = { token, busy: true };
     try {
@@ -640,7 +643,7 @@ export default function InputBar({
         });
         openLimitError("textLength");
       }
-      if (action === "send" && !tooLong) await handleSend();
+      if (action === "send" && !tooLong && epoch === maintenanceEpoch() && !isMaintenancePaused()) await handleSend();
       else
         requestAnimationFrame(() => {
           if (!textarea.isConnected) return;
@@ -691,6 +694,7 @@ export default function InputBar({
       onDragEnter={event => {
         if (!isFileDrag(event.dataTransfer)) return;
         event.preventDefault();
+        if (isMaintenancePaused()) return;
         dragDepth.current++;
         setDragActive(true);
       }}
@@ -702,14 +706,14 @@ export default function InputBar({
       onDragOver={event => {
         if (!isFileDrag(event.dataTransfer)) return;
         event.preventDefault();
-        event.dataTransfer.dropEffect = isSendingRef.current || preparingRef.current || voiceBusy || isUnavailable ? 'none' : 'copy';
+        event.dataTransfer.dropEffect = paused || isSendingRef.current || preparingRef.current || voiceBusy || isUnavailable ? 'none' : 'copy';
       }}
       onDrop={event => {
         if (!isFileDrag(event.dataTransfer)) return;
         event.preventDefault();
         dragDepth.current = 0;
         setDragActive(false);
-        if (isSendingRef.current || preparingRef.current || voiceBusy || isUnavailable) return;
+        if (isMaintenancePaused() || isSendingRef.current || preparingRef.current || voiceBusy || isUnavailable) return;
         try { void addAttachments(droppedFiles(event.dataTransfer)); }
         catch (error) { setAttachmentError((error as Error).message); }
       }}
@@ -734,7 +738,7 @@ export default function InputBar({
         <strong>{isSending || isPreparing || voiceBusy || isUnavailable ? 'Finish the current action first' : 'Drop files to attach'}</strong>
         <span>Same formats and limits as Add files · nothing is sent automatically</span>
       </div>}
-      {showAddInput && (
+      {showAddInput && !paused && (
         <div className={styles.modalWrapper} ref={modalRef}>
           <AddSomethingToInput
             onClose={() => setShowAddInput(false)}
@@ -879,7 +883,7 @@ export default function InputBar({
             aria-label="Add files and more"
             aria-expanded={showAddInput}
             className={styles.iconWrapper}
-            disabled={isSending || isPreparing || voiceBusy || isUnavailable}
+            disabled={paused || isSending || isPreparing || voiceBusy || isUnavailable}
             onClick={event => {
               if (isSendingRef.current || voiceBusy) return;
               event.currentTarget.focus({ preventScroll: true });
@@ -907,7 +911,7 @@ export default function InputBar({
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            readOnly={isSending || voiceBusy || isUnavailable}
+            readOnly={voiceBusy || (!paused && (isSending || isUnavailable))}
             aria-label="Message"
             rows={1}
             maxLength={limits.maxTextChars ?? undefined}
@@ -925,6 +929,7 @@ export default function InputBar({
             ref={dictateButtonRef}
             className={`${styles.iconWrapper1} ${styles.controlButton}`}
             disabled={
+              (paused && !voiceBusy) ||
               isSending ||
               isAiResponding ||
               isUnavailable ||
@@ -979,6 +984,7 @@ export default function InputBar({
               disabled={
                 dictation.phase === "stopping" ||
                 dictation.phase === "transcribing" ||
+                paused ||
                 chatPreparing ||
                 isAiResponding ||
                 isSending
@@ -1002,7 +1008,7 @@ export default function InputBar({
               type="button"
               className={`${styles.iconWrapper2} ${styles.controlButton}`}
               onClick={onStop}
-              disabled={!onStop || stopState !== "ready"}
+              disabled={paused || !onStop || stopState !== "ready"}
               aria-label={stopState === "stopping" ? "Stopping response" : stopState === "ready" ? "Stop response" : "Waiting for request acceptance"}
               aria-busy={stopState === "stopping"}
             >
@@ -1023,7 +1029,7 @@ export default function InputBar({
             <button
               type="button"
               className={`${styles.iconWrapper2} ${styles.controlButton}`}
-              disabled={chatPreparing || catalogPending || voiceBusy || isPreparing || isUnavailable || choice.blocked || textTooLong || !!incompatibleFile}
+              disabled={paused || chatPreparing || catalogPending || voiceBusy || isPreparing || isUnavailable || choice.blocked || textTooLong || !!incompatibleFile}
               aria-label="Send message"
               onClick={() => void handleSend()}
             >
@@ -1073,6 +1079,7 @@ export default function InputBar({
             <div className={styles.recordingActions}>
               <button
                 type="button"
+                disabled={paused}
                 onClick={() => void finishDictation("edit")}
               >
                 Retry transcription

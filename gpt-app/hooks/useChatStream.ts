@@ -44,13 +44,15 @@ import {
   classifyStreamSequence,
   emitWithAck,
   fingerprintLocalFiles,
+  isActiveChatTurn,
   isSamePendingRequest,
   matchesPendingTurnEvent,
+  selectPendingTurnRecovery,
   selectPendingTurnRetryAction,
   type AckSocket,
 } from "@/lib/chat/chatDelivery";
 import { createTurnCanceller, isTerminalTurn, reconcileTurnSnapshot, selectStoppableTurn, STOP_UNCONFIRMED } from "@/lib/chat/chatCancellation";
-import { selectPendingTurns } from "@/redux/chat/selectors";
+import { selectChatStatus, selectPendingTurns } from "@/redux/chat/selectors";
 import {
   appendPendingTurnChunk,
   completePendingTurn,
@@ -66,6 +68,11 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { refreshCurrentBalance } from "@/redux/tokens/operations";
 import type { PendingChatTurn } from "@/types/types";
 import { ensureSocketConnected } from "@/lib/socketClient";
+import {
+  isMaintenancePaused, maintenanceEpoch, notifyMaintenance, subscribeMaintenance, trackMaintenanceWork,
+} from "@/lib/release/maintenance";
+
+const mayWrite = (epoch: number) => !isMaintenancePaused() && maintenanceEpoch() === epoch;
 
 const TURN_ALREADY_RUNNING = "Wait for the current response to finish.";
 const INVALID_SERVER_RESPONSE = "Chat server returned an invalid response.";
@@ -112,15 +119,12 @@ type AcceptanceWaiter = (error?: ChatProtocolError) => void;
 type SequenceState = { attempt: number; lastSeq: number };
 
 const isBlockingTurn = (turn: PendingChatTurn) =>
-  turn.status === "awaiting_ack" ||
-  turn.status === "queued" ||
-  turn.status === "processing" ||
-  turn.status === "syncing" ||
-  turn.status === "delivery_unknown";
+  isActiveChatTurn(turn) || turn.status === "delivery_unknown";
 
 export function useChatStream(): ChatStream {
   const dispatch = useAppDispatch();
   const pendingTurns = useAppSelector(selectPendingTurns);
+  const chatListStatus = useAppSelector(selectChatStatus);
   const { socket } = useSocket();
 
   const userId = useAppSelector(selectUser)?.id;
@@ -202,12 +206,15 @@ export function useChatStream(): ChatStream {
   );
 
   const ensureConnectionReady = useCallback(async () => {
+    if (isMaintenancePaused()) return false;
+    const epoch = maintenanceEpoch();
     if (!socket) {
       setStreamError(CHAT_CONNECTION_LOST);
       return false;
     }
     try {
       await ensureSocketConnected(socket);
+      if (!mayWrite(epoch)) return false;
       setStreamError(null);
       return true;
     } catch (error) {
@@ -313,12 +320,13 @@ export function useChatStream(): ChatStream {
   const cancelTurn = useMemo(() => createTurnCanceller({
     getTurn: (turnId) => Object.values(pendingTurnsRef.current).find(turn => turn.turnId === turnId),
     connect: async () => {
-      if (!socket) throw new Error(CHAT_CONNECTION_LOST);
+      if (!socket || isMaintenancePaused()) throw new Error(CHAT_CONNECTION_LOST);
       await ensureSocketConnected(socket);
     },
     send: (event, envelope) => {
-      if (!socket) return Promise.reject(new Error(CHAT_CONNECTION_LOST));
-      return emitWithAck(socket as unknown as AckSocket, event, envelope, CHAT_ACK_TIMEOUT_MS);
+      if (!socket?.connected || isMaintenancePaused()) return Promise.reject(new Error(CHAT_CONNECTION_LOST));
+      return emitWithAck(socket as unknown as AckSocket, event, envelope, CHAT_ACK_TIMEOUT_MS)
+        .then(raw => { notifyMaintenance(raw); return raw; });
     },
     applySnapshot,
     onBusy: (turnId, busy) => setStoppingTurnIds(current =>
@@ -328,7 +336,7 @@ export function useChatStream(): ChatStream {
 
   const stopResponse = useCallback((chatId: string) => {
     const turn = selectStoppableTurn(pendingTurnsRef.current, chatId);
-    if (!turn?.turnId) return Promise.resolve(false);
+    if (!turn?.turnId || isMaintenancePaused()) return Promise.resolve(false);
     setStreamError(null);
     return cancelTurn(turn.turnId);
   }, [cancelTurn]);
@@ -390,14 +398,14 @@ export function useChatStream(): ChatStream {
       const inFlight = statusPromisesRef.current.get(turnId);
       if (inFlight) return inFlight;
       const original = Object.values(pendingTurnsRef.current).find(turn => turn.turnId === turnId);
-      if (!socket || !original) return Promise.resolve(false);
+      if (!socket || !original || isMaintenancePaused()) return Promise.resolve(false);
       const generation = getAuthGeneration();
       const expected = retryAttempt ? { ...original, attempt: original.attempt + 1 } : original;
 
       const request = (async () => {
         try {
           await ensureSocketConnected(socket);
-          if (!isCurrentAuthGeneration(generation)) return false;
+          if (!isCurrentAuthGeneration(generation) || !socket.connected || isMaintenancePaused()) return false;
           const raw = await emitWithAck<unknown>(
             socket as unknown as AckSocket,
             CHAT_STATUS_EVENT,
@@ -405,6 +413,7 @@ export function useChatStream(): ChatStream {
             CHAT_ACK_TIMEOUT_MS,
           );
           if (!isCurrentAuthGeneration(generation)) return false;
+          if (notifyMaintenance(raw)) return false;
           const current = pendingTurnsRef.current[original.clientMessageId];
           if (!current || current.turnId !== turnId || current.attempt !== original.attempt) return false;
           const ack = readChatStatusAck(raw);
@@ -447,6 +456,46 @@ export function useChatStream(): ChatStream {
     ],
   );
 
+  // Redux correlates server history by clientMessageId and drops completed
+  // turns. Never turn a missing ACK, reconnect or page reload into a write.
+  const recoverUnconfirmed = useCallback(async (turn: PendingChatTurn) => {
+    const { clientMessageId, conversationId } = turn;
+    const generation = getAuthGeneration();
+    const pending = pendingTurnsRef.current[clientMessageId];
+    if (!pending || pending.turnId || isTerminalTurn(pending)) return;
+    if (pending.status !== "delivery_unknown") {
+      dispatch(markPendingTurnDeliveryUnknown({ clientMessageId, message: CHAT_DELIVERY_UNKNOWN }));
+      pendingTurnsRef.current = {
+        ...pendingTurnsRef.current,
+        [clientMessageId]: {
+          ...pending, status: "delivery_unknown", retryable: true,
+          errorCode: "DELIVERY_UNKNOWN", errorMessage: CHAT_DELIVERY_UNKNOWN,
+        },
+      };
+    }
+    if (!socket?.connected || isMaintenancePaused()) return;
+    const fetchable = dispatch((_, getState) => {
+      const chat = getState().chat;
+      return !chat.messageRequests[conversationId] && chat.chatList.some(item => item.id === conversationId);
+    });
+    if (!fetchable) return;
+    await dispatch(fetchConversationMessages(conversationId));
+    if (!isCurrentAuthGeneration(generation)) return;
+    const restored = dispatch((_, getState) => selectPendingTurns(getState())[clientMessageId]);
+    const current = pendingTurnsRef.current[clientMessageId];
+    if (!current || current.turnId || isTerminalTurn(current) || current.attempt !== turn.attempt) return;
+    if (!restored) {
+      const next = { ...pendingTurnsRef.current };
+      delete next[clientMessageId];
+      pendingTurnsRef.current = next;
+      sequenceRef.current.delete(clientMessageId);
+      setStreamError(error => error === CHAT_DELIVERY_UNKNOWN ? null : error);
+    } else if (restored.turnId && !isTerminalTurn(restored)) {
+      pendingTurnsRef.current = { ...pendingTurnsRef.current, [clientMessageId]: restored };
+      await requestTurnStatus(restored.turnId, true);
+    }
+  }, [dispatch, requestTurnStatus, socket]);
+
   const deliverPendingTurn = useCallback(
     (turn: PendingChatTurn): Promise<boolean> => {
       const { clientMessageId } = turn;
@@ -455,15 +504,19 @@ export function useChatStream(): ChatStream {
       if (turn.turnId) return requestTurnStatus(turn.turnId);
 
       const generation = getAuthGeneration();
+      const epoch = maintenanceEpoch();
       const current = () => isCurrentAuthGeneration(generation)
         ? pendingTurnsRef.current[clientMessageId] : undefined;
       const delivery = (async () => {
         const waiter = createAcceptanceWaiter(clientMessageId);
+        const finishWork = trackMaintenanceWork();
         try {
           if (!socket) throw new Error(CHAT_CONNECTION_LOST);
           const result = await sendTurnWithRecovery({
             turn, current, socket: socket as unknown as AckSocket,
             connect: () => ensureSocketConnected(socket),
+            canWrite: () => mayWrite(epoch),
+            isMaintenanceAck: notifyMaintenance,
             accepted: waiter.promise, applyLateSnapshot: applySnapshot,
           });
           if (!isCurrentAuthGeneration(generation)) return false;
@@ -478,15 +531,18 @@ export function useChatStream(): ChatStream {
             applySnapshot(result.turn);
             return !result.turn.error || !preserveRejectedDraft(result.turn.error.code);
           }
-          // A stream or history refresh may have confirmed the turn during backoff.
+          // A stream or history refresh may have confirmed the turn during delivery.
           if (pending.turnId) return requestTurnStatus(pending.turnId);
           if (result.kind === "stale") return false;
-          if (result.kind === "rejected") {
+          // For a paused manual retry the original send may already have
+          // succeeded. Keep the unconfirmed identity until history confirms it.
+          if (result.kind === "rejected" || (result.kind === "paused" && turn.status !== "delivery_unknown")) {
             dispatch(rejectPendingTurn({ clientMessageId }));
             const next = { ...pendingTurnsRef.current };
             delete next[clientMessageId];
             pendingTurnsRef.current = next;
             sequenceRef.current.delete(clientMessageId);
+            if (result.kind === "paused") return false;
             if (result.error.code === "IDEMPOTENCY_CONFLICT") {
               // No turnId was returned. Check the server history without sending a new turn.
               void dispatch(fetchConversationMessages(turn.conversationId));
@@ -498,19 +554,13 @@ export function useChatStream(): ChatStream {
           // A transport timeout does not prove that the request was rejected.
         } finally {
           waiter.cleanup();
+          finishWork();
         }
         const pending = current();
         if (!pending || isTerminalTurn(pending)) return false;
         if (pending.turnId) return requestTurnStatus(pending.turnId);
-        dispatch(markPendingTurnDeliveryUnknown({ clientMessageId, message: CHAT_DELIVERY_UNKNOWN }));
-        pendingTurnsRef.current = {
-          ...pendingTurnsRef.current,
-          [clientMessageId]: {
-            ...pending, status: "delivery_unknown", retryable: true,
-            errorCode: "DELIVERY_UNKNOWN", errorMessage: CHAT_DELIVERY_UNKNOWN,
-          },
-        };
         setStreamError(CHAT_DELIVERY_UNKNOWN);
+        void recoverUnconfirmed(pending);
         return false;
       })();
       deliveryPromisesRef.current.set(clientMessageId, delivery);
@@ -521,7 +571,7 @@ export function useChatStream(): ChatStream {
       });
       return delivery;
     },
-    [applySnapshot, createAcceptanceWaiter, dispatch, requestTurnStatus, showProtocolError, socket],
+    [applySnapshot, createAcceptanceWaiter, dispatch, recoverUnconfirmed, requestTurnStatus, showProtocolError, socket],
   );
 
   // Tools may start after a text preamble. Poll active snapshots, never resend requests.
@@ -538,27 +588,28 @@ export function useChatStream(): ChatStream {
   const recoverPendingTurns = useCallback(async () => {
     const generation = getAuthGeneration();
     for (const id of Object.keys(pendingTurnsRef.current)) {
-      if (!isCurrentAuthGeneration(generation)) return;
+      if (!isCurrentAuthGeneration(generation) || isMaintenancePaused()) return;
       const turn = pendingTurnsRef.current[id];
-      if (!turn || isTerminalTurn(turn)) continue;
-      if (recoveryInFlightRef.current.has(turn.clientMessageId)) continue;
-      recoveryInFlightRef.current.add(turn.clientMessageId);
+      if (!turn || recoveryInFlightRef.current.has(id)) continue;
+      const recovery = selectPendingTurnRecovery(turn, deliveryPromisesRef.current.has(id));
+      if (!recovery) continue;
+      recoveryInFlightRef.current.add(id);
       try {
-        if (turn.turnId) {
-          await requestTurnStatus(turn.turnId);
-        } else {
-          dispatch(
-            restartPendingTurnDelivery({
-              clientMessageId: turn.clientMessageId,
-            }),
-          );
-          await deliverPendingTurn(turn);
-        }
+        if (recovery.kind === "status") await requestTurnStatus(recovery.turnId);
+        else await recoverUnconfirmed(recovery.turn);
       } finally {
-        recoveryInFlightRef.current.delete(turn.clientMessageId);
+        recoveryInFlightRef.current.delete(id);
       }
     }
-  }, [deliverPendingTurn, dispatch, requestTurnStatus]);
+  }, [recoverUnconfirmed, requestTurnStatus]);
+
+  useEffect(() => {
+    if (socket?.connected && chatListStatus === "loaded") void recoverPendingTurns();
+  }, [chatListStatus, recoverPendingTurns, socket]);
+
+  useEffect(() => subscribeMaintenance(() => {
+    if (socket?.connected && !isMaintenancePaused()) void recoverPendingTurns();
+  }), [recoverPendingTurns, socket]);
 
   useEffect(() => {
     if (!socket) return;
@@ -654,7 +705,7 @@ export function useChatStream(): ChatStream {
       dispatch(markPendingTurnsSyncing());
       const next = { ...pendingTurnsRef.current };
       for (const [clientMessageId, turn] of Object.entries(next)) {
-        if (isBlockingTurn(turn)) {
+        if (isActiveChatTurn(turn)) {
           next[clientMessageId] = { ...turn, status: "syncing" };
         }
       }
@@ -696,6 +747,8 @@ export function useChatStream(): ChatStream {
     async (args: SendChatMessageArgs) => {
       const generation = getAuthGeneration();
       if (accountGeneration !== getAccountGeneration() || !isCurrentAuthGeneration(generation)) return false;
+      if (isMaintenancePaused()) return false;
+      const epoch = maintenanceEpoch();
       const { imageUrls, imageFiles, restoredPreparation, continueReadingId, libraryFiles = [] } = args;
       if (cancellingPreparation.current || (restoredPreparation && restoredPreparation.owner !== userId)) return false;
       // Resolve the entire saved request together. A legacy checkpoint has no effort, even
@@ -745,10 +798,25 @@ export function useChatStream(): ChatStream {
       const clientMessageId = replayId ?? createClientMessageId();
       const controller = new AbortController();
       preparationAbortRef.current = controller;
+      // In-flight uploads may finish. Do not start the next upload, OCR job
+      // or generation if this send crossed even a short maintenance window.
+      const beforeWrite = () => {
+        if (!mayWrite(epoch)) controller.abort();
+        controller.signal.throwIfAborted();
+      };
+      const upload = (file: File) => {
+        beforeWrite();
+        return api.uploadFile(file, controller.signal).then(response => response.file);
+      };
+      const prepare = (id: string, model: string) => {
+        beforeWrite();
+        return api.prepareFile(id, model, controller.signal);
+      };
       setStreamError(null);
       setWarningState({owner: userId, names: []});
       let preparing = true;
       setPreparingFiles(true);
+      const finishPreparation = trackMaintenanceWork();
       try {
         let limits: FileLimits | null = null;
         if (imageFiles.length || libraryFiles.length || restoredPreparation) {
@@ -761,7 +829,7 @@ export function useChatStream(): ChatStream {
         let files;
         if (useBackground || restoredPreparation || libraryFiles.length) {
           files = restoredPreparation?.files ?? await preparationRef.current.uploadAll(imageFiles,
-            file => api.uploadFile(file, controller.signal).then(r => r.file), controller.signal, setFileProgress);
+            upload, controller.signal, setFileProgress);
           if (!restoredPreparation) {
             for (const selected of libraryFiles) {
               const latest = await getLibraryFile(selected.fileId, controller.signal);
@@ -788,22 +856,22 @@ export function useChatStream(): ChatStream {
             const result = useBackground && isOcr
               ? await prepareInBackground({
                 get: () => getPreparation(id, modelId, controller.signal),
-                start: retry => startPreparation(id, modelId, retry, controller.signal),
+                start: retry => { beforeWrite(); return startPreparation(id, modelId, retry, controller.signal); },
                 progress, signal: controller.signal,
               })
-              : await api.prepareFile(id, modelId, controller.signal);
+              : await prepare(id, modelId);
             controller.signal.throwIfAborted();
             activePreparationId.current = null;
             if (result.status === 'ready' && result.uncertain) setWarningState(current => ({owner: userId, names: [...current.names, file.originalName]}));
           }
         } else files = await preparationRef.current.run(imageFiles, modelId, {
-          upload: (file) => api.uploadFile(file, controller.signal).then(response => response.file),
-          prepare: (id, model) => api.prepareFile(id, model, controller.signal),
+          upload,
+          prepare,
           progress: setFileProgress,
           warning: (name) => setWarningState(current => ({owner: userId, names: [...current.names, name]})),
           signal: controller.signal,
         });
-        controller.signal.throwIfAborted();
+        beforeWrite();
         setFileProgress(null);
         if (!isCurrentAuthGeneration(generation)) return false;
         preparing = false;
@@ -855,6 +923,7 @@ export function useChatStream(): ChatStream {
         }
         return false;
       } finally {
+        finishPreparation();
         if (preparationAbortRef.current === controller) {
           preparationAbortRef.current = null;
           setPreparingFiles(false);
@@ -896,6 +965,8 @@ export function useChatStream(): ChatStream {
 
   const retryLastMessage = useCallback(
     async (chatId: string) => {
+      if (isMaintenancePaused()) return false;
+      const epoch = maintenanceEpoch();
       const turn = [...Object.values(pendingTurnsRef.current)]
         .reverse()
         .find(
@@ -926,11 +997,12 @@ export function useChatStream(): ChatStream {
       }
 
       const generation = getAuthGeneration();
+      const finishRetry = trackMaintenanceWork();
       try {
         generationRetryInFlightRef.current.add(turn.clientMessageId);
         setRetryingGeneration(true);
         await ensureSocketConnected(socket);
-        if (!isCurrentAuthGeneration(generation)) return false;
+        if (!isCurrentAuthGeneration(generation) || !socket.connected || !mayWrite(epoch)) return false;
         const raw = await emitWithAck<unknown>(
           socket as unknown as AckSocket,
           CHAT_RETRY_EVENT,
@@ -938,6 +1010,7 @@ export function useChatStream(): ChatStream {
           CHAT_ACK_TIMEOUT_MS,
         );
         if (!isCurrentAuthGeneration(generation)) return false;
+        if (notifyMaintenance(raw)) return false;
         const ack = readChatRetryAck(raw);
         if (!ack) throw new Error(INVALID_SERVER_RESPONSE);
         if (!ack.ok) {
@@ -957,6 +1030,7 @@ export function useChatStream(): ChatStream {
         handleLocalError(error);
         return false;
       } finally {
+        finishRetry();
         generationRetryInFlightRef.current.delete(turn.clientMessageId);
         setRetryingGeneration(generationRetryInFlightRef.current.size > 0);
       }

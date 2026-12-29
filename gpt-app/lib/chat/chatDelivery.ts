@@ -9,6 +9,7 @@ export const respondingChatIds = (turns: Record<string, Pick<PendingChatTurn, "c
   new Set(Object.values(turns).filter(isActiveChatTurn).map((turn) => turn.conversationId));
 
 export type AckSocket = {
+  readonly connected?: boolean;
   timeout: (timeoutMs: number) => {
     emit: (
       event: string,
@@ -115,6 +116,15 @@ export const matchesPendingTurnEvent = (
   turn.conversationId === event.conversationId &&
   (!turn.turnId || turn.turnId === event.turnId) &&
   turn.attempt === event.attempt;
+
+// Rehydrating or reconnecting is read-only. Unlike the explicit Retry button,
+// this path can never request another generation.
+export function selectPendingTurnRecovery(turn: PendingChatTurn, delivering: boolean) {
+  if (turn.status === "completed" || turn.status === "failed") return null;
+  if (turn.turnId) return { kind: "status", turnId: turn.turnId } as const;
+  if (delivering) return null;
+  return { kind: "history", turn } as const;
+}
 
 export type PendingTurnRetryAction =
   | "resend"

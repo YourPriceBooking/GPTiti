@@ -10,6 +10,7 @@ import {
 } from "../lib/files/library";
 import {
   setLibraryOwner,
+  createDraftRevision,
   writeLibraryDraft,
   readLibraryDraft,
   attachLibraryFiles,
@@ -179,4 +180,79 @@ test("successful upload cache survives navigation but is discarded on account sw
   await accountPreparation("two").uploadAll([local], upload, signal, () => {});
   assert.equal(uploads, 2);
   accountPreparation(undefined);
+});
+
+test("late acceptance only consumes the submitted revision, even after an edit is undone", () => {
+  const revision = createDraftRevision();
+  const path = "/chats/abc";
+  setLibraryOwner("editor");
+  writeLibraryDraft("editor", path, { text: "Question" });
+  const unchanged = revision.capture("editor", path);
+  writeLibraryDraft("editor", "/chats/other", { text: "Other draft" });
+  assert.equal(unchanged(), true);
+  revision.changed();
+  writeLibraryDraft("editor", path, { text: "New question" });
+  assert.equal(unchanged(), false);
+  writeLibraryDraft("editor", path, { text: "Question" });
+  assert.equal(unchanged(), false);
+  const next = revision.capture("editor", path);
+  revision.changed(); // Navigating away or switching owner invalidates the pending callback.
+  assert.equal(next(), false);
+  setLibraryOwner(undefined);
+});
+
+test("a changed file selection protects the draft even when text is unchanged", () => {
+  const revision = createDraftRevision();
+  setLibraryOwner("editor");
+  writeLibraryDraft("editor", "/", { text: "Check the file" });
+  const beforeSaved = revision.capture("editor", "/");
+  attachLibraryFiles("editor", "/", [file]);
+  assert.equal(beforeSaved(), false);
+  const beforeDevice = revision.capture("editor", "/");
+  const added = new File(["hello"], "hello.txt", { type: "text/plain" });
+  writeLibraryDraft("editor", "/", { local: { images: [], files: [{ id: "local", file: added }] } });
+  assert.equal(beforeDevice(), false);
+  assert.equal(readLibraryDraft("editor", "/").files[0].fileId, file.fileId);
+  setLibraryOwner(undefined);
+});
+
+test("a tab reload restores text and saved references but never persists device bytes", () => {
+  const values = new Map<string, string>();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    },
+  });
+  try {
+    const path = "/projects/abc";
+    const local = new File(["device bytes"], "local-only.txt");
+    setLibraryOwner("editor");
+    writeLibraryDraft("editor", path, {
+      text: "Typed during the update",
+      files: [file],
+      local: { images: [], files: [{ id: "local", file: local }] },
+    });
+    const entries = Array.from(values);
+    assert.equal(entries.length, 1);
+    assert.doesNotMatch(entries[0][1], /device bytes|local-only/);
+    setLibraryOwner(undefined);
+    assert.equal(values.size, 0);
+    for (const [key, value] of entries) values.set(key, value);
+    setLibraryOwner("editor");
+    const restored = readLibraryDraft("editor", path);
+    assert.equal(restored.text, "Typed during the update");
+    assert.equal(restored.files[0].fileId, file.fileId);
+    assert.equal(restored.lostLocal, true);
+    assert.equal(restored.local.files.length, 0);
+    assert.equal(readLibraryDraft("other", path).text, "");
+    assert.equal(readLibraryDraft("editor", "/").text, "");
+  } finally {
+    setLibraryOwner(undefined);
+    if (previous) Object.defineProperty(globalThis, "sessionStorage", previous);
+    else Reflect.deleteProperty(globalThis, "sessionStorage");
+  }
 });

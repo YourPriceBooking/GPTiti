@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PendingChatTurn } from "../types/types";
+import { createMaintenance } from "../lib/release/maintenance";
+import { selectPendingTurnRecovery } from "../lib/chat/chatDelivery";
 import type { ChatProtocolError, ChatSendEnvelope, ChatTurnSnapshot } from "../lib/chat/chatProtocol";
 import {
   catalogRejection, preserveRejectedDraft, rejectionMessage, sendTurnWithRecovery,
@@ -33,10 +35,20 @@ function harness(emit: (reply: Reply, delivery: number) => void, initial = turn)
   return {
     sends, late, accept,
     change(value?: PendingChatTurn) { current = value; },
-    deliver: (wait = async () => {}) => sendTurnWithRecovery({
+    deliver: ({
+      wait = async () => {}, connect = async () => {}, canWrite = () => true,
+      isMaintenanceAck = () => false, connected = true,
+    }: {
+      wait?: () => Promise<void>;
+      connect?: () => Promise<void>;
+      canWrite?: () => boolean;
+      isMaintenanceAck?: (data: unknown) => boolean;
+      connected?: boolean;
+    } = {}) => sendTurnWithRecovery({
       turn: initial, current: () => current, accepted, applyLateSnapshot: ack => late.push(ack),
-      connect: async () => {}, wait,
+      connect, wait, canWrite, isMaintenanceAck,
       socket: {
+        connected,
         timeout: () => ({
           emit(event, payload, reply) {
             assert.equal(event, "chat:send");
@@ -49,16 +61,19 @@ function harness(emit: (reply: Reply, delivery: number) => void, initial = turn)
   };
 }
 
-test("a lost ACK reuses the exact V2 request after a catalog transition, even for legacy Continue reading", async () => {
+test("a lost ACK requires an explicit retry with the immutable V2 request, including legacy Continue reading", async () => {
   for (const effort of [undefined, "none", "high"] as const) {
     const initial = { ...turn, ...(effort && { reasoningEffort: effort }) };
     const h = harness((reply, delivery) => {
       if (delivery === 1) reply(new Error("lost ACK"));
       else reply(null, duplicate);
     }, initial);
+    assert.equal((await h.deliver()).kind, "unknown");
+    assert.equal(h.sends.length, 1);
+    // Explicit manual retry, preserving the exact original identity and effort.
     const result = await h.deliver();
     assert.equal(h.sends.length, 2);
-    assert.equal(h.sends[0], h.sends[1]);
+    assert.deepEqual(h.sends[0], h.sends[1]);
     assert.deepEqual(h.sends[0].payload, {
       clientMessageId, conversationId, modelId, message: "Continue reading",
       ...(effort && { reasoningEffort: effort }),
@@ -99,13 +114,14 @@ test("an invalid ACK or another chat, request, or attempt cannot confirm a draft
   }
 });
 
-test("stream confirmation during backoff stops redelivery, including a catalog error before ACK", async () => {
+test("stream confirmation stops redelivery, including a catalog error before ACK", async () => {
   const error = { code: "MODEL_SWITCH_DISABLED", message: "disabled", retryable: false };
-  const h = harness(reply => reply(new Error("timeout")));
-  const result = await h.deliver(async () => {
+  const h = harness(reply => {
     h.change({ ...turn, turnId, status: "failed" });
     h.accept(error);
+    reply(new Error("timeout"));
   });
+  const result = await h.deliver();
   assert.deepEqual(result, { kind: "event", error });
   assert.equal(h.sends.length, 1);
 });
@@ -124,11 +140,83 @@ test("a matching late ACK still confirms the server pair after a stream starts",
   assert.equal(h.late[0].reasoningEffort, "none");
 });
 
-test("a session change or server-side confirmation during reconnect prevents another send", async () => {
+test("a session change or server-side confirmation during reconnect prevents sending", async () => {
   for (const update of [undefined, { ...turn, turnId }]) {
-    const h = harness(reply => reply(new Error("disconnected")));
-    const result = await h.deliver(async () => h.change(update));
+    const h = harness(reply => reply(null, duplicate));
+    const result = await h.deliver({
+      connect: async () => { throw new Error("disconnected"); },
+      wait: async () => h.change(update),
+    });
     assert.equal(result.kind, "stale");
-    assert.equal(h.sends.length, 1);
+    assert.equal(h.sends.length, 0);
+  }
+});
+
+test("a connection failure before emit may retry the connection, never the write", async () => {
+  let attempts = 0;
+  const h = harness(reply => reply(null, duplicate));
+  const result = await h.deliver({ connect: async () => {
+    if (++attempts === 1) throw new Error("connecting");
+  } });
+  assert.equal(attempts, 2);
+  assert.equal(h.sends.length, 1);
+  assert.equal(result.kind, "snapshot");
+});
+
+test("an offline socket cannot buffer a request for a future reconnect", async () => {
+  const h = harness(reply => reply(null, duplicate));
+  await assert.rejects(h.deliver({connected:false}), /disconnected before send/);
+  assert.equal(h.sends.length, 0);
+});
+
+test("pause before send, during connect and across backoff never replays a queued write", async () => {
+  for (const point of ["initial", "connect", "backoff"]) {
+    const h = harness(reply => reply(null, duplicate));
+    const gate = createMaintenance("https://test.gptiti.com", () => 10, () => 0);
+    const epoch = gate.epoch();
+    const pause = () => gate.signal("release:drain", {v: 1});
+    if (point === "initial") pause();
+    const result = await h.deliver({
+      canWrite: () => !gate.paused() && gate.epoch() === epoch,
+      connect: async () => {
+        if (point === "connect") pause();
+        if (point === "backoff") throw new Error("offline");
+      },
+      wait: async () => {
+        pause();
+        gate.signal("release:ready", {v: 1});
+        assert.equal(gate.complete(gate.inspect().revision), true);
+      },
+    });
+    assert.equal(result.kind, "paused");
+    assert.equal(h.sends.length, 0);
+  }
+});
+
+test("the unversioned maintenance ACK never enters the normal rejection or retry paths", async () => {
+  const gate = createMaintenance("https://test.gptiti.com");
+  const h = harness(reply => reply(null, {error: "MAINTENANCE", code: "MAINTENANCE", retryAfterMs: 5000}));
+  const result = await h.deliver({isMaintenanceAck: gate.notify});
+  assert.equal(result.kind, "paused");
+  assert.equal(gate.paused(), true);
+  assert.equal(h.sends.length, 1);
+});
+
+test("F5 or reconnect without a turn ID only reads history for the original request", () => {
+  for (const status of ["awaiting_ack", "syncing", "delivery_unknown"] as const) {
+    const saved = { ...turn, status, reasoningEffort: "high" };
+    const restored: PendingChatTurn = JSON.parse(JSON.stringify(saved));
+    assert.deepEqual(selectPendingTurnRecovery(restored, false), {kind: "history", turn: saved});
+    assert.equal(selectPendingTurnRecovery(restored, true), null);
+  }
+});
+
+test("F5 with a turn ID reads status, never retries a failed generation", () => {
+  for (const status of ["queued", "processing", "syncing", "delivery_unknown"] as const) {
+    assert.deepEqual(selectPendingTurnRecovery({ ...turn, turnId, status }, false),
+      {kind: "status", turnId});
+  }
+  for (const status of ["completed", "failed"] as const) {
+    assert.equal(selectPendingTurnRecovery({ ...turn, turnId, status, retryable: true }, false), null);
   }
 });

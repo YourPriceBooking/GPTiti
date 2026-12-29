@@ -14,6 +14,8 @@ import { ensureFreshCatalog, getChatCatalog } from "@/hooks/useChatCatalog";
 import { getAccountGeneration, isLogoutPending } from "@/lib/authSession";
 import { useChatStream } from "@/hooks/useChatStream";
 import { useChatRestore } from "@/hooks/useChatRestore";
+import { isMaintenancePaused, maintenanceEpoch } from "@/lib/release/maintenance";
+import { useMaintenance } from "@/lib/release/useMaintenance";
 import { useInputDraft } from "@/hooks/useInputDraft";
 import { useModelSync } from "@/hooks/useModelSync";
 import { useProjectChats } from "@/hooks/useProjectChats";
@@ -81,6 +83,7 @@ export function useHomeController() {
   const router = useRouter();
   const pathname = usePathname();
   const transitionChat = useNewChatTransition();
+  const paused = useMaintenance();
 
   const sortedChatList = useAppSelector(selectSortedChatList);
   const activeChat = useAppSelector(selectActiveChat);
@@ -151,11 +154,12 @@ export function useHomeController() {
   }
 
   const resumePreparation = useCallback(async () => {
-    if (!recoveredPreparation || sendCycleInFlightRef.current) return false;
+    if (!recoveredPreparation || sendCycleInFlightRef.current || isMaintenancePaused()) return false;
+    const unchanged = draft.captureDraft();
     setSendingLock(true);
     try {
       const accepted = await resumeSavedPreparation();
-      if (accepted) {
+      if (accepted && unchanged()) {
         if (draft.readDraftText() === recoveredPreparation.text) draft.consumeDraft();
         router.replace(`/chats/${recoveredPreparation.conversationId}`);
       }
@@ -225,6 +229,7 @@ export function useHomeController() {
     generation: number;
     projectId: string;
     conversationId: string;
+    needsLink: boolean;
   } | null>(null);
 
   const activeChatLoading =
@@ -280,7 +285,8 @@ export function useHomeController() {
   );
 
   const continueReading = useCallback(async (continueReadingId: string, modelId: string, reasoningEffort?: ReasoningEffort) => {
-    if (!activeChatId || isDraftId(activeChatId) || sendCycleInFlightRef.current) return;
+    if (!activeChatId || isDraftId(activeChatId) || sendCycleInFlightRef.current || isMaintenancePaused()) return;
+    const epoch = maintenanceEpoch();
     setSendingLock(true);
     try {
       const generation = getAccountGeneration();
@@ -289,7 +295,8 @@ export function useHomeController() {
         const catalog = await ensureFreshCatalog();
         if (catalog.status !== "ready" || !catalog.modelSwitchEnabled) return;
       }
-      if (isLogoutPending() || generation !== getAccountGeneration()) return;
+      if (isLogoutPending() || generation !== getAccountGeneration() ||
+          isMaintenancePaused() || epoch !== maintenanceEpoch()) return;
       await sendMessage({ conversationId: activeChatId, continueReadingId,
         ...continuationChoice({ modelId, reasoningEffort }, enabled),
         text: "Continue reading", imageUrls: [], imageFiles: [] });
@@ -305,7 +312,10 @@ export function useHomeController() {
       imageFiles: File[] = [],
       libraryFiles: LibraryFile[] = [],
     ) => {
-      if (sendCycleInFlightRef.current) return false;
+      if (sendCycleInFlightRef.current || isMaintenancePaused()) return false;
+      const unchanged = draft.captureDraft();
+      const epoch = maintenanceEpoch();
+      const canSubmit = () => !isMaintenancePaused() && epoch === maintenanceEpoch() && unchanged();
       setSendingLock(true);
 
       try {
@@ -313,9 +323,9 @@ export function useHomeController() {
         if (!text && imageUrls.length === 0 && imageFiles.length === 0 && libraryFiles.length === 0) return false;
 
         const request = await captureRequest();
-        if (!request) return false;
+        if (!request || !canSubmit()) return false;
         const conversationId = await ensureConversationId(text, request.modelId);
-        if (!conversationId) return false;
+        if (!conversationId || !canSubmit()) return false;
 
         const accepted = await sendMessage({
           conversationId,
@@ -325,6 +335,8 @@ export function useHomeController() {
           imageFiles,
           libraryFiles,
         });
+        // The server accepted the submitted message. Only consume its own draft.
+        if (accepted && !unchanged()) return false;
         if (accepted) {
           releaseChoice();
           draft.consumeDraft();
@@ -340,7 +352,10 @@ export function useHomeController() {
 
   const handleProjectSend = useCallback(
     async (imageUrls: string[] = [], imageFiles: File[] = [], libraryFiles: LibraryFile[] = []) => {
-      if (sendCycleInFlightRef.current) return false;
+      if (sendCycleInFlightRef.current || isMaintenancePaused()) return false;
+      const unchanged = draft.captureDraft();
+      const epoch = maintenanceEpoch();
+      const canSubmit = () => !isMaintenancePaused() && epoch === maintenanceEpoch() && unchanged();
       setSendingLock(true);
 
       try {
@@ -350,7 +365,7 @@ export function useHomeController() {
         if (!text && imageUrls.length === 0 && imageFiles.length === 0 && libraryFiles.length === 0) return false;
 
         const request = await captureRequest();
-        if (!request || !(await ensureConnectionReady()) ||
+        if (!request || !canSubmit() || !(await ensureConnectionReady()) || !canSubmit() ||
           generation !== getAccountGeneration() || isLogoutPending()) return false;
 
         let conversationId =
@@ -378,6 +393,7 @@ export function useHomeController() {
             generation,
             projectId: activeProjectId,
             conversationId,
+            needsLink: true,
           };
 
           dispatch(
@@ -389,10 +405,16 @@ export function useHomeController() {
               canFork: conv.canFork,
             }),
           );
-
-          projects.linkConversations(activeProjectId, [conversationId]);
         }
 
+        // If maintenance began during creation, keep the new conversation ID
+        // and defer the link until the user explicitly submits again.
+        if (!canSubmit()) return false;
+        const pending = pendingProjectConversationRef.current;
+        if (pending?.needsLink) {
+          projects.linkConversations(activeProjectId, [conversationId]);
+          pending.needsLink = false;
+        }
         const accepted = await sendMessage({
           conversationId,
           ...request,
@@ -403,6 +425,7 @@ export function useHomeController() {
         });
         if (accepted) {
           pendingProjectConversationRef.current = null;
+          if (!unchanged()) return false;
           releaseChoice();
           draft.consumeDraft();
           dispatch(setActiveProjectId(null));
@@ -442,11 +465,12 @@ export function useHomeController() {
   );
 
   const handleRetryStream = useCallback(async () => {
-    if (!activeChatId) return false;
+    if (!activeChatId || isMaintenancePaused()) return false;
+    const unchanged = draft.captureDraft();
     const previous = Object.values(pendingTurns).reverse().find(turn =>
       turn.conversationId === activeChatId && (turn.status === "delivery_unknown" || turn.status === "failed"));
     const accepted = await retryLastMessage(activeChatId);
-    if (accepted && previous?.status === "delivery_unknown" && previous.message === draft.readDraftText()) {
+    if (accepted && unchanged() && previous?.status === "delivery_unknown" && previous.message === draft.readDraftText()) {
       releaseChoice();
       draft.consumeDraft();
     }
@@ -509,7 +533,7 @@ export function useHomeController() {
     isTyping,
     templateTick,
     restoringActiveChat,
-    sendDisabled: !isLoggedIn || !accessTokenReady || restoringActiveChat,
+    sendDisabled: paused || !isLoggedIn || !accessTokenReady || restoringActiveChat,
     isNewChat,
     isExistingChat,
     dockHidden,

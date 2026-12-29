@@ -607,7 +607,7 @@ export const CHAT_ERROR_FALLBACK = "Couldn't get a response. Please try again.";
 export const CHAT_CONNECTION_LOST =
   "Connection lost. Check your network and try again.";
 export const CHAT_DELIVERY_UNKNOWN =
-  "Message delivery could not be confirmed. Retry will reuse the same message.";
+  "Delivery status unknown. Check your chat history before retrying.";
 
 const readUnknownErrorMessage = (value: unknown): string | null => {
   if (typeof value === "string") return readNonEmptyString(value);

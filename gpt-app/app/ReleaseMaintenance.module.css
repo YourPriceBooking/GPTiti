@@ -1,0 +1,28 @@
+.notice {
+  position: fixed;
+  z-index: 1900;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border: 1px solid #475976;
+  border-radius: 14px;
+  background: #172336;
+  color: #f8fafc;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 6px 22px rgb(2 6 23 / 18%);
+  pointer-events: none;
+}
+
+.indicator {
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffcd6b;
+}

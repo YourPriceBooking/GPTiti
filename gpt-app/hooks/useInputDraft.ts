@@ -1,6 +1,7 @@
 "use client";
+import { isMaintenancePaused, subscribeMaintenance } from "@/lib/release/maintenance";
 import { LIBRARY_ENABLED } from "@/lib/files/library";
-import { readLibraryDraft, writeLibraryDraft, clearLibraryDraft, subscribeLibraryDraft } from "@/lib/files/libraryDraft";
+import { createDraftRevision, readLibraryDraft, writeLibraryDraft, clearLibraryDraft, subscribeLibraryDraft } from "@/lib/files/libraryDraft";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -35,18 +36,27 @@ export function useInputDraft(selectedModel: string, estimateEffort: ReasoningEf
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const pendingTemplateRef = useRef<string | null>(null);
   const latestTextRef = useRef("");
+  const [revision] = useState(createDraftRevision);
+  useLayoutEffect(() => revision.changed, [ownerId, pathname, revision]);
+  const captureDraft = useCallback(
+    () => revision.capture(ownerId, pathname),
+    [ownerId, pathname, revision],
+  );
 
   const [inputCharCount, setInputCharCount] = useState(0);
   const [inputImageCount, setInputImageCount] = useState(0);
 
   const syncFromValue = useCallback(
     (value: string) => {
+      if (latestTextRef.current !== value) revision.changed();
       latestTextRef.current = value;
-      if (LIBRARY_ENABLED) writeLibraryDraft(ownerId,pathname,{text:value});
+      if (LIBRARY_ENABLED || isMaintenancePaused() || readLibraryDraft(ownerId, pathname).text) {
+        writeLibraryDraft(ownerId, pathname, { text: value });
+      }
       dispatch(setHasInput(value.trim().length > 0));
       setInputCharCount(value.length);
     },
-    [dispatch,ownerId,pathname],
+    [dispatch,ownerId,pathname,revision],
   );
 
   const clipToModelLimit = useCallback(
@@ -71,7 +81,20 @@ export function useInputDraft(selectedModel: string, estimateEffort: ReasoningEf
   );
 
   useLayoutEffect(() => {
-    if (!LIBRARY_ENABLED || !ownerId) return;
+    if (!ownerId || LIBRARY_ENABLED) return;
+    // On builds without the file library only persist a text draft if a
+    // maintenance pause interrupts editing. No device file bytes are stored.
+    const save = () => {
+      const text = inputRef.current?.value;
+      if (isMaintenancePaused() && text && text !== readLibraryDraft(ownerId, pathname).text) {
+        writeLibraryDraft(ownerId, pathname, { text });
+      }
+    };
+    return subscribeMaintenance(save);
+  }, [ownerId, pathname]);
+
+  useLayoutEffect(() => {
+    if (!ownerId) return;
     const restore = () => {
       const textarea = inputRef.current;
       const saved = readLibraryDraft(ownerId,pathname);
@@ -162,14 +185,15 @@ export function useInputDraft(selectedModel: string, estimateEffort: ReasoningEf
   );
 
   const resetFields = useCallback(() => {
+    revision.changed();
     clearTokenHistoryDraft();
-    if (LIBRARY_ENABLED) clearLibraryDraft(ownerId,pathname);
+    if (LIBRARY_ENABLED || readLibraryDraft(ownerId, pathname).text) clearLibraryDraft(ownerId,pathname);
     latestTextRef.current = "";
     if (inputRef.current) inputRef.current.value = "";
     setInputCharCount(0);
     setInputImageCount(0);
     dispatch(setHasInput(false));
-  }, [dispatch,ownerId,pathname]);
+  }, [dispatch,ownerId,pathname,revision]);
 
   const consumeDraft = useCallback(() => {
     resetFields();
@@ -193,6 +217,7 @@ export function useInputDraft(selectedModel: string, estimateEffort: ReasoningEf
     handleChange,
     insertTemplate,
     readDraftText,
+    captureDraft,
     consumeDraft,
     clearDraft,
     setInputImageCount,

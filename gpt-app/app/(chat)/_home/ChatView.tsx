@@ -142,7 +142,7 @@ export default function ChatView({
           {ctrl.recoveredPreparation.reasoningEffort && <> · {effortLabel(ctrl.recoveredPreparation.reasoningEffort, chatLocale())}</>}.
           {" "}We’ll check the saved files, finish preparation and send this message to its original chat only when everything is ready. No new upload is needed.</p>
         <div className={styles.ocrRecoveryActions}>
-          <button type="button" onClick={() => void ctrl.resumePreparation()}>Continue and send</button>
+          <button type="button" disabled={ctrl.sendDisabled} onClick={() => void ctrl.resumePreparation()}>Continue and send</button>
           <button type="button" onClick={ctrl.discardPreparation}>Dismiss saved draft</button>
         </div>
       </section>}

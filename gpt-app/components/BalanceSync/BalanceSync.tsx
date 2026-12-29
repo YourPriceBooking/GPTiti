@@ -1,5 +1,6 @@
 "use client";
 
+import { isMaintenancePaused, subscribeMaintenance } from "@/lib/release/maintenance";
 import { useEffect } from "react";
 import { useSocket } from "@/context/SocketContext";
 import { cancelBalanceRequests } from "@/lib/balance/balanceRequests";
@@ -19,7 +20,7 @@ export default function BalanceSync() {
   useEffect(() => {
     if (!userId || !loggedIn || !ready) return;
     dispatch(setBalanceOwner(userId));
-    const refresh = () => { void dispatch(refreshBalance({ userId })); };
+    const refresh = () => { if (!isMaintenancePaused()) void dispatch(refreshBalance({ userId })); };
     const onUpdated = (event: unknown) => {
       if (event && typeof event === "object" &&
           "userId" in event && event.userId === userId) {
@@ -30,7 +31,8 @@ export default function BalanceSync() {
       }
     };
     const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
-    const onOnline = () => { socket?.connect(); refresh(); };
+    const onOnline = () => { if (!isMaintenancePaused()) socket?.connect(); refresh(); };
+    const unsubscribe = subscribeMaintenance(refresh);
     // Subscribe before the initial read to cover changes while GET is in flight.
     socket?.on("balance.updated", onUpdated);
     socket?.on("balance.sync", refresh);
@@ -48,6 +50,7 @@ export default function BalanceSync() {
       if (!socket?.connected || ticks % 4 === 0) refresh();
     }, 15_000);
     return () => {
+      unsubscribe();
       window.clearInterval(timer);
       socket?.off("balance.updated", onUpdated);
       socket?.off("balance.sync", refresh);
