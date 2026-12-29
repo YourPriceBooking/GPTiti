@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useMaintenance } from "@/lib/release/useMaintenance";
+import { isMaintenancePaused, maintenanceEpoch } from "@/lib/release/maintenance";
 import { useLibraryPages } from "@/hooks/useLibraryPages";
 import { useFileLimits } from "@/hooks/useFileLimits";
 import { downloadFile } from "@/lib/files/api";
@@ -47,6 +49,7 @@ export default function LibraryBrowser({
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("newest");
   const [chosen, setSelected] = useState<LibraryFile[]>([]);
+  const paused = useMaintenance();
   const selected = useMemo(() => new Set(chosen.map(file => file.fileId)), [chosen]);
   const [preview, setPreview] = useState<LibraryFile | null>(null);
   const [deleting, setDeleting] = useState<LibraryFile[]>([]);
@@ -85,7 +88,8 @@ export default function LibraryBrowser({
   const reason = (file: LibraryFile) =>
     attachmentReason(file, limits.limits, current);
   const add = async () => {
-    if (operation.current || !toAttach.length) return;
+    if (isMaintenancePaused() || operation.current || !toAttach.length) return;
+    const epoch = maintenanceEpoch();
     operation.current = true;
     setBusy(true);
     setError("");
@@ -93,6 +97,7 @@ export default function LibraryBrowser({
       const signal = lifetime.current!.signal;
       const fresh: LibraryFile[] = [];
       for (const file of toAttach) {
+        if (isMaintenancePaused() || epoch !== maintenanceEpoch()) return;
         const latest = await getLibraryFile(file.fileId, signal);
         const invalid = attachmentReason(latest, limits.limits, [
           ...current,
@@ -102,6 +107,7 @@ export default function LibraryBrowser({
         fresh.push(latest);
       }
       signal.throwIfAborted();
+      if (isMaintenancePaused() || epoch !== maintenanceEpoch()) return;
       onAdd(fresh);
       setSelected([]);
     } catch (e) {
@@ -113,7 +119,8 @@ export default function LibraryBrowser({
     }
   };
   const upload = async (incoming: File[]) => {
-    if (operation.current || !incoming.length) return;
+    if (isMaintenancePaused() || operation.current || !incoming.length) return;
+    const epoch = maintenanceEpoch();
     operation.current = true;
     setBusy(true);
     setError("");
@@ -132,6 +139,11 @@ export default function LibraryBrowser({
         if (invalid) throw new Error(invalid);
       }
       for (const file of incoming) {
+        if (isMaintenancePaused() || epoch !== maintenanceEpoch()) {
+          setNotice(added || existing ? summary() : "");
+          setError("Upload paused. Check your library before selecting the remaining files again.");
+          return;
+        }
         setNotice(`Uploading ${file.name}…`);
         const result = await uploadLibraryFile(file, signal);
         if (result.outcome === "existing") {
@@ -211,7 +223,7 @@ export default function LibraryBrowser({
           {!picker && (
             <button
               className={styles.primary}
-              disabled={busy}
+              disabled={paused || busy}
               onClick={() => input.current?.click()}
             >
               + Upload files
@@ -492,7 +504,7 @@ export default function LibraryBrowser({
             <button
               className={styles.primary}
               disabled={
-                busy || (loading && !data) || !!error || !toAttach.length || !limits.limits
+                paused || busy || (loading && !data) || !!error || !toAttach.length || !limits.limits
               }
               onClick={() => void add()}
             >

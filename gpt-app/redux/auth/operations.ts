@@ -2,6 +2,8 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { AuthSessionChangedError, beginLogout, completeLogout, endLogout, getAuthGeneration, isCurrentAuthGeneration, isLogoutPending, runAuthRequest } from "@/lib/authSession";
 
 import { axiosInstance } from "@/lib/axiosInstance";
+import { deferredRefresh, wasMaintenance } from "@/lib/release/http";
+import { isMaintenancePaused, maintenanceEpoch } from "@/lib/release/maintenance";
 import {
   clearAccessToken,
   storeAccessToken,
@@ -12,7 +14,7 @@ import type {
 } from "@/types/google.types";
 
 const AUTH_TIMEOUT = 15_000;
-type AuthThunkConfig = { rejectValue: string; rejectedMeta: { sessionSuperseded?: boolean } };
+type AuthThunkConfig = { rejectValue: string; rejectedMeta: { sessionSuperseded?: boolean; maintenanceDeferred?: boolean } };
 
 export const loginUser = createAsyncThunk<
   AuthSession,
@@ -45,6 +47,7 @@ export const refreshUser = createAsyncThunk<
   void,
   AuthThunkConfig
 >("auth/refresh", async (_, thunkApi) => {
+  const epoch = maintenanceEpoch();
   const generation = getAuthGeneration();
   try {
     const { data } = await runAuthRequest(() => axiosInstance.post<{ accessToken: string }>(
@@ -54,6 +57,9 @@ export const refreshUser = createAsyncThunk<
     storeAccessToken(data.accessToken);
   } catch (e) {
     if (e instanceof AuthSessionChangedError) return thunkApi.rejectWithValue("Session changed", { sessionSuperseded: true });
+    if (wasMaintenance(e) || isMaintenancePaused() || maintenanceEpoch() !== epoch) {
+      return thunkApi.rejectWithValue(deferredRefresh, { maintenanceDeferred: true });
+    }
     clearAccessToken();
     const err = e as { response?: { status?: number } };
     if (err.response?.status === 403) {

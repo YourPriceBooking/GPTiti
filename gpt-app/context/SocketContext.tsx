@@ -13,6 +13,14 @@ import type { Socket } from "socket.io-client";
 import { clearAccessToken, readAccessToken } from "@/lib/authTokenVault";
 import { isSocketAuthError } from "@/lib/authError";
 import { runSingleFlightRefresh } from "@/lib/authSession";
+import { isActiveChatTurn } from "@/lib/chat/chatDelivery";
+import {
+  isMaintenancePaused,
+  notifyMaintenance,
+  subscribeMaintenance,
+} from "@/lib/release/maintenance";
+import { attachReleaseSocket } from "@/lib/release/socketTransport";
+import { store } from "@/redux/store";
 import { env } from "@/lib/env";
 import {
   configureSocketAuth,
@@ -74,8 +82,10 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     const liveSocket = socket;
     let disposed = false;
     let authRecoveryStarted = false;
+    let deferredAuth = false;
 
     const onConnect = () => {
+      deferredAuth = false;
       authRecoveryAttemptedRef.current = false;
       setStatus("connected");
       setLastError(null);
@@ -85,18 +95,13 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       setStatus("disconnected");
     };
 
-    const onConnectError = (err: unknown) => {
-      setStatus("error");
-      setLastError(err instanceof Error ? err.message : String(err));
-
-      if (
-        authRecoveryStarted ||
-        !isLoggedIn ||
-        !accessTokenReady ||
-        !isSocketAuthError(err)
-      ) {
+    const recoverAuth = () => {
+      if (authRecoveryStarted || !isLoggedIn || !accessTokenReady) return;
+      if (isMaintenancePaused()) {
+        deferredAuth = true;
         return;
       }
+      deferredAuth = false;
       authRecoveryStarted = true;
 
       if (authRecoveryAttemptedRef.current) {
@@ -113,16 +118,35 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
           setSocket(getOrCreateSocket(socketConfig));
         })
         .catch(() => {
-          // refreshUser owns the terminal session-expired state
+          // A maintenance response defers refresh instead of expiring the account.
+          if (isMaintenancePaused()) {
+            authRecoveryStarted = false;
+            authRecoveryAttemptedRef.current = false;
+            deferredAuth = true;
+          }
         });
     };
 
+    const onConnectError = (err: unknown) => {
+      if (notifyMaintenance((err as { data?: unknown })?.data)) {
+        setStatus("disconnected");
+        setLastError(null);
+        return;
+      }
+      setStatus("error");
+      setLastError(err instanceof Error ? err.message : String(err));
+      if (isSocketAuthError(err)) recoverAuth();
+    };
+    const unsubscribe = subscribeMaintenance(() => {
+      if (deferredAuth && !isMaintenancePaused()) recoverAuth();
+    });
     liveSocket.on("connect", onConnect);
     liveSocket.on("disconnect", onDisconnect);
     liveSocket.on("connect_error", onConnectError);
 
     return () => {
       disposed = true;
+      unsubscribe();
       liveSocket.off("connect", onConnect);
       liveSocket.off("disconnect", onDisconnect);
       liveSocket.off("connect_error", onConnectError);
@@ -144,9 +168,14 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     // refreshed token is never captured in a stale React closure.
     configureSocketAuth(liveSocket, readAccessToken);
 
-    liveSocket.connect();
+    const detach = attachReleaseSocket(liveSocket, () =>
+      Object.values(store.getState().chat.pendingTurns).some(turn =>
+        isActiveChatTurn(turn) || turn.status === "delivery_unknown"),
+    );
+    if (!isMaintenancePaused()) liveSocket.connect();
 
     return () => {
+      detach();
       // keep singleton instance, but stop network activity if provider unmounts
       liveSocket.disconnect();
     };

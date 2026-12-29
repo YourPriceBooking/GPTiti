@@ -7,9 +7,14 @@ import {
   readAccessToken,
 } from "@/lib/authTokenVault";
 import { env } from "@/lib/env";
+import * as maintenance from "./release/maintenance";
+import { makeMaintenanceHttp, wasMaintenance } from "./release/http";
+
+const http = makeMaintenanceHttp(maintenance, axios.getAdapter(axios.defaults.adapter));
 
 export const axiosInstance = axios.create({
   baseURL: env.backendApiUrl,
+  adapter: http.adapter,
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
@@ -17,6 +22,7 @@ export const axiosInstance = axios.create({
 interface RetryableConfig {
   _retry?: boolean;
   _authGeneration?: number;
+  _maintenanceEpoch?: number;
   url?: string;
   headers?: Record<string, string>;
   [key: string]: unknown;
@@ -54,24 +60,32 @@ export const setupInterceptors = (store: AppStore) => {
       const isLoggedIn = store.getState().auth.isLoggedIn;
 
       if (!isLoggedIn || isAuthCall) throw error;
+      if (http.interrupted(config)) throw maintenance.makeMaintenanceError();
 
       if (!config._retry) {
         config._retry = true;
         try {
           const { refreshUser } = await import("@/redux/auth/operations");
 
+          if (http.interrupted(config)) throw maintenance.makeMaintenanceError();
           await runSingleFlightRefresh(() =>
             store.dispatch(refreshUser()).unwrap(),
           );
           if (!isCurrentAuthGeneration(generation)) throw new AuthSessionChangedError();
+          if (http.interrupted(config)) throw maintenance.makeMaintenanceError();
           return axiosInstance.request(config);
-        } catch {
+        } catch (refreshFailure) {
+          if (wasMaintenance(refreshFailure) || http.interrupted(config)) {
+            throw maintenance.makeMaintenanceError();
+          }
           // refresh failed → fall through to force a logout
         }
       }
 
       if (!isCurrentAuthGeneration(generation)) throw error;
       const { refreshError } = await import("@/redux/auth/slice");
+      if (http.interrupted(config)) throw maintenance.makeMaintenanceError();
+      if (!isCurrentAuthGeneration(generation)) throw error;
       clearAccessToken();
       store.dispatch(refreshError());
       throw error;

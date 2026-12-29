@@ -8,10 +8,8 @@ import { setLibraryOwner } from "@/lib/files/libraryDraft";
 export default function LibrarySession() {
   const owner = useAppSelector(selectUser)?.id;
   useLayoutEffect(() => {
-    if (LIBRARY_ENABLED) {
-      setLibraryOwner(owner);
-      accountPreparation(owner);
-    }
+    setLibraryOwner(owner);
+    if (LIBRARY_ENABLED) accountPreparation(owner);
   }, [owner]);
   return null;
 }

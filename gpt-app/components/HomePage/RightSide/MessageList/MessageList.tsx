@@ -5,6 +5,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { selectUnreadReplies } from "@/redux/chat/selectors";
 import Link from "next/link";
+import { useMaintenance } from "@/lib/release/useMaintenance";
 import { useContinueChat } from "@/hooks/useContinueChat";
 import { useBranchHistory } from "@/hooks/useBranchHistory";
 import { canFork, isServerId } from "@/lib/chat/branch";
@@ -198,6 +199,7 @@ export default function MessageList({
 }: MessageListProps) {
   const dispatch = useAppDispatch();
   const branch = useContinueChat(chatId);
+  const paused = useMaintenance();
   const history = useBranchHistory(chatId, live, branching);
   const { messages } = history;
   const uk = chatLocale() === "uk";
@@ -282,7 +284,7 @@ export default function MessageList({
                   <AIResponse
                     continuing={!!branch.pending && branch.pending === message.id}
                     continueFailed={!!branch.failed && branch.failed === message.id}
-                    continueLocked={!!branch.pending}
+                    continueLocked={paused || !!branch.pending}
                     onContinue={branching && canFork(message)
                       ? () => void branch.start(message.id) : undefined}
                     attachments={message.attachments}
@@ -296,7 +298,7 @@ export default function MessageList({
                   />
                 )}
                 {continuation && !alreadyContinued && modelId && !message.error && (
-                  <button type="button" className={styles.retryButton} disabled={isTyping || message.streaming}
+                  <button type="button" className={styles.retryButton} disabled={paused || isTyping || message.streaming}
                     onClick={() => onContinueReading(continuation, modelId, reasoningEffort)}>
                     {chatLocale() === "uk" ? "Продовжити читання" : "Continue reading"}
                   </button>
@@ -308,10 +310,14 @@ export default function MessageList({
                     </span>
                     <div className={styles.streamErrorBody}>
                       <p className={styles.streamErrorTitle}>
-                        {message.errorCode === "USER_CANCELLED" ? "Response stopped" : "Response interrupted"}
+                        {message.errorCode === "DELIVERY_UNKNOWN"
+                          ? (uk ? "Статус доставки невідомий" : "Delivery status unknown")
+                          : message.errorCode === "USER_CANCELLED" ? "Response stopped" : "Response interrupted"}
                       </p>
                       <p className={styles.streamErrorMessage}>
-                        {message.error}
+                        {message.errorCode === "DELIVERY_UNKNOWN" && !message.turnId
+                          ? (uk ? "Перевірте історію чату перед повторним надсиланням." : "Check your chat history before retrying.")
+                          : message.error}
                       </p>
                     </div>
                     {message.retryable && (
@@ -320,9 +326,9 @@ export default function MessageList({
                           type="button"
                           className={styles.retryButton}
                           onClick={onRetry}
-                          disabled={isTyping}
+                          disabled={paused || isTyping}
                         >
-                          {isTyping ? "Retrying..." : "Retry"}
+                          {isTyping ? (uk ? "Повторюємо…" : "Retrying…") : (uk ? "Повторити" : "Retry")}
                         </button>
                         {message.errorCode === "DELIVERY_UNKNOWN" && !message.turnId && (
                           <button
@@ -330,13 +336,14 @@ export default function MessageList({
                             className={styles.cancelPendingButton}
                             onClick={() => {
                               const confirmed = window.confirm(
-                                "Stop local delivery retries? If the server already accepted this message, its response may still arrive.",
+                                uk ? "Приховати це повідомлення? Якщо сервер уже прийняв запит, відповідь ще може надійти."
+                                  : "Dismiss this pending message? If the server already accepted it, its response may still arrive.",
                               );
                               if (confirmed) onCancelPending();
                             }}
                             disabled={isTyping}
                           >
-                            Cancel
+                            {uk ? "Приховати" : "Dismiss"}
                           </button>
                         )}
                       </div>

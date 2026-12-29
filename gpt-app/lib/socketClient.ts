@@ -1,3 +1,4 @@
+import { isMaintenancePaused, makeMaintenanceError } from "./release/maintenance";
 import { io, type Socket } from "socket.io-client";
 
 type SocketClientOptions = {
@@ -55,6 +56,7 @@ export function ensureSocketConnected(
   socket: Socket,
   timeoutMs = 8000,
 ): Promise<void> {
+  if (isMaintenancePaused()) return Promise.reject(makeMaintenanceError());
   if (socket.connected) return Promise.resolve();
 
   return new Promise((resolve, reject) => {

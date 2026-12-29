@@ -11,6 +11,10 @@ export function createAuthBoundaryMiddleware(getGeneration = getAccountGeneratio
     } else if ((isFulfilled(action) || isRejected(action)) && !action.type.startsWith("auth/logout/")) {
       const started = requests.get(action.meta.requestId);
       requests.delete(action.meta.requestId);
+      // Several slices remove account state on a terminal refresh failure.
+      // A deferred refresh may be retried once the service is accepting work.
+      if (action.type === "auth/refresh/rejected" &&
+          (action.meta as { maintenanceDeferred?: boolean }).maintenanceDeferred) return action;
       if ((started !== undefined && started !== getGeneration()) ||
           (action.meta as { sessionSuperseded?: boolean }).sessionSuperseded) return action;
     }

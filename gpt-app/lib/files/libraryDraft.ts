@@ -154,3 +154,21 @@ export const subscribeLibraryDraft = (fn: () => void) => {
   };
 };
 export const emptyLibraryDraft = () => empty;
+
+// A reply may arrive after the user has started editing again. Keep the
+// original draft separate even if the user returns to the same text or route.
+export function createDraftRevision() {
+  let version = 0;
+  return {
+    changed() { version++; },
+    capture(user: string | undefined, path: string) {
+      const submitted = readLibraryDraft(user, path);
+      const start = version;
+      return () => {
+        const current = readLibraryDraft(user, path);
+        return start === version && submitted.text === current.text &&
+          submitted.local === current.local && submitted.files === current.files;
+      };
+    },
+  };
+}

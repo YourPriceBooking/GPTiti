@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { isMaintenancePaused } from "@/lib/release/maintenance";
 import { LIBRARY_ENABLED } from "@/lib/files/library";
 import { captureTokenHistoryDraft } from "@/lib/tokenHistoryDraft";
 import { api } from "@/helpers/api";
@@ -22,7 +23,7 @@ export function useContinueChat(chatId: string) {
   useEffect(() => () => active.current?.abort(), []);
 
   async function start(messageId: string) {
-    if (active.current || !isServerId(chatId) || !isServerId(messageId)) return;
+    if (isMaintenancePaused() || active.current || !isServerId(chatId) || !isServerId(messageId)) return;
     const generation = getAuthGeneration();
     const controller = new AbortController();
     const current = () => !controller.signal.aborted && isCurrentAuthGeneration(generation) &&
